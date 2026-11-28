@@ -3743,6 +3743,11 @@ const svornikObr = (i, vyska=58) => (i.druh===undefined || i.druh==="svorník")
   s.html = c => svornikObr(c.i) + puv(c);
 });
 
+/* Robert 28. 11.: u tesařských spojů je Náhled spoje hned pod geometrií */
+POSUDKY.filter(t=>t.kategorie==="tesarske").forEach(t=>{
+  const k=t.sekce.findIndex(x=>x.id==="nahled"), g=t.sekce.findIndex(x=>x.id==="geom");
+  if (k<0 || g<0) return; const [n]=t.sekce.splice(k,1); t.sekce.splice(g+1,0,n); });
+
 /* =====================================================================
    APLIKACE – formulář, náhled, výběr částí do tisku
    ===================================================================== */
