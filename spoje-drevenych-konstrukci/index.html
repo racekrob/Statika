@@ -175,11 +175,13 @@ input.kotaed{position:fixed!important;z-index:50;width:90px!important;max-width:
 
 <header class="top">
   <h1>Spoje dřevěných konstrukcí</h1>
-  <span class="sub">Posudky spojů dle EN 1995-1-1 (2. generace, prEN 1995-1-1:2023) · Statika</span>
+  <span class="sub">Posudky dle EN 1995-1-1 (2. generace, prEN 1995-1-1:2023) · Statika</span>
 </header>
 <div class="app">
   <aside class="panel" id="panel">
     <div class="typesel">
+      <label class="lbl" for="kat">Kategorie spojů</label>
+      <select id="kat"></select>
       <label class="lbl" for="typ">Typ posudku</label>
       <select id="typ"></select>
       <div class="typedesc" id="typdesc"></div>
@@ -1173,7 +1175,7 @@ const G2ROZM = {
    --------------------------------------------------------------------- */
 POSUDKY.push({
   id:"g2-vrut-ocel-drevo-1s",
-  skupina:"Spoje ocel – dřevo · 2. generace EN 1995-1-1",
+  skupina:"Spoje ocel – dřevo",
   nazev:"Jednostřižný vrutový spoj ocelová deska × dřevo (2. generace)",
   titulek:"JEDNOSTŘIŽNÝ VRUTOVÝ SPOJ OCELOVÁ DESKA × DŘEVO – EN 1995-1-1, 2. GENERACE",
   popis:"Podle prEN 1995-1-1:2023, kap. 11.2–11.4: f<sub>h</sub> dle tab. 11.7 (20), M<sub>y,k</sub> = 0,3 f<sub>u,k</sub> d<sub>1</sub><sup>2,6</sup>, F<sub>v,k</sub> = F<sub>D,k</sub> + F<sub>rp,k</sub>, n<sub>ef</sub> dle tab. 11.11.",
@@ -1305,7 +1307,7 @@ POSUDKY.push({
    --------------------------------------------------------------------- */
 POSUDKY.push({
   id:"g2-hrebik-ocel-drevo-1s",
-  skupina:"Spoje ocel – dřevo · 2. generace EN 1995-1-1",
+  skupina:"Spoje ocel – dřevo",
   nazev:"Jednostřižný hřebíkový spoj ocel × dřevo (2. generace)",
   titulek:"JEDNOSTŘIŽNÝ HŘEBÍKOVÝ SPOJ OCEL – DŘEVO – EN 1995-1-1, 2. GENERACE",
   popis:"Podle prEN 1995-1-1:2023: f<sub>h,k</sub> dle tab. 11.7 (2)/(4), M<sub>y,k</sub> = 0,3 · 600 · d<sup>2,6</sup>, lanový efekt dle druhu dříku, n<sub>ef</sub> = n<sup>k<sub>ef</sub></sup>.",
@@ -1413,7 +1415,7 @@ const MYSEC = ({i,r})=> (i.druh==="závitová tyč"
   +`<div class="choice" style="margin-top:-2px">tab. 11.8 (2)</div>`;
 POSUDKY.push({
   id:"g2-svornik-ocel-drevo-1s",
-  skupina:"Spoje ocel – dřevo · 2. generace EN 1995-1-1",
+  skupina:"Spoje ocel – dřevo",
   nazev:"Jednostřižný svorníkový / kolíkový spoj ocel × dřevo (2. generace)",
   titulek:"JEDNOSTŘIŽNÝ SVORNÍKOVÝ / KOLÍKOVÝ SPOJ OCEL – DŘEVO – EN 1995-1-1, 2. GENERACE",
   popis:"Podle prEN 1995-1-1:2023: f<sub>h,α,k</sub> dle tab. 11.7 (27)–(29), M<sub>y,k</sub> = 0,3 f<sub>u,k</sub> d<sup>2,6</sup>, lanový efekt jen u svorníků (podložka), n<sub>ef</sub> dle tab. 11.11 (6).",
@@ -1596,7 +1598,7 @@ const G2DS_POZN = [
    --------------------------------------------------------------------- */
 POSUDKY.push({
   id:"g2-svornik-vnitrni-deska",
-  skupina:"Spoje ocel – dřevo · 2. generace EN 1995-1-1",
+  skupina:"Spoje ocel – dřevo",
   nazev:"Svorníkový spoj s vnitřní ocelovou deskou (2. generace)",
   titulek:"SVORNÍKOVÝ SPOJ S VNITŘNÍ OCELOVOU DESKOU – EN 1995-1-1, 2. GENERACE",
   popis:"Dvojstřižný spoj dřevo – ocel – dřevo podle prEN 1995-1-1:2023: módy (a), (b), (d), (f) vzorce (11.15) nebo (11.19), f<sub>h,α,k</sub> dle tab. 11.7 (27)–(29), lanový efekt s podložkami, n<sub>ef</sub> dle tab. 11.11 (6).",
@@ -1693,7 +1695,7 @@ POSUDKY.push({
 POSUDKY.push({
   id:"g2-sbd-vnitrni-deska",
   pevne:{d:7.5},
-  skupina:"Spoje ocel – dřevo · 2. generace EN 1995-1-1",
+  skupina:"Spoje ocel – dřevo",
   nazev:"Samovrtné kolíky Rothoblaas SBD s vnitřní ocelovou deskou (2. generace)",
   titulek:"SPOJ SAMOVRTNÝMI KOLÍKY SBD S VNITŘNÍ OCELOVOU DESKOU – EN 1995-1-1, 2. GENERACE",
   popis:"Dvojstřižný spoj dřevo – ocel – dřevo s kolíky Rothoblaas SBD Ø7,5 (katalog Rothoblaas, ETA/EN 14592): módy (a), (b), (d), (f) vzorce (11.15) nebo (11.19), každá střižná rovina se svou hloubkou vniku, bez lanového efektu.",
@@ -1834,7 +1836,7 @@ function K4({pripojena, km1, fh1, kmi, fhi, t1, ti, d, My, td}){
 
 POSUDKY.push({
   id:"g2-mezivrstva-ocel-drevo",
-  skupina:"Spoje ocel – dřevo · 2. generace EN 1995-1-1",
+  skupina:"Spoje ocel – dřevo",
   nazev:"Spoj ocel × dřevo s mezivrstvou – hřebíky / vruty (2. generace, příloha K)",
   titulek:"SPOJ OCEL – DŘEVO S MEZIVRSTVOU – EN 1995-1-1, 2. GENERACE, PŘÍLOHA K",
   popis:"Ocelová deska připojená přes nenosnou mezivrstvu (sádrovláknitá, sádrokartonová, OSB, překližka…) hřebíky nebo vruty: F<sub>v,k</sub> podle K.4.1 (mezivrstva nespojená s dřevem) nebo K.4.2 (spojená), interpolace mezi tenkou a tlustou deskou, k<sub>mod</sub> obou materiálů uvnitř vzorců.",
@@ -2430,7 +2432,7 @@ G2SEC.nahledDD = typ => ({i,r}) => g2VykresDD(i, r, typ(i)) +
    --------------------------------------------------------------------- */
 POSUDKY.push({
   id:"g2-hrebik-drevo-drevo",
-  skupina:"Spoje dřevo – dřevo · 2. generace EN 1995-1-1",
+  skupina:"Spoje dřevo – dřevo",
   nazev:"Hřebíkový spoj dřevo × dřevo, jedno- / dvojstřižný (2. generace)",
   titulek:"HŘEBÍKOVÝ SPOJ DŘEVO – DŘEVO – EN 1995-1-1, 2. GENERACE",
   popis:"Podle prEN 1995-1-1:2023: f<sub>h,k</sub> dle tab. 11.7 (2)/(4) pro oba prvky, M<sub>y,k</sub> = 0,3 · 600 · d<sup>2,6</sup>, jednostřižný (11.15) módy a–f nebo dvojstřižný módy a, b, d, f, lanový efekt s protlačením hlavy a vytažením hrotu, n<sub>ef</sub> = n<sup>k<sub>ef</sub></sup>.",
@@ -2529,7 +2531,7 @@ POSUDKY.push({
 const VRUT_DH = {valcova:1.4, talirova:2.5, kuzel:1.8, kulata:1.6, sestihran:1.5, zapustna:2.0};
 POSUDKY.push({
   id:"g2-vrut-drevo-drevo",
-  skupina:"Spoje dřevo – dřevo · 2. generace EN 1995-1-1",
+  skupina:"Spoje dřevo – dřevo",
   nazev:"Vrutový spoj dřevo × dřevo, jedno- / dvojstřižný (2. generace)",
   titulek:"VRUTOVÝ SPOJ DŘEVO – DŘEVO – EN 1995-1-1, 2. GENERACE",
   popis:"Podle prEN 1995-1-1:2023: f<sub>h,ε,k</sub> dle tab. 11.7 (20) pro oba prvky, M<sub>y,k</sub> z ETA nebo tab. 11.8, jednostřižný (11.15) módy a–f nebo dvojstřižný módy a, b, d, f, lanový efekt s protlačením hlavy a vytažením závitu, n<sub>ef</sub> dle tab. 11.11.",
@@ -2677,7 +2679,7 @@ POSUDKY.push({
    --------------------------------------------------------------------- */
 POSUDKY.push({
   id:"g2-svornik-drevo-drevo",
-  skupina:"Spoje dřevo – dřevo · 2. generace EN 1995-1-1",
+  skupina:"Spoje dřevo – dřevo",
   nazev:"Svorníkový spoj (závitové tyče) dřevo × dřevo, jedno- / dvojstřižný (2. generace)",
   titulek:"SVORNÍKOVÝ SPOJ DŘEVO – DŘEVO – EN 1995-1-1, 2. GENERACE",
   popis:"Podle prEN 1995-1-1:2023: f<sub>h,α,k</sub> dle tab. 11.7 (27)–(29) pro každý prvek se svým úhlem α, M<sub>y,k</sub> = 0,3 f<sub>u,k</sub> d<sup>2,6</sup> (závitová tyč z d<sub>1</sub> = 0,86d), jednostřižný (11.15) módy a–f nebo dvojstřižný módy a, b, d, f, lanový efekt s podložkami, n<sub>ef</sub> dle tab. 11.11 (6).",
@@ -2777,15 +2779,30 @@ function typ(){ return POSUDKY.find(p=>p.id===state.typId); }
 function defaults(t){ const o={}; t.vstupy.forEach(g=>g.polozky.forEach(p=>o[p.k]=p.def)); return o; }
 function defaultVyber(t){ const o={}; t.sekce.forEach(s=>o[s.id]=s.tisk!==false); return o; }
 
+/* KATEGORIE spojů – části programu „Spoje dřevěných konstrukcí“ (Robert 28. 11.);
+   nový posudek patří do kategorie p.kategorie (výchozí "prostredky") */
+const KATEGORIE=[
+  {id:"prostredky", nazev:"Spoje se spojovacími prostředky"},
+  {id:"tesarske",   nazev:"Tesařské spoje"},
+];
+const katTypu=p=>p.kategorie||"prostredky";
 function initTypes(){
+  const ks=$("kat");
+  ks.innerHTML=KATEGORIE.map(k=>{ const n=POSUDKY.filter(p=>katTypu(p)===k.id).length;
+    return `<option value="${k.id}"${n?"":" disabled"}>${esc(k.nazev)}${n?"":" (připravuje se)"}</option>`; }).join("");
+  ks.addEventListener("change",()=>{ naplnTypy(ks.value); const prvni=POSUDKY.find(p=>katTypu(p)===ks.value); if(prvni) loadTyp(prvni.id); });
+  naplnTypy(ks.value);
+  $("typ").addEventListener("change",()=>{ loadTyp($("typ").value); });
+}
+function naplnTypy(kat){
   const sel=$("typ"); const groups={};
-  POSUDKY.forEach(p=>{ (groups[p.skupina]=groups[p.skupina]||[]).push(p); });
+  POSUDKY.filter(p=>katTypu(p)===kat).forEach(p=>{ (groups[p.skupina]=groups[p.skupina]||[]).push(p); });
   sel.innerHTML = Object.entries(groups).map(([g,arr])=>`<optgroup label="${esc(g)}">${arr.map(p=>`<option value="${p.id}">${esc(p.nazev)}</option>`).join("")}</optgroup>`).join("");
-  sel.addEventListener("change",()=>{ loadTyp(sel.value); });
 }
 
 function loadTyp(id){
   state.typId=id; const t=typ();
+  if ($("kat").value!==katTypu(t)){ $("kat").value=katTypu(t); naplnTypy(katTypu(t)); }
   $("typ").value=id;
   state.vals = Object.assign(defaults(t), store.get("vals:"+id)||{});
   { const ul=store.get("vals:"+id)||{};

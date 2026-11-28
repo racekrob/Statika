@@ -6,7 +6,7 @@ Sbírka offline programů pro statické posudky. Každý program je jeden samost
 
 | Program | Složka | Obsah |
 |---|---|---|
-| Spoje dřevěných konstrukcí | [`spoje-drevenych-konstrukci/`](spoje-drevenych-konstrukci/) | Posudky kolíkových spojů (vruty, hřebíky, svorníky, kolíky) ocel × dřevo a dřevo × dřevo podle EN 1995-1-1, 2. generace (prEN 1995-1-1:2023), včetně automatického návrhu rozmístění, výkresu spoje, křehkého porušení (11.5, 11.6) a tisku na A4 |
+| Spoje dřevěných konstrukcí | [`spoje-drevenych-konstrukci/`](spoje-drevenych-konstrukci/) | **Spoje se spojovacími prostředky:** posudky kolíkových spojů (vruty, hřebíky, svorníky, kolíky) ocel × dřevo a dřevo × dřevo podle EN 1995-1-1, 2. generace (prEN 1995-1-1:2023), včetně automatického návrhu rozmístění, výkresu spoje, křehkého porušení (11.5, 11.6) a tisku na A4. **Tesařské spoje:** připravuje se. |
 
 Další části budou přibývat.
 
