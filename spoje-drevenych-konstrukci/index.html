@@ -2981,7 +2981,8 @@ function tesZapVykres(i, r, extra){
   /* schéma podle Robertových obrázků (28. 11.): vazný trám, krokev pod úhlem β; tvar zapuštění podle varianty
      (přední šikmočelné, rovnočelné, koncové, dvojité, oboustranné) a doplňkové zajištění (šroub, třmen, čep) */
   const C=TES.C, h=i.h, b=G2.rad(i.beta), a=G2.rad(r.alfa), tv=i.tv1, hr=i.hraf;
-  const lv = Math.min(i.lv1, Math.max(1.3*h, 220)), zkr = lv < i.lv1-1e-9;
+  const dU = r.konc ? hr*Math.sin(b) - tv*Math.tan(b) - (tv - hr*Math.cos(b))/Math.tan(b) : 0;   // přesah vodorovného seříznutí krokve před zapuštění
+  const lv = Math.min(i.lv1, Math.max(1.3*h, 220, dU+0.6*h)), zkr = lv < i.lv1-1e-9;
   const u=[Math.cos(b), -Math.sin(b)], nD=[Math.sin(b), Math.cos(b)];       // osa krokve nahoru; kolmice k ose dolů doprava
   const Lr=Math.max(2.4*hr, 1.8*h), add=(A,v,t)=>[A[0]+v[0]*t, A[1]+v[1]*t];
   const P0=[lv,0];
@@ -2989,7 +2990,9 @@ function tesZapVykres(i, r, extra){
   if (r.konc){
     const Sx=[lv+tv*Math.tan(b), tv], Rx=[Sx[0]+tv/Math.tan(b), 0], T=add(Sx,nD,-hr);
     notch=[P0,Sx,Rx]; top0=T; low0=Sx; Qd=Sx;
-    raf=[T,Sx,add(Sx,u,Lr),add(T,u,Lr)];
+    /* Robert 28. 11.: nad trámem je konec krokve seříznut vodorovně a dosedá na horní líc trámu */
+    const Ux=T[0]+T[1]/Math.tan(b);
+    raf = (T[1]<0 && Ux<P0[0]) ? [[Ux,0],P0,Sx,add(Sx,u,Lr),add(T,u,Lr)] : [T,Sx,add(Sx,u,Lr),add(T,u,Lr)];
   } else {
     const Q=[lv+tv*Math.tan(a), tv], R=[lv+hr/Math.sin(b), 0];
     top0=P0; low0=R; Qd=Q;
@@ -3022,7 +3025,12 @@ function tesZapVykres(i, r, extra){
   s+=`<polygon points="${p(raf)}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
   if (i.zaj==="čep"){ const xc=(Qd[0]+Rb[0])/2, w=Math.max(fs*2.6, hr*0.18);
     s+=`<line x1="${xc-w/2}" y1="${Qd[1]*0.5}" x2="${xc-w/2}" y2="${-fs*1.5}" stroke="${C.woodS}" stroke-width="${sw}" stroke-dasharray="${fs*0.6},${fs*0.4}"/><line x1="${xc+w/2}" y1="${Qd[1]*0.5}" x2="${xc+w/2}" y2="${-fs*1.5}" stroke="${C.woodS}" stroke-width="${sw}" stroke-dasharray="${fs*0.6},${fs*0.4}"/>`; }
-  if (r.konc) s+=`<text x="${(P0[0]+top0[0])/2-fs*0.6}" y="${top0[1]/2}" font-size="${fs*0.8}" fill="${C.woodS}" text-anchor="end">volná spára</text>`;
+  if (r.konc){ const Sx=notch[1], rad=Math.hypot(P0[0]-Sx[0],P0[1]-Sx[1]), E=add(Sx,u,rad), ax0=add(add(top0,nD,hr/2),u,Lr*0.9), ax1=add(ax0,u,-Math.min((h-ax0[1])/(-u[1]), ax0[0]/u[0]));
+    s+=`<line x1="${ax0[0]}" y1="${ax0[1]}" x2="${ax1[0]}" y2="${ax1[1]}" stroke="${C.dim}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*1.4},${fs*0.4},${fs*0.25},${fs*0.4}"/>`;
+    s+=`<path d="M${P0[0]},${P0[1]} A${rad},${rad} 0 0 1 ${E[0]},${E[1]}" fill="none" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+    s+=`<line x1="${Sx[0]}" y1="${Sx[1]}" x2="${Sx[0]-fs*9}" y2="${Sx[1]}" stroke="${C.dim}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*0.2},${fs*0.35}"/>`;
+    const c=[(P0[0]+Sx[0]+E[0])/3,(P0[1]+Sx[1]+E[1])/3]; s+=`<text x="${c[0]}" y="${c[1]+fs*0.35}" font-size="${fs*0.95}" fill="${C.woodS}" text-anchor="middle">R</text>`;
+    if (raf.length===4) s+=`<text x="${(P0[0]+top0[0])/2-fs*0.6}" y="${top0[1]/2}" font-size="${fs*0.8}" fill="${C.woodS}" text-anchor="end">volná spára</text>`; }
   /* šroub nebo třmen kolmo k ose krokve */
   if (i.zaj==="šroub" || i.zaj==="třmen"){
     const Ps=add(top0,u,hr*0.75), tB=(h+fs*0.4-Ps[1])/nD[1], Pb=add(Ps,nD,tB), Ph=add(Ps,nD,(h-Ps[1])/nD[1]), st="#4a4f57";
