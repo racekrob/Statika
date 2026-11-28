@@ -2409,14 +2409,16 @@ G2SEC.materialDD = ({i})=>F.tbl([
 /* síly ve spoji (hned pod hlavičkou) */
 G2SEC.silyDD = ({i,r}) => { const sl=String(i.sila||"").startsWith("složky"), a=G2.rad(i.alfa);
   const N = sl ? i.NEk : i.FEk*Math.cos(a), V = sl ? i.VEk : i.FEk*Math.sin(a);
-  return F.tbl([
+  const h = F.tbl([
     ["F<sub>N,Ed</sub>",F.n(N,2),"kN",sl?"osová síla – rovnoběžně s vlákny bočního prvku 1":"osová složka = F<sub>Ed</sub> cos α<sub>1</sub>",sl?1:0],
     ["F<sub>V,Ed</sub>",F.n(V,2),"kN",sl?"střihová síla – kolmo k vláknům prvku 1":"střihová složka = F<sub>Ed</sub> sin α<sub>1</sub>",sl?1:0],
     ["F<sub>Ed</sub>",F.n(i.FEk,2),"kN",sl?`výslednice = √(F<sub>N,Ed</sub>² + F<sub>V,Ed</sub>²) = √(${F.v(N,2)}² + ${F.v(V,2)}²)`:"návrhová síla ve spoji (výslednice)",sl?0:1],
     ["α<sub>1</sub>",F.n(i.alfa,1),"°",sl?`úhel výslednice vůči vláknům prvku 1 = arctan(|F<sub>V,Ed</sub>| / |F<sub>N,Ed</sub>|) = arctan(${F.v(Math.abs(V),2)} / ${F.v(Math.abs(N),2)})`:"úhel síly vůči vláknům prvku 1",sl?0:1],
     ["γ",F.n(r.gama,0),"°",r.gama===0?"úhel mezi vlákny prvků 1 a 2 – rovnoběžné":"úhel mezi vlákny prvků 1 a 2",1],
     ["α<sub>2</sub>",F.n(r.alfa2,1),"°","úhel síly vůči vláknům prvku 2 (dopočteno z α<sub>1</sub> a γ)"],
-  ]); };
+  ].filter(x=>r.dd || !["γ","α<sub>2</sub>"].includes(x[0])));
+  /* spoje ocel – dřevo: jediný dřevěný prvek */
+  return r.dd ? h : h.replace(/ bočního prvku 1| prvku 1/g," dřevěného prvku").replace(/α<sub>1<\/sub>/g,"α"); };
 /* uspořádání a hloubky vniku */
 G2SEC.prvkyDD = ({i,r})=>{
   const ds=DD_DS(i);
@@ -3101,6 +3103,9 @@ function loadTyp(id){
   state.typId=id; const t=typ();
   $("typ").value=id;
   state.vals = Object.assign(defaults(t), store.get("vals:"+id)||{});
+  { const ul=store.get("vals:"+id)||{};
+    if (ul.NEk===undefined && ul.FEk!==undefined && state.vals.sila!==undefined){ const a=G2.rad(ul.alfa||0);
+      state.vals.NEk=Math.round(ul.FEk*Math.cos(a)*100)/100; state.vals.VEk=Math.round(ul.FEk*Math.sin(a)*100)/100; } }
   state.vyber = Object.assign(defaultVyber(t), store.get("vyber:"+id)||{});
   state.obr = store.get("obr:"+id)||[];
   /* uložené hodnoty výběrových polí, které už v nabídce nejsou (např. změna databáze vrutů) → výchozí / nejbližší vrut */
@@ -3475,6 +3480,47 @@ G2SEC.krehke = ({i,r})=>{
 POSUDKY.filter(t=>t.id.startsWith("g2-")).forEach(t=>{
   const orig=t.vypocet; t.vypocet=function(i){ const r=orig.call(this,i); if(r && r._i && isFinite(r.eta)) { try{ g2Krehke(r._i, r); }catch(e){ r.kontroly=(r.kontroly||[]); r.kontroly.push("Křehké porušení: chyba výpočtu – "+e.message); } } return r; };
   const k=t.sekce.findIndex(s=>s.id==="roztece"); if(k>=0 && !t.sekce.some(s=>s.id==="krehke")) t.sekce.splice(k,0,{id:"krehke", nazev:"Křehké porušení (11.5, 11.6)", tisk:true, vysledek:true, html:G2SEC.krehke});
+});
+
+/* =====================================================================
+   JEDNOTNÉ POŘADÍ ZADÁNÍ (Robert 28. 11.): typy ocel – dřevo přeskupeny
+   stejně jako spoje dřevo – dřevo: síly → geometrie prvků → materiál →
+   spojovací prostředek → geometrie spoje → kontrola geometrie a rozmístění
+   ===================================================================== */
+const SILA_OD = (F0, a0) => { const a=G2.rad(a0||0), r2=x=>Math.round(x*100)/100;
+  return DD_SILA(F0).filter(p=>p.k!=="gama").map(p=>{
+    const q={...p};
+    if (q.k==="NEk"){ q.def=r2(F0*Math.cos(a)); q.label="osová síla – rovnoběžně s vlákny dřevěného prvku"; }
+    if (q.k==="VEk"){ q.def=r2(F0*Math.sin(a)); q.label="střihová síla – kolmo k vláknům dřevěného prvku"; }
+    if (q.k==="alfa"){ q.def=a0||0; q.sym="α"; q.label="úhel výslednice vůči vláknům dřevěného prvku = arctan(|F<sub>V,Ed</sub>| / |F<sub>N,Ed</sub>|)"; }
+    if (q.k==="sila"){ q.def="složky N a V"; q.opts=["složky N a V","výslednice F a úhel α"]; q.label="složky F<sub>N,Ed</sub>, F<sub>V,Ed</sub> (výslednice a α se dopočtou), nebo přímo výslednice F<sub>Ed</sub> a úhel α"; }
+    return q; }); };
+const PORADI_OD = {
+  geom:["td","s","ti","t1","h","b"],
+  mat:["mat","rho","np","mezi","rhoi","spoj","tp","ztz","gM"],
+  spoj:["navrh","rady","nRada","a1","red"],
+  kontrola:["bp","hp","konec","a3","a4h","a4d","a2"],
+};
+[["g2-vrut-ocel-drevo-1s","Spojovací prostředek – vrut"],["g2-hrebik-ocel-drevo-1s","Spojovací prostředek – hřebík"],
+ ["g2-svornik-ocel-drevo-1s","Spojovací prostředek"],["g2-svornik-vnitrni-deska","Spojovací prostředek – svorník"],
+ ["g2-sbd-vnitrni-deska","Spojovací prostředek – kolík SBD"],["g2-mezivrstva-ocel-drevo","Spojovací prostředek"]].forEach(([id,nazevPr])=>{
+  const t=POSUDKY.find(x=>x.id===id); if(!t) return;
+  const vse=t.vstupy.flatMap(g=>g.polozky), najdi=k=>vse.find(p=>p.k===k);
+  const F0=(najdi("FEk")||{}).def||10, a0=(najdi("alfa")||{}).def||0;
+  const vyb=ks=>ks.map(najdi).filter(Boolean);
+  const pouzite=new Set(["FEk","alfa",...Object.values(PORADI_OD).flat()]);
+  const PO=["druh","vyrobce","vrutkat","katalog","d","L","Lh","p","lg","d1","fu","fuV","MyZ","trida","dw","vlastn","kscrew","dh","eps","hrot","pred","lano","metoda"];
+  const ix=k=>{ const j=PO.indexOf(k); return j<0?99:j; };
+  const prostredek=vse.filter(p=>!pouzite.has(p.k)).map((p,j)=>[p,j]).sort((x,y)=>ix(x[0].k)-ix(y[0].k)||x[1]-y[1]).map(x=>x[0]);
+  t.vstupy=[
+    {skupina:"Síly ve spoji", polozky:SILA_OD(F0,a0)},
+    {skupina:"Geometrie prvků", polozky:vyb(PORADI_OD.geom)},
+    {skupina:"Materiál a součinitele", polozky:vyb(PORADI_OD.mat)},
+    {skupina:nazevPr, polozky:prostredek},
+    {skupina:"Geometrie spoje", polozky:vyb(PORADI_OD.spoj)},
+    {skupina:"Kontrola geometrie a rozmístění prvků", polozky:vyb(PORADI_OD.kontrola)},
+  ].filter(g=>g.polozky.length);
+  if (!t.sekce.some(s=>s.id==="sily")) t.sekce.splice(1,0,{id:"sily", nazev:"Síly ve spoji", tisk:true, vysledek:true, html:G2SEC.silyDD});
 });
 
 function bDleHBS(d, L){
