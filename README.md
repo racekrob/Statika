@@ -6,7 +6,7 @@ Sbírka offline programů pro statické posudky. Každý program je jeden samost
 
 | Program | Složka | Obsah |
 |---|---|---|
-| Spoje dřevěných konstrukcí | [`spoje-drevenych-konstrukci/`](spoje-drevenych-konstrukci/) | **Spoje se spojovacími prostředky:** posudky kolíkových spojů (vruty, hřebíky, svorníky, kolíky) ocel × dřevo a dřevo × dřevo podle EN 1995-1-1, 2. generace (prEN 1995-1-1:2023), včetně automatického návrhu rozmístění, výkresu spoje, křehkého porušení (11.5, 11.6) a tisku na A4. **Tesařské spoje:** čep a dlab (11.11.2), šikmé zapuštění jednoduché, dvojité a oboustranné (11.11.1), oboustranné zapuštění pásků do sloupu (oslabený krček, příčné namáhání). |
+| Spoje dřevěných konstrukcí | [`spoje-drevenych-konstrukci/`](spoje-drevenych-konstrukci/) | **Spoje se spojovacími prostředky:** posudky kolíkových spojů (vruty, hřebíky, svorníky, kolíky) ocel × dřevo a dřevo × dřevo podle EN 1995-1-1, 2. generace (prEN 1995-1-1:2023), včetně automatického návrhu rozmístění, výkresu spoje, křehkého porušení (11.5, 11.6) a tisku na A4. **Tesařské spoje:** čep a dlab (11.11.2), šikmé zapuštění jednoduché, dvojité a oboustranné včetně kulatiny a excentricity (11.11.1), zesílené zapuštění (příložky, hmoždíky, předsazené dřevo, sedlo, boční dřeva, opěrný špalek), oboustranné zapuštění pásků do sloupu (oslabený krček, příčné namáhání). |
 
 Další části budou přibývat.
 
