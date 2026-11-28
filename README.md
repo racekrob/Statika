@@ -1,0 +1,22 @@
+# Statika
+
+Sbírka offline programů pro statické posudky. Každý program je jeden samostatný soubor HTML: stačí ho otevřít v prohlížeči (Chrome, Edge, Firefox), nic se neinstaluje a výpočet běží jen v prohlížeči.
+
+## Programy
+
+| Program | Složka | Obsah |
+|---|---|---|
+| Spoje dřevěných konstrukcí | [`spoje-drevenych-konstrukci/`](spoje-drevenych-konstrukci/) | Posudky kolíkových spojů (vruty, hřebíky, svorníky, kolíky) ocel × dřevo a dřevo × dřevo podle EN 1995-1-1, 2. generace (prEN 1995-1-1:2023), včetně automatického návrhu rozmístění, výkresu spoje, křehkého porušení (11.5, 11.6) a tisku na A4 |
+
+Další části budou přibývat.
+
+## Použití
+
+1. Stáhněte soubor `index.html` z příslušné složky, nebo program otevřete přes GitHub Pages (je-li zapnuté).
+2. Vyberte typ posudku, zadejte hodnoty a části, které se mají tisknout.
+3. Tlačítko **Náhled tisku A4** ukáže rozdělení na strany, **Tisk / PDF** vytiskne posudek.
+4. Zadání lze uložit do souboru `.json` a později načíst.
+
+## Upozornění
+
+Vzorce vycházejí z návrhu normy prEN 1995-1-1:2023 (ENQ). Před vydáním ČSN EN 1995-1-1 2. generace je nutné je ověřit podle konečného znění a národní přílohy. Výsledky vždy kontroluje odpovědný projektant.
