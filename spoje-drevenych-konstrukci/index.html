@@ -2976,31 +2976,57 @@ POSUDKY.push({
    --------------------------------------------------------------------- */
 const ZAP_VAR = ["jednostranné jednoduché","jednostranné dvojité","oboustranné jednoduché"];
 function tesZapVykres(i, r){
+  /* schéma podle Robertova obrázku (28. 11.): vazný trám s podporou, krokev pod úhlem β,
+     čelní plocha půlí úhel (90° − β/2), zadní plocha z paty zapuštění k dolní hraně krokve */
   const C=TES.C, h=i.h, b=G2.rad(i.beta), a=G2.rad(r.alfa), tv=i.tv1;
-  const lv = Math.min(i.lv1, Math.max(2*h, 250)), zkr = lv < i.lv1-1e-9;
-  const P0=[lv,0], Q=[lv+tv*Math.tan(a), tv], R=[Q[0]+tv/Math.tan(b), 0];
-  const sR=i.hraf/Math.cos(b-a), T=[Q[0]-sR*Math.sin(a), Q[1]-sR*Math.cos(a)];
-  const Lr=Math.max(2.2*i.hraf, 2*h), u=[Math.cos(b), -Math.sin(b)];
-  const Q2=[Q[0]+Lr*u[0], Q[1]+Lr*u[1]], T2=[T[0]+Lr*u[0], T[1]+Lr*u[1]];
-  const L=Math.max(R[0]+1.6*h, Q2[0]+0.3*h);
-  const xs=[0,L,T[0],T2[0],Q2[0]], ys=[0,h,T[1],T2[1],Q2[1]];
-  const x1=Math.min(...xs), x2=Math.max(...xs), y1=Math.min(...ys), y2=Math.max(...ys), fs=Math.max(x2-x1,y2-y1)/40;
-  const vb=[x1-fs*7, y1-fs*4, (x2-x1)+fs*12, (y2-y1)+fs*9];
-  const p=a=>a.map(q=>q.join(",")).join(" ");
-  const dv=TES.svg.dimV, dh=TES.svg.dimH, sub=t=>`<tspan font-size="${fs*0.7}" dy="${fs*0.3}">${t}</tspan>`;
-  let s=`<svg viewBox="${vb.join(" ")}" style="width:100%;max-height:430px" font-family="Inter,Arial,sans-serif">`;
-  s+=`<polygon points="${p([[0,0],P0,Q,R,[L,0],[L,h],[0,h]])}" fill="${C.wood2}" stroke="${C.woodS}" stroke-width="${fs/7}"/>`;
-  if (zkr){ const xz=lv*0.45; s+=`<path d="M${xz-fs*0.6},${-fs} L${xz+fs*0.6},${h*0.3} L${xz-fs*0.6},${h*0.7} L${xz+fs*0.6},${h+fs}" stroke="${C.woodS}" stroke-width="${fs/7}" fill="none"/>`; }
-  s+=`<polygon points="${p([T,Q,Q2,T2])}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${fs/7}"/>`;
-  const m=[(Q2[0]+T2[0])/2, (Q2[1]+T2[1])/2], m0=[m[0]-u[0]*fs*7, m[1]-u[1]*fs*7];
-  s+=`<g stroke="${C.force}" stroke-width="${fs/5}" fill="${C.force}"><line x1="${m[0]+u[0]*fs*4}" y1="${m[1]+u[1]*fs*4}" x2="${m0[0]}" y2="${m0[1]}"/></g>`;
-  { const ang=Math.atan2(-u[1],-u[0]), hx=m0[0], hy=m0[1], k=fs*1.1; s+=`<path d="M${hx},${hy} L${hx-k*Math.cos(ang-0.4)},${hy-k*Math.sin(ang-0.4)} L${hx-k*Math.cos(ang+0.4)},${hy-k*Math.sin(ang+0.4)}Z" fill="${C.force}"/>`; }
-  s+=`<text x="${m[0]+u[0]*fs*4.5}" y="${m[1]+u[1]*fs*4.5-fs*0.5}" font-size="${fs}" fill="${C.force}">F${sub("car,Ed")}</text>`;
-  s+=dh(0, lv, -fs*1.4, `l${sub("v1")}${zkr?` = ${F.n(i.lv1,0)}`:""}`, fs, C);
-  s+=dv(-fs*1.2, 0, h, "h", fs, C);
-  s+=dv(Q[0]+fs*0.9, 0, tv, `t${sub("v1")}`, fs, C, false);
-  s+=`<text x="${R[0]+fs*2.2}" y="${-fs*0.6}" font-size="${fs}" fill="${C.dim}">β = ${F.n(i.beta,1)}°</text><text x="${T[0]-fs*0.5}" y="${T[1]+fs*0.4}" font-size="${fs}" text-anchor="end" fill="${C.dim}">α = ${F.n(r.alfa,1)}°</text>`;
-  s+=`<text x="${(T2[0]+T[0])/2-fs*0.6}" y="${(T2[1]+T[1])/2-fs*0.6}" font-size="${fs}" text-anchor="end" fill="${C.dim}">h${sub("raf")} = ${F.n(i.hraf,0)}</text>`;
+  const lv = Math.min(i.lv1, Math.max(1.3*h, 220)), zkr = lv < i.lv1-1e-9;
+  const u=[Math.cos(b), -Math.sin(b)];
+  const P0=[lv,0], Q=[lv+tv*Math.tan(a), tv], R=[lv+i.hraf/Math.sin(b), 0];
+  const Lr=Math.max(2.4*i.hraf, 1.8*h);
+  const P2=[P0[0]+Lr*u[0], P0[1]+Lr*u[1]], R2=[R[0]+Lr*u[0], R[1]+Lr*u[1]];
+  const L=Math.max(R[0]+1.3*h, R2[0]+0.2*h);
+  const fs=Math.max(L, h-P2[1])/42, sw=fs/7;
+  const ys=[0,h,P2[1],R2[1]], y1=Math.min(...ys)-fs*2, y2=h+0.45*h+fs*2.5;
+  const vb=[-fs*4, y1, L+fs*5, y2-y1];
+  const p=q=>q.map(z=>z.join(",")).join(" "), sub=t=>`<tspan font-size="${fs*0.7}" dy="${fs*0.3}">${t}</tspan>`;
+  const dv=TES.svg.dimV, dh=TES.svg.dimH;
+  const arc=(c,r0,a1,a2,lab,lx,ly)=>{ const s1=[c[0]+r0*Math.cos(a1), c[1]-r0*Math.sin(a1)], s2=[c[0]+r0*Math.cos(a2), c[1]-r0*Math.sin(a2)];
+    return `<path d="M${s1[0]},${s1[1]} A${r0},${r0} 0 0 ${a2>a1?0:1} ${s2[0]},${s2[1]}" fill="none" stroke="${C.dim}" stroke-width="${sw}"/>`+
+      `<text x="${lx}" y="${ly}" font-size="${fs*0.95}" fill="${C.dim}" text-anchor="middle">${lab}</text>`; };
+  let s=`<svg viewBox="${vb.join(" ")}" style="width:100%;max-height:440px" font-family="Inter,Arial,sans-serif">`;
+  /* podpora */
+  const sx=R[0]-0.35*h, sW=0.7*h;
+  s+=`<rect x="${sx}" y="${h}" width="${sW}" height="${0.45*h}" fill="#e9e5dc" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+  /* vazný trám se zapuštěním */
+  s+=`<polygon points="${p([[0,0],P0,Q,R,[L,0],[L,h],[0,h]])}" fill="${C.wood2}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+  if (zkr){ const xz=lv*0.2; s+=`<path d="M${xz-fs*0.5},${-fs*0.6} L${xz+fs*0.5},${h*0.3} L${xz-fs*0.5},${h*0.7} L${xz+fs*0.5},${h+fs*0.6}" stroke="${C.woodS}" stroke-width="${sw}" fill="#fff" fill-opacity="0"/>`; }
+  /* krokev */
+  s+=`<polygon points="${p([P0,Q,R,R2,P2])}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+  /* síla v ose krokve */
+  const mc=[(P2[0]+R2[0])/2-u[0]*0.15*Lr, (P2[1]+R2[1])/2-u[1]*0.15*Lr], ml=[mc[0]-u[0]*fs*6, mc[1]-u[1]*fs*6];
+  { const ang=Math.atan2(ml[1]-mc[1], ml[0]-mc[0]), k=fs*1.1;
+    s+=`<line x1="${mc[0]}" y1="${mc[1]}" x2="${ml[0]}" y2="${ml[1]}" stroke="${C.force}" stroke-width="${fs/5}"/><path d="M${ml[0]},${ml[1]} L${ml[0]-k*Math.cos(ang-0.4)},${ml[1]-k*Math.sin(ang-0.4)} L${ml[0]-k*Math.cos(ang+0.4)},${ml[1]-k*Math.sin(ang+0.4)}Z" fill="${C.force}"/>`;
+    s+=`<text x="${mc[0]+fs*0.8}" y="${mc[1]-fs*0.2}" font-size="${fs}" fill="${C.force}">F${sub("car,Ed")}</text>`; }
+  /* čárkované prodloužení čelní plochy nad trám a úhly 90° − β/2 */
+  const fd=[-Math.sin(a), -Math.cos(a)], E=[P0[0]+fd[0]*fs*7, P0[1]+fd[1]*fs*7];
+  s+=`<line x1="${P0[0]}" y1="${P0[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${C.dim}" stroke-width="${sw}" stroke-dasharray="${fs*0.6},${fs*0.4}"/>`;
+  const aF=Math.PI/2+a, aT=Math.PI, aR=b;          // směry (matematicky, osa y nahoru): čelní plocha nahoru, trám doleva, krokev
+  const rA=fs*3.2;
+  s+=arc(P0, rA, aF, aT, `${F.n(90-r.alfa,1)}°`, P0[0]+rA*1.35*Math.cos((aF+aT)/2), P0[1]-rA*1.35*Math.sin((aF+aT)/2)+fs*0.3);
+  s+=arc(P0, rA*1.25, aR, aF, `${F.n(90-i.beta+r.alfa,1)}°`, P0[0]+rA*1.7*Math.cos((aR+aF)/2), P0[1]-rA*1.7*Math.sin((aR+aF)/2)+fs*0.3);
+  /* α: normála čelní plochy proti vodorovné */
+  const nrm=[Math.cos(a), -Math.sin(a)], Mf=[(P0[0]+Q[0])/2, (P0[1]+Q[1])/2], As=[Mf[0]-nrm[0]*fs*6, Mf[1]-nrm[1]*fs*6];
+  s+=`<line x1="${As[0]}" y1="${Mf[1]}" x2="${Mf[0]}" y2="${Mf[1]}" stroke="${C.dim}" stroke-width="${sw}" stroke-dasharray="${fs*0.5},${fs*0.35}"/>`;
+  s+=`<line x1="${As[0]}" y1="${As[1]}" x2="${Mf[0]-nrm[0]*fs*0.9}" y2="${Mf[1]-nrm[1]*fs*0.9}" stroke="${C.dim}" stroke-width="${sw*1.3}"/>`;
+  { const tip=Mf, ang=Math.atan2(nrm[1], nrm[0]), k=fs*0.8; s+=`<path d="M${tip[0]},${tip[1]} L${tip[0]-k*Math.cos(ang-0.4)},${tip[1]-k*Math.sin(ang-0.4)} L${tip[0]-k*Math.cos(ang+0.4)},${tip[1]-k*Math.sin(ang+0.4)}Z" fill="${C.dim}"/>`; }
+  s+=`<text x="${Mf[0]-fs*4.8}" y="${Mf[1]+fs*1.15}" font-size="${fs*0.85}" fill="${C.dim}" text-anchor="middle">α</text>`;
+  /* β u paty krokve */
+  s+=arc(R, fs*5.5, 0, b, `β = ${F.n(i.beta,1)}°`, R[0]+fs*9*Math.cos(b*0.3), R[1]-fs*9*Math.sin(b*0.3)+fs*0.35);
+  /* kóty */
+  s+=`<line x1="${Q[0]}" y1="${tv}" x2="${P0[0]-fs*8.6}" y2="${tv}" stroke="${C.dim}" stroke-width="${sw*0.8}"/>`+dv(P0[0]-fs*8, 0, tv, `t${sub("v1")}`, fs, C);
+  s+=dh(0, P0[0], h*0.62, `l${sub("v1")}${zkr?` = ${F.n(i.lv1,0)}`:""}`, fs, C);
+  s+=dv(L+fs*1.2, 0, h, "h", fs, C, false);
+  { const mR=[(R[0]+R2[0])/2+Math.sin(b)*fs*1.2, (R[1]+R2[1])/2+Math.cos(b)*fs*1.2]; s+=`<text x="${mR[0]}" y="${mR[1]}" font-size="${fs*0.9}" fill="${C.dim}">h${sub("raf")} = ${F.n(i.hraf,0)}</text>`; }
   return s+`</svg>`;
 }
 POSUDKY.push({
