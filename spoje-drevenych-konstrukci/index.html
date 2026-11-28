@@ -3112,7 +3112,9 @@ POSUDKY.push({
       {k:"ztz", sym:"trvání", unit:"", def:"střednědobé", opts:TES_TRV, label:"třída trvání zatížení; k<sub>mod</sub> z tab. 5.3"},
       {k:"kc90", sym:"k<sub>c,90</sub>", unit:"", def:1.0, step:0.1, label:"součinitel roznášení pro zadní plochu (8.6), 1,0 ≤ k<sub>c,90</sub> ≤ 4,0"},
     ]},
-    {skupina:"Excentricita", polozky:[
+    {skupina:"Excentricita a oslabený trám", polozky:[
+      {k:"lpod", sym:"l<sub>pod</sub>", unit:"mm", def:0, label:"délka uložení trámu na podpoře – tlak kolmo k vláknům od F sin β (8.4), k<sub>c,90</sub> = 1; 0 = neposuzovat"},
+      {k:"nosZ", sym:"zářez v podpoře", unit:"", def:"posoudit", opts:["posoudit","neposuzovat"], label:"smyk oslabeného trámu jako nosníku se zářezem v podpoře na protilehlé straně (8.3.5, obr. 8.13 b): h<sub>ef</sub> = h − t<sub>v</sub>, V = F<sub>car,Ed</sub> sin β; se zadaným e redukce podle 8.1.11(7)"},
       {k:"excR", sym:"konec krokve", unit:"", def:"posoudit", opts:["posoudit","neposuzovat"], label:"tlak s ohybem konce zapuštěného prvku od excentricity e<sub>r</sub> = (h<sub>raf</sub> − t<sub>v1</sub>)/2 (8.25)"},
       {k:"matR", sym:"třída krokve", unit:"", def:"C24", opts:Object.keys(TES_MAT), label:"materiál zapuštěného prvku (krokev, pásek, vzpěra)"},
     ]},
@@ -3123,7 +3125,7 @@ POSUDKY.push({
       {k:"lv1", sym:"l<sub>v1</sub>", unit:"mm", def:2000, label:"délka předsazeného dřeva před (předním) zapuštěním"},
       {k:"tv2", sym:"t<sub>v2</sub>", unit:"mm", def:45, label:"hloubka zadního zapuštění – jen dvojité"},
       {k:"lv2", sym:"l<sub>v2</sub>", unit:"mm", def:400, label:"délka předsazeného dřeva před zadním zapuštěním – jen dvojité"},
-      {k:"e", sym:"e", unit:"mm", def:0, label:"vzdálenost průsečíku os od podpory (11.11.1.5); 0 = nekontrolovat; při e &gt; h se posoudí oslabený průřez trámu"},
+      {k:"e", sym:"e", unit:"mm", def:0, label:"vzdálenost průsečíku os od podpory (11.11.1.5, 8.1.11(7)); 0 = nezadáno (smyk s celou V); při e &gt; h tah s ohybem oslabeného průřezu"},
       {k:"zaj", sym:"zajištění", unit:"", def:"bez", opts:["bez","šroub","třmen","čep"], label:"doplňkové zajištění proti rozpojení (11.11.1.1(3)) – konstrukčně, zobrazí se v náhledu"},
     ]},
   ],
@@ -3134,6 +3136,8 @@ POSUDKY.push({
     "Oboustranné zapuštění (obr. 11.38 b): každá strana se posuzuje se svou silou, hloubka t<sub>v1</sub> ≤ h/6. Posouzení příčného tahu v oslabeném krčku sloupu a vyztužení svorníky (druhý list Excelu) norma v 11.11.1 neobsahuje – zde neřešeno.",
     "Varianty: přední šikmočelné (α = β/2 nebo zadané α), přední rovnočelné (čelní plocha kolmo k ose krokve, α = β, (11.107)), koncové / patní (obr. 11.38 c: nosná plocha vzadu kolmo k ose krokve, vpředu volná spára; únosnost dle (11.108), smyk l<sub>v,ef</sub> = 0,7 l<sub>v1</sub>), dvojité, oboustranné. Čep, šroub a třmen jsou doplňkové zajištění (11.11.1.1(3)) – únosnost v tlaku nezvyšují a výpočtem se neposuzují.",
     "Kulatina (kniha, př. 4.25): plocha b t<sub>v1</sub> se nahradí kruhovou úsečí A<sub>seg</sub> hloubky t<sub>v1</sub>; pro β/2 dává (11.107) totéž co kniha (A = d² η / sin β′). Smyk předsazeného dřeva se počítá se šířkou úseče c, zadní plocha se nezapočítává.",
+    "Oslabený trám nad podporou se posuzuje jako nosník se zářezem na straně protilehlé k podpoře (8.3.5, obr. 8.13 b): τ = 1,5 V/(b h<sub>ef</sub>) ≤ k<sub>v,n</sub> k<sub>v</sub> f<sub>v,d</sub>, k<sub>v,n</sub> = 1,0, h<sub>ef</sub> = h − t<sub>v</sub>, V = F<sub>car,Ed</sub> sin β; je-li zadáno e, smyková síla se počítá podle 8.1.11(7) (e ≤ h<sub>ef</sub> → 0, do 1,5 h<sub>ef</sub> redukce (8.31)), jinak celá V. Ohyb s tlakem u zářezu se na koncentraci napětí nekontroluje (8.3.5.1(2)).",
+    "Rozštípnutí trámu (11.6) se neposuzuje: svislá složka trám tlačí shora, kolmo k vláknům nevzniká tah a zářez je na straně protilehlé k podpoře, kde se trhlina od rohu zářezu neotevírá (proto k<sub>v,n</sub> = 1,0, (8.80)). Otlačení kolmo k vláknům: zadní plocha (11.109) pro β &gt; 50° a uložení na podpoře (8.4) při zadané délce l<sub>pod</sub>.",
     "Excentricita: konec zapuštěného prvku se posuzuje na tlak s ohybem s e<sub>r</sub> = (h<sub>raf</sub> − t<sub>v1</sub>)/2 (kniha, kap. 4.6) podle (8.25); při e &gt; h se oslabený průřez trámu h<sub>red</sub> = h − t<sub>v</sub> posoudí na tah s ohybem (8.23) a smyk (8.27) podle 11.11.1.5(2), M = V e + N t<sub>v</sub>/2.",
     "Spoj musí lícovat s vůlí nejvýše 1,5 mm (8,0 mm s vhodnou výplní), 11.11.1.1(4), (5); proti rozpojení při mimořádném zatížení nebo změně znaménka síly je nutné doplňkové zajištění (11.11.1.1(3)).",
   ],
@@ -3174,12 +3178,15 @@ POSUDKY.push({
       r.AR = r.kul ? Math.PI*i.d**2/4 : i.b*i.hraf; r.WR = r.kul ? Math.PI*i.d**3/32 : i.b*i.hraf**2/6;
       r.MRd = r.Fmax*r.er; r.scR = r.Fmax/r.AR; r.smR = r.MRd/r.WR; r.pR = r.kul?1:2;
       r.etaR = (r.scR/fdR.fc0)**r.pR + r.smR/fdR.fm; } else r.etaR = 0;
-    r.exT = i.e>i.h;
-    if (r.exT){ r.tvE = r.dvoj ? Math.max(i.tv1,i.tv2) : i.tv1; r.hred = i.h-r.tvE;
-      r.NT = r.Fmax*Math.cos(b); r.VT = r.Fmax*Math.sin(b); r.MT = r.VT*i.e + r.NT*r.tvE/2;
-      r.stT = r.NT/(i.b*r.hred); r.smT = 6*r.MT/(i.b*r.hred**2); r.etaT = r.stT/fd.ft0 + r.smT/fd.fm;
-      r.kvT = TES.kv(M, r.hred); r.tauT = 1.5*r.VT/(i.b*r.hred); r.etaTv = r.tauT/(r.kvT.kv*fd.fv);
-    } else { r.etaT = 0; r.etaTv = 0; }
+    r.exT = i.e>i.h && !r.obou; r.nos = i.nosZ!=="neposuzovat" && !r.obou;
+    r.tvE = r.dvoj ? Math.max(i.tv1,i.tv2) : i.tv1; r.hred = i.h-r.tvE;
+    r.NT = r.Fmax*Math.cos(b); r.VT = r.Fmax*Math.sin(b);
+    if (r.exT){ r.MT = r.VT*i.e + r.NT*r.tvE/2;
+      r.stT = r.NT/(i.b*r.hred); r.smT = 6*r.MT/(i.b*r.hred**2); r.etaT = r.stT/fd.ft0 + r.smT/fd.fm; } else r.etaT = 0;
+    /* (8.1.11(7), (8.31)): síla blíže než h_ef od podpory smyk nevyvozuje, do 1,5 h_ef redukce; e = 0 → plná V */
+    r.pod = i.lpod>0 && !r.obou; if (r.pod){ r.sPod = r.VT/(i.b*i.lpod); r.etaPod = r.sPod/fd.fc90; } else r.etaPod = 0;
+    r.VTef = !(i.e>0) ? r.VT : (i.e<=r.hred ? 0 : (i.e<=1.5*r.hred ? r.VT*i.e/(1.5*r.hred) : r.VT));
+    if (r.exT || r.nos){ r.kvT = TES.kv(M, r.hred); r.tauT = 1.5*r.VTef/(i.b*r.hred); r.etaTv = r.tauT/(r.kvT.kv*fd.fv); } else r.etaTv = 0;
     r.etaV = Math.max(...r.smyk.map(s=>s.eta));
     /* geometrie */
     const K=[], n0=x=>F.n(x,0), n1=x=>F.n(x,1);
@@ -3198,7 +3205,7 @@ POSUDKY.push({
       K.push({txt:"kulatina – jen jednoduché zapuštění (přední nebo koncové)", val:i.varianta, ok:!r.dvoj&&!r.obou}); }
     r.K=K; r.geomOk=K.every(k=>k.ok);
     r.chyby=[]; if (r.zadni && r.Azad<=0){ r.chyby.push("Zadní plocha má nulovou délku – zkontrolujte h<sub>raf</sub>, t<sub>v1</sub> a α."); }
-    r.eta = Math.max(r.etaC, r.etaZ, r.etaV, r.etaR, r.etaT, r.etaTv); if (r.zadni && r.Azad<=0) r.eta=NaN;
+    r.eta = Math.max(r.etaC, r.etaZ, r.etaV, r.etaR, r.etaT, r.etaTv, r.etaPod); if (r.zadni && r.Azad<=0) r.eta=NaN;
     r.ok = r.eta<=1+1e-9 && r.geomOk;
     r.souhrn = `${i.varianta}${r.kul?` · kulatina d ${F.n(i.d,0)}`:""}${i.zaj&&i.zaj!=="bez"?" + "+i.zaj:""}${r.exR?` · excentricita ${F.n(r.etaR*100,0)} %`:""} · F<sub>c,Rd</sub> = ${F.kN(r.FcRd)} kN · usmyknutí ${F.n(r.etaV*100,0)} %${r.zadni?` · zadní plocha ${F.n(r.etaZ*100,0)} %`:""}${r.geomOk?"":" · <b>nevyhovují geometrické podmínky</b>"}`;
     return r;
@@ -3243,7 +3250,7 @@ POSUDKY.push({
         F.eq("τ<sub>v,d</sub>",F.fr("F<sub>Ed</sub> cos β",`${r.kul?"c":"b"} l<sub>v,ef</sub>`),F.fr(`${F.vk(s.FEd)}·10³ · cos ${F.n(i.beta,1)}°`,`${F.v(r.bv,0)} · ${F.v(s.lef,0)}`),`${F.n(s.tau,3)} MPa`)+
         `<div class="eq"><span>τ<sub>v,d</sub> = ${F.n(s.tau,3)} MPa ${s.eta<=1?"≤":"&gt;"} k<sub>red</sub> f<sub>v,d</sub> = ${F.n(r.kred*r.fd.fv,2)} MPa</span><span class="res">${F.n(s.eta*100,0)} %</span></div>`).join("")+
       `<div class="choice">(11.111)–(11.115)${r.kul?"; u kulatiny smyková plocha o šířce úseče c":""}</div>`},
-    {id:"exc", nazev:"Excentricita – konec krokve a oslabený trám", tisk:true, vysledek:true, html:({i,r})=>{
+    {id:"exc", nazev:"Excentricita a oslabený trám nad podporou", tisk:true, vysledek:true, html:({i,r})=>{
       let h="";
       if (r.exR){
         h += `<p style="margin:4px 0 2px"><b>Konec zapuštěného prvku – tlak s ohybem</b></p>`;
@@ -3255,19 +3262,30 @@ POSUDKY.push({
         h += `<div class="eq"><span>(σ<sub>c,0,d</sub>/f<sub>c,0,d</sub>)<sup>${r.pR}</sup> + σ<sub>m,d</sub>/f<sub>m,d</sub> = (${F.n(r.scR,2)}/${F.n(r.fdR.fc0,2)})<sup>${r.pR}</sup> + ${F.n(r.smR,2)}/${F.n(r.fdR.fm,2)} ${r.etaR<=1?"≤":"&gt;"} 1</span><span class="res">${F.n(r.etaR*100,0)} %</span></div>`+
           `<div class="choice" style="margin-top:-2px">(8.25), p = ${r.pR} (${r.kul?"kruhový":"obdélníkový"} průřez ${r.kul?`d ${F.n(i.d,0)}`:`${F.n(i.b,0)} × ${F.n(i.hraf,0)}`} mm, materiál ${i.matR}); vzpěrnost prvku se posuzuje v návrhu prutu, k<sub>h</sub> = 1</div>`;
       } else h += `<p class="note-p">Konec zapuštěného prvku na excentricitu neposuzován.</p>`;
-      h += `<p style="margin:10px 0 2px"><b>Oslabený průřez vazného trámu (11.11.1.5)</b></p>`;
-      if (!r.exT) h += `<p class="note-p">${i.e>0?`e = ${F.n(i.e,0)} mm ≤ h = ${F.n(i.h,0)} mm – oslabený průřez není třeba posuzovat (11.11.1.5(1)).`:"Vzdálenost e nezadána – oslabený průřez se neposuzuje."}</p>`;
+      h += `<p style="margin:10px 0 2px"><b>Oslabený průřez vazného trámu nad podporou</b></p>`;
+      if (r.obou){ h += `<p class="note-p">Oboustranné zapuštění – oslabený prvek je sloup, posudek nosníku se zářezem se neuplatní.</p>`; return h; }
+      if (r.pod) h += F.eq("σ<sub>c,90,d</sub>",F.fr("F<sub>car,Ed</sub> sin β","b l<sub>pod</sub>"),F.fr(`${F.vk(r.VT)}·10³`,`${F.v(i.b,0)} · ${F.v(i.lpod,0)}`),`${F.n(r.sPod,2)} MPa`)+
+        `<div class="eq"><span>σ<sub>c,90,d</sub> = ${F.n(r.sPod,2)} MPa ${r.etaPod<=1?"≤":"&gt;"} k<sub>c,90</sub> f<sub>c,90,d</sub> = 1,0 · ${F.n(r.fd.fc90,2)} MPa</span><span class="res">${F.n(r.etaPod*100,0)} %</span></div><div class="choice" style="margin-top:-2px">tlak kolmo k vláknům v uložení trámu (8.4), k<sub>c,90</sub> = 1 a délka bez roznesení (na straně bezpečnosti); další zatížení podpory připočtěte</div>`;
+      if (!r.exT && !r.nos) return h + `<p class="note-p">Smyk oslabeného průřezu se neposuzuje.</p>`;
+      h += F.eq("h<sub>ef</sub>",`h − t<sub>v</sub>`,`${F.v(i.h,0)} − ${F.v(r.tvE,0)}`,`${F.n(r.hred,0)} mm`);
+      h += F.eq("V<sub>Ed</sub>","F<sub>car,Ed</sub> sin β",`${F.vk(r.Fmax)} · sin ${F.n(i.beta,1)}°`,`${F.kN(r.VT)} kN`)+
+        `<div class="choice" style="margin-top:-2px">svislá složka přechází do podpory přes oslabený průřez</div>`;
+      h += !(i.e>0) ? `<p class="note-p">Vzdálenost síly od podpory e nezadána – uvažuje se celá svislá složka (na straně bezpečnosti). Pro e ≤ h<sub>ef</sub> smyk od síly nevzniká, pro h<sub>ef</sub> &lt; e ≤ 1,5 h<sub>ef</sub> se redukuje (8.1.11(7), (8.31)).</p>`
+        : i.e<=r.hred ? `<p class="note-p">e = ${F.n(i.e,0)} mm ≤ h<sub>ef</sub> = ${F.n(r.hred,0)} mm – síla působí v oblasti, kde se smyková síla počítá až ve vzdálenosti h<sub>ef</sub> od podpory, smyk od ní nevzniká (8.1.11(7)).</p>`
+        : i.e<=1.5*r.hred ? F.eq("V<sub>ef</sub>",F.fr("e","1,5 h<sub>ef</sub>")+" V<sub>Ed</sub>",`${F.fr(F.v(i.e,0),"1,5 · "+F.v(r.hred,0))} · ${F.vk(r.VT)}`,`${F.kN(r.VTef)} kN`)+`<div class="choice" style="margin-top:-2px">(8.31), e jako vzdálenost síly od podpory (na straně bezpečnosti)</div>`
+        : `<p class="note-p">e = ${F.n(i.e,0)} mm &gt; 1,5 h<sub>ef</sub> – bez redukce, V<sub>ef</sub> = V<sub>Ed</sub>.</p>`;
+      h += F.eq("τ<sub>d</sub>",F.fr("1,5 V<sub>ef</sub>","b h<sub>ef</sub>"),F.fr(`1,5 · ${F.vk(r.VTef)}·10³`,`${F.v(i.b,0)} · ${F.v(r.hred,0)}`),`${F.n(r.tauT,3)} MPa`);
+      h += `<div class="eq"><span>τ<sub>d</sub> = ${F.n(r.tauT,3)} MPa ${r.etaTv<=1?"≤":"&gt;"} k<sub>v,n</sub> k<sub>v</sub> f<sub>v,d</sub> = 1,0 · ${F.n(r.kvT.kv,3)} · ${F.n(r.fd.fv,2)} = ${F.n(r.kvT.kv*r.fd.fv,2)} MPa</span><span class="res">${F.n(r.etaTv*100,0)} %</span></div>`+
+        `<div class="choice" style="margin-top:-2px">(8.79), k<sub>v,n</sub> = 1,0 – zářez na straně protilehlé k podpoře (8.80, obr. 8.13 b); k<sub>v</sub> (8.29)</div>`;
+      if (!r.exT) h += `<p class="note-p">Ohyb v místě zářezu: tlačené vlákno u zářezu – koncentrace napětí se nemusí uvažovat (8.3.5.1(2)). ${i.e>0?`e = ${F.n(i.e,0)} mm ≤ h = ${F.n(i.h,0)} mm – tah s ohybem oslabeného průřezu není třeba posuzovat (11.11.1.5(1)).`:"Vzdálenost e nezadána – tah s ohybem oslabeného průřezu (11.11.1.5) se neposuzuje."}</p>`;
       else {
-        h += F.eq("h<sub>red</sub>",`h − t<sub>v</sub>`,`${F.v(i.h,0)} − ${F.v(r.tvE,0)}`,`${F.n(r.hred,0)} mm`);
+        h += `<p style="margin:8px 0 2px">e = ${F.n(i.e,0)} mm &gt; h = ${F.n(i.h,0)} mm – tah s ohybem oslabeného průřezu (11.11.1.5(2)):</p>`;
         h += F.eq("N<sub>t,Ed</sub>","F<sub>car,Ed</sub> cos β",`${F.vk(r.Fmax)} · cos ${F.n(i.beta,1)}°`,`${F.kN(r.NT)} kN`);
-        h += F.eq("V<sub>Ed</sub>","F<sub>car,Ed</sub> sin β",`${F.vk(r.Fmax)} · sin ${F.n(i.beta,1)}°`,`${F.kN(r.VT)} kN`);
         h += F.eq("M<sub>Ed</sub>","V<sub>Ed</sub> e + N<sub>t,Ed</sub> t<sub>v</sub>/2",`${F.vk(r.VT)} · ${F.v(i.e,0)}·10⁻³ + ${F.vk(r.NT)} · ${F.v(r.tvE/2,1)}·10⁻³`,`${F.n(r.MT/1e6,2)} kNm`)+
           `<div class="choice" style="margin-top:-2px">reakce podpory na rameni e a posun osy oslabeného průřezu o t<sub>v</sub>/2 (na straně bezpečnosti)</div>`;
-        h += F.eq("σ<sub>t,0,d</sub>",F.fr("N<sub>t,Ed</sub>","b h<sub>red</sub>"),F.fr(`${F.vk(r.NT)}·10³`,`${F.v(i.b,0)} · ${F.v(r.hred,0)}`),`${F.n(r.stT,2)} MPa`);
-        h += F.eq("σ<sub>m,d</sub>",F.fr("6 M<sub>Ed</sub>","b h<sub>red</sub>²"),F.fr(`6 · ${F.n(r.MT/1e6,2)}·10⁶`,`${F.v(i.b,0)} · ${F.v(r.hred,0)}²`),`${F.n(r.smT,2)} MPa`);
+        h += F.eq("σ<sub>t,0,d</sub>",F.fr("N<sub>t,Ed</sub>","b h<sub>ef</sub>"),F.fr(`${F.vk(r.NT)}·10³`,`${F.v(i.b,0)} · ${F.v(r.hred,0)}`),`${F.n(r.stT,2)} MPa`);
+        h += F.eq("σ<sub>m,d</sub>",F.fr("6 M<sub>Ed</sub>","b h<sub>ef</sub>²"),F.fr(`6 · ${F.n(r.MT/1e6,2)}·10⁶`,`${F.v(i.b,0)} · ${F.v(r.hred,0)}²`),`${F.n(r.smT,2)} MPa`);
         h += `<div class="eq"><span>σ<sub>t,0,d</sub>/f<sub>t,0,d</sub> + σ<sub>m,d</sub>/f<sub>m,d</sub> = ${F.n(r.stT,2)}/${F.n(r.fd.ft0,2)} + ${F.n(r.smT,2)}/${F.n(r.fd.fm,2)} ${r.etaT<=1?"≤":"&gt;"} 1</span><span class="res">${F.n(r.etaT*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(8.23), k<sub>h</sub> = 1</div>`;
-        h += F.eq("τ<sub>d</sub>",F.fr("1,5 V<sub>Ed</sub>","b h<sub>red</sub>"),F.fr(`1,5 · ${F.vk(r.VT)}·10³`,`${F.v(i.b,0)} · ${F.v(r.hred,0)}`),`${F.n(r.tauT,3)} MPa`);
-        h += `<div class="eq"><span>τ<sub>d</sub> = ${F.n(r.tauT,3)} MPa ${r.etaTv<=1?"≤":"&gt;"} k<sub>v</sub> f<sub>v,d</sub> = ${F.n(r.kvT.kv,3)} · ${F.n(r.fd.fv,2)} = ${F.n(r.kvT.kv*r.fd.fv,2)} MPa</span><span class="res">${F.n(r.etaTv*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(8.27), (8.29)</div>`;
       }
       return h; }},
     {id:"posudek", nazev:"Posouzení spoje", tisk:true, vysledek:true, html:({r})=>
@@ -3276,7 +3294,9 @@ POSUDKY.push({
         ${r.zadni?`<tr><td>tlak kolmo k vláknům v zadní ploše (11.109)</td><td class="v">${F.n(r.etaZ*100,0)} %</td></tr>`:""}
         <tr><td>usmyknutí předsazeného dřeva (11.111)</td><td class="v">${F.n(r.etaV*100,0)} %</td></tr>
         ${r.exR?`<tr><td>konec krokve – tlak s ohybem od excentricity (8.25)</td><td class="v">${F.n(r.etaR*100,0)} %</td></tr>`:""}
-        ${r.exT?`<tr><td>oslabený trám – tah s ohybem (8.23)</td><td class="v">${F.n(r.etaT*100,0)} %</td></tr><tr><td>oslabený trám – smyk (8.27)</td><td class="v">${F.n(r.etaTv*100,0)} %</td></tr>`:""}</tbody></table>
+        ${r.pod?`<tr><td>uložení trámu – tlak kolmo k vláknům (8.4)</td><td class="v">${F.n(r.etaPod*100,0)} %</td></tr>`:""}
+        ${(r.nos||r.exT)?`<tr><td>oslabený trám nad podporou – smyk (8.79)</td><td class="v">${F.n(r.etaTv*100,0)} %</td></tr>`:""}
+        ${r.exT?`<tr><td>oslabený trám – tah s ohybem (8.23)</td><td class="v">${F.n(r.etaT*100,0)} %</td></tr>`:""}</tbody></table>
        <p style="margin:8px 0 0">Geometrické podmínky: ${r.geomOk?"vyhovují":"<b>NEVYHOVUJÍ</b>"}. Celkové využití ${F.n(r.eta*100,0)} % ${F.pass(r.ok)}</p>`},
     {id:"nahled", nazev:"Náhled spoje", tisk:true, vysledek:true, html:({i,r})=>tesZapVykres({...i, hraf:r.hr},r)+`<p class="note-p">Schematický pohled – ${i.varianta}${r.kul?`, kulatina d ${F.n(i.d,0)} mm (vlevo nahoře řez s úsečí)`:""}${r.obou?" (jedna strana)":""}${i.zaj&&i.zaj!=="bez"?`, zajištění: ${i.zaj}`:""}; podle obr. 11.38, kóty v mm.</p>`},
   ],
@@ -3290,7 +3310,7 @@ const ZES_VAR = ["nosné příložky","hmoždíky v zadní ploše","přibité p�
 const ZES_PROSTR = ["hřebíky","vruty","svorníky","kolíky","hmoždíky"];
 function tesZapZakl(i, zm){
   const t = POSUDKY.find(p=>p.id==="tes-sikme-zapusteni");
-  const v = {...i, varianta:i.zakl, prurez:"hranol", d:0, excR:"neposuzovat", matR:i.mat, e:0, zaj:"bez", FEk2:0, ...zm};
+  const v = {...i, varianta:i.zakl, prurez:"hranol", d:0, excR:"neposuzovat", matR:i.mat, e:i.e||0, zaj:"bez", FEk2:0, nosZ:"posoudit", ...zm};
   return {t, i:odvod(v), r:t.vypocet(v)};
 }
 function tesZakladSek(Z, id){ const s=Z.t.sekce.find(x=>x.id===id); return s.html({i:Z.i, r:Z.r, typ:Z.t}); }
@@ -3417,6 +3437,7 @@ POSUDKY.push({
       {k:"alfaZ", sym:"α", unit:"°", def:0, step:0.5, label:"úhel čelní plochy; 0 = β/2"},
       {k:"tv1", sym:"t<sub>v1</sub>", unit:"mm", def:40, label:"hloubka (předního) zapuštění"},
       {k:"lv1", sym:"l<sub>v1</sub>", unit:"mm", def:400, label:"délka předsazeného dřeva v trámu (příložky, hmoždíky, boční dřeva, špalek)"},
+      {k:"e", sym:"e", unit:"mm", def:100, label:"vzdálenost průsečíku os (síly) od podpory; 0 = nezadáno – smyk oslabeného trámu s celou svislou složkou"},
       {k:"tv2", sym:"t<sub>v2</sub>", unit:"mm", def:50, label:"hloubka zadního zapuštění – jen dvojité"},
       {k:"lv2", sym:"l<sub>v2</sub>", unit:"mm", def:300, label:"předsazené dřevo před zadním zapuštěním – jen dvojité"},
     ]},
@@ -3453,13 +3474,15 @@ POSUDKY.push({
     const sp=(Fsp, txt)=>{ r.Fsp=Fsp; r.FspTxt=txt; r.etaSp = Fsp<=0 ? 0 : (r.Rsp>0 ? Fsp/r.Rsp : Infinity); r.radky.push({txt:`spojovací prostředky (${i.druhSp}) – ${txt}`, eta:r.etaSp}); };
     const zakl=Z=>{ r.Z=Z; r.radky.push({txt:"zapuštění – tlak v čelní/zadní ploše (11.106)", eta:Z.r.etaC});
       if (Z.r.zadni) r.radky.push({txt:"zapuštění – zadní plocha (11.109)", eta:Z.r.etaZ});
-      r.radky.push({txt:"usmyknutí předsazeného dřeva (11.111)", eta:Z.r.etaV}); Z.r.K.forEach(k=>K.push(k)); };
+      r.radky.push({txt:"usmyknutí předsazeného dřeva (11.111)", eta:Z.r.etaV});
+      if (Z.r.nos) r.radky.push({txt:"oslabený trám nad podporou – smyk (8.79)", eta:Z.r.etaTv});
+      if (Z.r.exT) r.radky.push({txt:"oslabený trám – tah s ohybem (8.23)", eta:Z.r.etaT}); Z.r.K.forEach(k=>K.push(k)); };
     if (v===0 || v===1){
       const Z0=tesZapZakl(i,{}); r.FcRd=Z0.r.FcRd; r.Fs=Math.min(Fe, r.FcRd); r.dF=Fe-r.Fs;
       zakl(tesZapZakl(i,{FEk:r.Fs/1000}));
       if (v===0) sp(r.dF, "síla nad únosnost zapuštění ΔF"); else sp(r.dF*Math.cos(b), "vodorovná složka ΔF cos β");
     } else if (v===3){
-      zakl(tesZapZakl(i,{h:i.hp, mat:i.matP, lv1:i.lp}));
+      zakl(tesZapZakl(i,{h:i.hp, mat:i.matP, lv1:i.lp, nosZ:"neposuzovat", e:0}));
       sp(Fe*Math.cos(b), "vodorovná složka F cos β ze sedla do trámu");
       r.lc90 = i.lp + i.hraf/Math.sin(b); r.sc90 = Fe*Math.sin(b)/(i.b*r.lc90); r.etaC90 = r.sc90/(r.kc90*fd.fc90);
       r.radky.push({txt:"trám pod sedlem – tlak kolmo k vláknům (8.4)", eta:r.etaC90});
@@ -3484,10 +3507,14 @@ POSUDKY.push({
       r.fc0min = Math.min(fd.fc0, fdP.fc0); r.s2 = r.H/(i.b*i.tk); r.eta2 = r.s2/r.fc0min;
       r.kred = M.sk==="GL"?0.8:0.6; r.lef = Math.min(i.lv1, 8*i.tk); r.tau = r.H/(i.b*r.lef); r.eta3 = r.tau/(r.kred*fd.fv);
       r.sc90 = r.V/(i.b*i.lp); r.etaC90 = r.sc90/(r.kc90*fd.fc90);
+      r.hefk = i.h-i.tk; r.kvk = TES.kv(M, r.hefk);
+      r.Vk = !(i.e>0) ? r.V : (i.e<=r.hefk ? 0 : (i.e<=1.5*r.hefk ? r.V*i.e/(1.5*r.hefk) : r.V));
+      r.tauk = 1.5*r.Vk/(i.b*r.hefk); r.etak = r.tauk/(r.kvk.kv*fd.fv);
       r.radky.push({txt:"čelo vzpěry na špalku – tlak pod úhlem β (8.19)", eta:r.eta1},
         {txt:"čelo špalku v trámu – tlak rovnoběžně s vlákny", eta:r.eta2},
         {txt:"usmyknutí předsazeného dřeva trámu (obdobně 11.111)", eta:r.eta3},
-        {txt:"trám pod špalkem – tlak kolmo k vláknům (8.4)", eta:r.etaC90});
+        {txt:"trám pod špalkem – tlak kolmo k vláknům (8.4)", eta:r.etaC90},
+        {txt:"oslabený trám nad podporou – smyk (8.79)", eta:r.etak});
       K.push({txt:"t<sub>k</sub> ≤ h/4 (obdobně 11.104)", val:`${n0(i.tk)} ≤ ${n1(i.h/4)} mm`, ok:i.tk<=i.h/4+1e-9});
       K.push({txt:"l<sub>v1</sub> ≥ 150 mm (obdobně 11.103)", val:`${n0(i.lv1)} mm`, ok:i.lv1>=150});
       K.push({txt:"čelo špalku pojme celé čelo vzpěry: h<sub>p</sub>/cos β ≥ h<sub>raf</sub>", val:`${n0(i.hp/Math.cos(b))} ≥ ${n0(i.hraf)} mm`, ok:i.hp/Math.cos(b)>=i.hraf-1e-9});
@@ -3521,7 +3548,8 @@ POSUDKY.push({
         let h = v===3?`<p class="note-p">Zapuštění v sedle: h = h<sub>p</sub> = ${F.n(i.hp,0)} mm, l<sub>v1</sub> = l<sub>p</sub> = ${F.n(i.lp,0)} mm, materiál ${i.matP}.</p>`:
                 v===4?`<p class="note-p">Šířka zapuštění b<sub>ef</sub> = b + 2 b<sub>B</sub> = ${F.n(i.b,0)} + 2 · ${F.n(i.bB,0)} = ${F.n(r.bef,0)} mm.</p>`:
                 `<p class="note-p">Zapuštění přenese F<sub>s</sub> = min(F<sub>car,Ed</sub>; F<sub>car,d</sub>) = min(${F.kN(r.F)}; ${F.kN(r.FcRd)}) = ${F.kN(r.Fs)} kN, zbytek ΔF = ${F.kN(r.dF)} kN přenesou ${v===0?"příložky":"hmoždíky"}.</p>`;
-        return h + tesZakladSek(r.Z,"tlak") + `<h4 style="margin:10px 0 2px">Usmyknutí předsazeného dřeva</h4>` + tesZakladSek(r.Z,"smyk");
+        let o = tesZakladSek(r.Z,"exc"); o = o.slice(o.indexOf("<p style=\"margin:10px 0 2px\"><b>Oslabený"));
+        return h + tesZakladSek(r.Z,"tlak") + `<h4 style="margin:10px 0 2px">Usmyknutí předsazeného dřeva</h4>` + tesZakladSek(r.Z,"smyk") + (r.Z.r.nos||r.Z.r.exT ? o : "");
       }
       if (v===2){ const a=r.alfa;
         return F.eq(F.s("f","c,α,d"),F.fr("f<sub>c,0,d</sub> f<sub>c,90,d</sub>","f<sub>c,0,d</sub> sin²α + f<sub>c,90,d</sub> cos²α"),F.fr(`${F.v(r.fdP.fc0,2)} · ${F.v(r.fdP.fc90,2)}`,`${F.v(r.fdP.fc0,2)} · sin²${F.n(a,1)}° + ${F.v(r.fdP.fc90,2)} · cos²${F.n(a,1)}°`),`${F.n(r.fca,2)} MPa`)+`<div class="choice" style="margin-top:-2px">(8.19), předsazené dřevo ${i.matP}</div>`+
@@ -3539,7 +3567,11 @@ POSUDKY.push({
         `<h4 style="margin:10px 0 2px">Usmyknutí předsazeného dřeva trámu</h4>`+
         F.eq("l<sub>v,ef</sub>",`min(l<sub>v1</sub>; 8 t<sub>k</sub>) = min(${F.n(i.lv1,0)}; ${F.n(8*i.tk,0)})`,`${F.n(r.lef,0)} mm`)+
         F.eq("τ<sub>v,d</sub>",F.fr("H<sub>Ed</sub>","b l<sub>v,ef</sub>"),F.fr(`${F.vk(r.H)}·10³`,`${F.v(i.b,0)} · ${F.v(r.lef,0)}`),`${F.n(r.tau,3)} MPa`)+
-        `<div class="eq"><span>τ<sub>v,d</sub> = ${F.n(r.tau,3)} MPa ${r.eta3<=1?"≤":"&gt;"} k<sub>red</sub> f<sub>v,d</sub> = ${F.n(r.kred,1)} · ${F.n(r.fd.fv,2)} = ${F.n(r.kred*r.fd.fv,2)} MPa</span><span class="res">${F.n(r.eta3*100,0)} %</span></div><div class="choice" style="margin-top:-2px">obdobně (11.111), (11.114), (11.115)</div>`;
+        `<div class="eq"><span>τ<sub>v,d</sub> = ${F.n(r.tau,3)} MPa ${r.eta3<=1?"≤":"&gt;"} k<sub>red</sub> f<sub>v,d</sub> = ${F.n(r.kred,1)} · ${F.n(r.fd.fv,2)} = ${F.n(r.kred*r.fd.fv,2)} MPa</span><span class="res">${F.n(r.eta3*100,0)} %</span></div><div class="choice" style="margin-top:-2px">obdobně (11.111), (11.114), (11.115)</div>`+
+        `<h4 style="margin:10px 0 2px">Oslabený trám nad podporou</h4>`+
+        `<p class="note-p">V<sub>ef</sub> = ${F.kN(r.Vk)} kN (V = F sin β = ${F.kN(r.V)} kN, e = ${F.n(i.e||0,0)} mm, h<sub>ef</sub> = ${F.n(r.hefk,0)} mm; 8.1.11(7): e ≤ h<sub>ef</sub> → 0, do 1,5 h<sub>ef</sub> (8.31), e nezadáno → celá V)</p>`+
+        F.eq("τ<sub>d</sub>",F.fr("1,5 V<sub>ef</sub>","b (h − t<sub>k</sub>)"),F.fr(`1,5 · ${F.vk(r.Vk)}·10³`,`${F.v(i.b,0)} · ${F.v(r.hefk,0)}`),`${F.n(r.tauk,3)} MPa`)+
+        `<div class="eq"><span>τ<sub>d</sub> = ${F.n(r.tauk,3)} MPa ${r.etak<=1?"≤":"&gt;"} k<sub>v,n</sub> k<sub>v</sub> f<sub>v,d</sub> = 1,0 · ${F.n(r.kvk.kv,3)} · ${F.n(r.fd.fv,2)} = ${F.n(r.kvk.kv*r.fd.fv,2)} MPa</span><span class="res">${F.n(r.etak*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(8.79), (8.80) – zářez na straně protilehlé k podpoře</div>`;
     }},
     {id:"prostr", nazev:"Spojovací prostředky a tlak na trám", tisk:true, vysledek:true, html:({i,r})=>{ let h="";
       if (r.v!==5){
