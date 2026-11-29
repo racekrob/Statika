@@ -3062,9 +3062,9 @@ function tesZapVykres(i, r, extra){
     const c=[(P0[0]+Sx[0]+E[0])/3,(P0[1]+Sx[1]+E[1])/3]; s+=`<text x="${c[0]}" y="${c[1]+fs*0.35}" font-size="${fs*0.95}" fill="${C.woodS}" text-anchor="middle">R</text>`;
     if (raf.length===4) s+=`<text x="${(P0[0]+top0[0])/2-fs*0.6}" y="${top0[1]/2}" font-size="${fs*0.8}" fill="${C.woodS}" text-anchor="end">volná spára</text>`; }
   const vruty2=(P,uu,nn,hh,m,lab=1)=>{ let o=""; const st="#4a4f57", M=m||(z=>z);
-    [0.45,0.8].forEach((t,k)=>{ const A=add(add(P,uu,hr*t),nn,-fs*0.6), B=add(A,nn,(hh-A[1])/nn[1]), a1=M(A), b1=M(B), w1=M(add(A,uu,-fs*0.9)), w2=M(add(A,uu,fs*0.9));
+    [0.6].forEach((t,k)=>{ const A=add(add(P,uu,hr*t),nn,-fs*0.6), B=add(A,nn,(hh-A[1])/nn[1]), a1=M(A), b1=M(B), w1=M(add(A,uu,-fs*0.9)), w2=M(add(A,uu,fs*0.9));
       o+=`<line x1="${a1[0]}" y1="${a1[1]}" x2="${b1[0]}" y2="${b1[1]}" stroke="${st}" stroke-width="${fs*0.25}" stroke-dasharray="${fs*0.7},${fs*0.25}"/><line x1="${w1[0]}" y1="${w1[1]}" x2="${w2[0]}" y2="${w2[1]}" stroke="${st}" stroke-width="${fs*0.4}"/>`;
-      if (k===1 && lab) o+=`<text x="${w2[0]+(lab===2?-fs*0.8:fs*0.8)}" y="${w2[1]-fs*0.6}" font-size="${fs*0.85}" text-anchor="${lab===2?"end":"start"}" fill="${st}">2 vruty</text>`; });
+      if (lab) o+=`<text x="${w2[0]+(lab===2?-fs*0.8:fs*0.8)}" y="${w2[1]-fs*0.6}" font-size="${fs*0.85}" text-anchor="${lab===2?"end":"start"}" fill="${st}">2 vruty vedle sebe</text>`; });
     return o; };
   if (i.zaj==="2 vruty") s+=vruty2(top0,u,nD,h*0.65);
   /* šroub nebo třmen kolmo k ose krokve */
@@ -3164,9 +3164,9 @@ function tesZapOboustrVykres(i, r){
   if (zkr){ const yz=Y(lv*0.35); s+=`<path d="M${-fs*0.6},${yz-fs*0.5} L${h*0.3},${yz+fs*0.5} L${h*0.7},${yz-fs*0.5} L${h+fs*0.6},${yz+fs*0.5}" stroke="${C.woodS}" stroke-width="${sw}" fill="none"/>`; }
   s+=`<line x1="${h/2}" y1="${-fs*1.5}" x2="${h/2}" y2="${Lp+fs*1.5}" stroke="${C.dim}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*1.4},${fs*0.4},${fs*0.25},${fs*0.4}"/>`;
   const vruty2=(P,uu,nn,hh,m,lab=1)=>{ let o=""; const st="#4a4f57", M=m||(z=>z);
-    [0.45,0.8].forEach((t,k)=>{ const A=add(add(P,uu,hr*t),nn,-fs*0.6), B=add(A,nn,(hh-A[1])/nn[1]), a1=M(A), b1=M(B), w1=M(add(A,uu,-fs*0.9)), w2=M(add(A,uu,fs*0.9));
+    [0.6].forEach((t,k)=>{ const A=add(add(P,uu,hr*t),nn,-fs*0.6), B=add(A,nn,(hh-A[1])/nn[1]), a1=M(A), b1=M(B), w1=M(add(A,uu,-fs*0.9)), w2=M(add(A,uu,fs*0.9));
       o+=`<line x1="${a1[0]}" y1="${a1[1]}" x2="${b1[0]}" y2="${b1[1]}" stroke="${st}" stroke-width="${fs*0.25}" stroke-dasharray="${fs*0.7},${fs*0.25}"/><line x1="${w1[0]}" y1="${w1[1]}" x2="${w2[0]}" y2="${w2[1]}" stroke="${st}" stroke-width="${fs*0.4}"/>`;
-      if (k===1 && lab) o+=`<text x="${w2[0]+(lab===2?-fs*0.8:fs*0.8)}" y="${w2[1]-fs*0.6}" font-size="${fs*0.85}" text-anchor="${lab===2?"end":"start"}" fill="${st}">2 vruty</text>`; });
+      if (lab) o+=`<text x="${w2[0]+(lab===2?-fs*0.8:fs*0.8)}" y="${w2[1]-fs*0.6}" font-size="${fs*0.85}" text-anchor="${lab===2?"end":"start"}" fill="${st}">2 vruty vedle sebe</text>`; });
     return o; };
   /* šikmé prvky a síly */
   [[mL,"car,Ed"],[mR,"car,Ed,2"]].forEach(([m,ind],k)=>{
