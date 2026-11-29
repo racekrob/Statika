@@ -3120,6 +3120,54 @@ function tesZapVykres(i, r, extra){
   { const mR=[(Rb[0]+R2[0])/2+Math.sin(b)*fs*1.2+(low0[0]-Rb[0]), (Rb[1]+R2[1])/2+Math.cos(b)*fs*1.2+(low0[1]-Rb[1])/2]; s+=`<text x="${mR[0]}" y="${mR[1]}" font-size="${fs*0.9}" fill="${C.dim}">${r.kul?"d":"h"+sub("raf")} = ${F.n(hr,0)}</text>`; }
   return s+`</svg>`;
 }
+function tesZapOboustrVykres(i, r){
+  /* oboustranné zapuštění podle obr. 11.40 b): svislý prvek (věšák / sloup) šířky h, dva šikmé prvky zdola z obou stran,
+     každý se zapuštěním hloubky t_v1; nad zapuštěním předsazené dřevo l_v1 (Robert 29. 11.) */
+  const C=TES.C, h=i.h, b=G2.rad(i.beta), a=G2.rad(r.alfa), tv=i.tv1, hr=r.hr, lv=Math.min(i.lv1, Math.max(1.2*h, 0.9*hr, 200)), zkr=lv<i.lv1-1e-9;
+  const u=[Math.cos(b), -Math.sin(b)], nD=[Math.sin(b), Math.cos(b)], add=(A,v,t)=>[A[0]+v[0]*t, A[1]+v[1]*t];
+  const Lr=Math.max(2.2*hr, 1.6*h);
+  /* tesařské souřadnice [podél prvku od konce, hloubka] → pohled: levý / pravý líc svislého prvku, konec nahoře */
+  const P0=[lv,0], Q=[lv+tv*Math.tan(a), tv], R=[lv+hr/Math.sin(b), 0];
+  const raf=[P0,Q,R,add(R,u,Lr),add(P0,u,Lr)];
+  const mL=([x,y])=>[y, x], mR=([x,y])=>[h-y, x];
+  const Lp=R[0]+Math.max(1.0*h, 0.6*hr);
+  const all=[...raf.map(mL),...raf.map(mR),[0,0],[h,Lp]];
+  const x1=Math.min(...all.map(q=>q[0])), x2=Math.max(...all.map(q=>q[0])), y1=Math.min(...all.map(q=>q[1])), y2=Math.max(...all.map(q=>q[1]));
+  const fs=Math.max(x2-x1, y2-y1)/42, sw=fs/7;
+  const vb=[x1-fs*4, y1-fs*5, (x2-x1)+fs*8, (y2-y1)+fs*7];
+  const P=q=>q.map(z=>z.join(",")).join(" "), sub=t=>`<tspan font-size="${fs*0.7}" dy="${fs*0.3}">${t}</tspan>`;
+  const dv=TES.svg.dimV, dh=TES.svg.dimH;
+  const sipka=(A,B,col,k)=>{ const g=Math.atan2(B[1]-A[1],B[0]-A[0]); return `<path d="M${B[0]},${B[1]} L${B[0]-k*Math.cos(g-0.4)},${B[1]-k*Math.sin(g-0.4)} L${B[0]-k*Math.cos(g+0.4)},${B[1]-k*Math.sin(g+0.4)}Z" fill="${col}"/>`; };
+  const oblouk=(c,rr,d1,d2,lab,lp)=>{ const s1=add(c,d1,rr), s2=add(c,d2,rr), cr=d1[0]*d2[1]-d1[1]*d2[0];
+    return `<path d="M${s1[0]},${s1[1]} A${rr},${rr} 0 0 ${cr>0?1:0} ${s2[0]},${s2[1]}" fill="none" stroke="${C.dim}" stroke-width="${sw}"/>`+
+      `<text x="${lp[0]}" y="${lp[1]}" font-size="${fs*0.95}" fill="${C.dim}" text-anchor="middle">${lab}</text>`; };
+  let s=`<svg viewBox="${vb.join(" ")}" style="width:100%;max-height:460px" font-family="Inter,Arial,sans-serif">`;
+  /* svislý prvek se zapuštěními z obou stran */
+  const post=[[0,0],[h,0],...[P0,Q,R].map(mR),[h,Lp],[0,Lp],...[R,Q,P0].map(mL)];
+  s+=`<polygon points="${P(post)}" fill="${C.wood2}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+  s+=`<path d="M${-fs*0.6},${Lp} L${h*0.3},${Lp-fs*0.5} L${h*0.7},${Lp+fs*0.5} L${h+fs*0.6},${Lp}" stroke="${C.woodS}" stroke-width="${sw}" fill="none"/>`;
+  if (zkr){ const yz=lv*0.35; s+=`<path d="M${-fs*0.6},${yz-fs*0.5} L${h*0.3},${yz+fs*0.5} L${h*0.7},${yz-fs*0.5} L${h+fs*0.6},${yz+fs*0.5}" stroke="${C.woodS}" stroke-width="${sw}" fill="none"/>`; }
+  s+=`<line x1="${h/2}" y1="${-fs*1.5}" x2="${h/2}" y2="${Lp+fs*1.5}" stroke="${C.dim}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*1.4},${fs*0.4},${fs*0.25},${fs*0.4}"/>`;
+  /* šikmé prvky a síly */
+  [[mL,"car,Ed"],[mR,"car,Ed,2"]].forEach(([m,ind],k)=>{
+    s+=`<polygon points="${P(raf.map(m))}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+    const A0=add(P0,nD,hr/2), c=m(add(A0,u,Lr*0.62)), d=m(add(A0,u,Lr*0.62-fs*6));
+    s+=`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="${C.force}" stroke-width="${fs/5}"/>`+sipka(c,d,C.force,fs*1.1);
+    s+=`<text x="${c[0]+(k?fs*1.2:-fs*1.2)}" y="${c[1]+fs*0.4}" font-size="${fs}" text-anchor="${k?"start":"end"}" fill="${C.force}">F${sub(ind)}</text>`;
+    /* β mezi šikmým prvkem a svislým prvkem, u dolní hrany */
+    const Rb=m(R), z=m(add(R,u,1)), dr=[z[0]-Rb[0], z[1]-Rb[1]], dn=[0,1], rr=fs*3.5;
+    const mid=[(dn[0]+dr[0])/2,(dn[1]+dr[1])/2], ln=Math.hypot(mid[0],mid[1]);
+    s+=oblouk(Rb, rr, dn, dr, `β = ${F.n(i.beta,1)}°`, [Rb[0]+mid[0]/ln*rr*1.5+(k?fs*1.8:-fs*1.8), Rb[1]+mid[1]/ln*rr*1.5+fs*0.4]);
+  });
+  /* kóty */
+  s+=dh(0, h, -fs*2.2, `h = ${F.n(h,0)}`, fs, C);
+  { const yk=lv-fs*1.6; s+=dh(0, tv, yk, "", fs, C)+`<line x1="${tv}" y1="${yk}" x2="${tv}" y2="${mL(Q)[1]}" stroke="${C.dim}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*0.2},${fs*0.35}"/>`+
+      `<text x="${tv+fs*0.6}" y="${yk+fs*0.35}" font-size="${fs}" fill="${C.dim}">t${sub("v1")}</text>`; }
+  s+=dv(h+fs*1.4, 0, lv, `l${sub("v1")} = ${F.n(i.lv1,0)}${zkr?" (zkráceno)":""}`, fs, C, false);
+  { const Rr=mR(add(R,u,Lr*0.8));
+    s+=`<text x="${Rr[0]+fs*2.2}" y="${Rr[1]+fs*1.2}" font-size="${fs*0.9}" fill="${C.dim}">${r.kul?"d":"h"+sub("raf")} = ${F.n(hr,0)}</text>`; }
+  return s+`</svg>`;
+}
 POSUDKY.push({
   id:"tes-sikme-zapusteni",
   kategorie:"tesarske",
@@ -3343,7 +3391,7 @@ POSUDKY.push({
         ${(r.nos||r.exT)?`<tr><td>oslabený trám nad podporou – smyk (8.77)</td><td class="v">${F.n(r.etaTv*100,0)} %</td></tr>`:""}
         ${r.exT?`<tr><td>oslabený trám – tah s ohybem (8.24)</td><td class="v">${F.n(r.etaT*100,0)} %</td></tr>`:""}</tbody></table>
        <p style="margin:8px 0 0">Geometrické podmínky: ${r.geomOk?"vyhovují":"<b>NEVYHOVUJÍ</b>"}. Celkové využití ${F.n(r.eta*100,0)} % ${F.pass(r.ok)}</p>`},
-    {id:"nahled", nazev:"Náhled spoje", tisk:true, vysledek:true, html:({i,r})=>tesZapVykres({...i, hraf:r.hr, _bezPodpory:r.obou},r)+`<p class="note-p">Schematický pohled – ${i.varianta}${r.kul?`, kulatina d ${F.n(i.d,0)} mm (vlevo nahoře řez s úsečí)`:""}${r.obou?" (jedna strana)":""}${i.zaj&&i.zaj!=="bez"?`, zajištění: ${i.zaj}`:""}; podle obr. 11.40, kóty v mm.</p>`},
+    {id:"nahled", nazev:"Náhled spoje", tisk:true, vysledek:true, html:({i,r})=>(r.obou?tesZapOboustrVykres(i,r):tesZapVykres({...i, hraf:r.hr, _bezPodpory:r.obou},r))+`<p class="note-p">Schematický pohled – ${i.varianta}${r.kul?`, kulatina d ${F.n(i.d,0)} mm (vlevo nahoře řez s úsečí)`:""}${r.obou?" – svislý prvek (věšák, sloup) se zapuštěním šikmých prvků z obou stran":""}${i.zaj&&i.zaj!=="bez"?`, zajištění: ${i.zaj}`:""}; podle obr. 11.40${r.obou?" b)":""}, kóty v mm.</p>`},
   ],
 });
 
