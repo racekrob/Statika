@@ -20,3 +20,7 @@ Další části budou přibývat.
 ## Upozornění
 
 Vzorce a číslování odpovídají ČSN EN 1995-1-1:2026 (EN 1995-1-1:2025), platné od 1. 10. 2027. Národní příloha zatím není k dispozici, použity jsou doporučené hodnoty NDP. Výsledky vždy kontroluje odpovědný projektant.
+
+## Instalace jako aplikace
+
+Otevřete https://racekrob.github.io/Statika/ v Chrome nebo Edge a zvolte ikonu „Nainstalovat“ v adresním řádku (případně menu ⋮ → Přenést, uložit a sdílet → Nainstalovat stránku jako aplikaci). Aplikace se otevírá na rozcestníku Statika ve vlastním okně, aktualizuje se sama a poslední verze funguje i bez internetu.
