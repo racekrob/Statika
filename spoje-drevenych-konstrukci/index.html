@@ -1020,6 +1020,32 @@ function vrutHlavaSvg(o){ const {ser}=vrutSablona(o.kat, o.d, o.druh), H=VRUT_HL
   if (!T._p) T._p=T.h.split(";").map(q=>q.split(" ").map(z=>z.split(",").map(Number)));
   const dh = o.dh>0 ? o.dh : (o.kat && o.kat.dk>0 ? o.kat.dk : 2*T.R*o.d/(+kk)), k=dh/(2*T.R), f=v=>Math.round(v*100)/100;
   return `<g transform="translate(${f(o.x)},${f(o.y)}) scale(${f(k*1000)/1000},${-f(k*1000)/1000})"><circle r="${T.R}" fill="${o.fill||"#e2e6ea"}"/><path d="${T._p.map(ps=>"M"+ps.map(([x,y])=>`${x},${y}`).join("L")).join("")}" fill="none" stroke="${o.stroke||"#2b333b"}" stroke-width="${f((o.sw||0.15)/k)}" stroke-linejoin="round"/></g>`; }
+/* svorník, závitová tyč, kolík a hřebík podle Robertova DXF (29. 11.): svorník M12×280 – šestihranná hlava k = 0,625d,
+   šířka s ≈ 1,6d, zkosení hran 0,083d, podložky, matice, závit od konce b = 2d + 6 / 12 / 25 mm (L ≤ 125 / ≤ 200 / > 200);
+   hřebík 4×60 – hlava 2,5d × 0,25d, hrot 1,3d. Šedá výplň jako u vrutů. */
+const SPOJ_FILL="#e2e6ea", SPOJ_ST="#2b333b";
+function svornikDily(d, grip, w1, w2, m, nw, ov, tyc){
+  const k=0.625*d, a0 = tyc ? -w1.t-m-ov : -w1.t, a1 = grip+w2.t+m+ov, L=a1-a0, bt = tyc ? L : (L<=125?2*d+6:(L<=200?2*d+12:2*d+25));
+  return [{t:"tyc", a:a0, b:a1, thr:[[Math.max(a1-bt,a0),a1]]}, {t:"wash", a:-w1.t, w:w1.t, D:w1.D},
+    tyc ? {t:"hex", a:-w1.t-m, w:m, D:nw} : {t:"hex", a:-w1.t-k, w:k, D:nw}, {t:"wash", a:grip, w:w2.t, D:w2.D}, {t:"hex", a:grip+w2.t, w:m, D:nw}]; }
+function dilySvg(x, y, ang, d, parts, sw){ const f=v=>Math.round(v*100)/100, c=0.083*d; let g="";
+  const R=(a,w,D)=>`<rect x="${f(a)}" y="${f(-D/2)}" width="${f(w)}" height="${f(D)}" fill="${SPOJ_FILL}" stroke="${SPOJ_ST}" stroke-width="${f(sw)}"/>`;
+  for (const p of parts){
+    if (p.t==="tyc"){ g+=R(p.a, p.b-p.a, d);
+      (p.thr||[]).forEach(([a,b])=>{ const rc=0.43*d; g+=`<path d="M${f(a)},${f(-rc)}H${f(b)}M${f(a)},${f(rc)}H${f(b)}${a>p.a+1e-6?`M${f(a)},${f(-d/2)}V${f(d/2)}`:""}" fill="none" stroke="${SPOJ_ST}" stroke-width="${f(sw*0.7)}"/>`; }); }
+    else if (p.t==="kolik"){ const z=Math.min(0.1*d,1.5); g+=`<polygon points="${f(p.a)},${f(-d/2+z)} ${f(p.a+z)},${f(-d/2)} ${f(p.b-z)},${f(-d/2)} ${f(p.b)},${f(-d/2+z)} ${f(p.b)},${f(d/2-z)} ${f(p.b-z)},${f(d/2)} ${f(p.a+z)},${f(d/2)} ${f(p.a)},${f(d/2-z)}" fill="${SPOJ_FILL}" stroke="${SPOJ_ST}" stroke-width="${f(sw)}"/>`; }
+    else if (p.t==="wash") g+=R(p.a, p.w, p.D);
+    else if (p.t==="hex") g+=R(p.a, p.w, p.D)+`<path d="M${f(p.a)},${f(-p.D/2+c)}h${f(p.w)}M${f(p.a)},${f(p.D/2-c)}h${f(p.w)}" fill="none" stroke="${SPOJ_ST}" stroke-width="${f(sw*0.7)}"/>`;
+    else if (p.t==="hreb"){ const ht=Math.max(0.25*d,0.6), lt=Math.min(1.3*d, p.L*0.3);
+      g+=`<polygon points="0,${f(-d/2)} ${f(p.L-lt)},${f(-d/2)} ${f(p.L)},0 ${f(p.L-lt)},${f(d/2)} 0,${f(d/2)}" fill="${SPOJ_FILL}" stroke="${SPOJ_ST}" stroke-width="${f(sw)}"/>`+R(-ht, ht, p.dh); }
+  }
+  return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(ang||0)})">${g}</g>`; }
+/* pohled na hlavu: svorník / tyč (podložka, šestihran, dřík), kolík, hřebík (hlava a dřík) */
+function spojHlavaSvg(o){ const f=v=>Math.round(v*100)/100, d=o.d, sw=f(o.sw||0.2), C0=`fill="${SPOJ_FILL}" stroke="${SPOJ_ST}" stroke-width="${sw}"`;
+  if (o.typ==="svornik"){ const e=o.nw/Math.sqrt(3);
+    return `<circle cx="${f(o.x)}" cy="${f(o.y)}" r="${f(o.dw/2)}" ${C0}/><polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/2+k*Math.PI/3; return `${f(o.x+e*Math.cos(a))},${f(o.y+e*Math.sin(a))}`;}).join(" ")}" ${C0}/><circle cx="${f(o.x)}" cy="${f(o.y)}" r="${f(d/2)}" fill="none" stroke="${SPOJ_ST}" stroke-width="${sw}"/>`; }
+  if (o.typ==="hrebik") return `<circle cx="${f(o.x)}" cy="${f(o.y)}" r="${f(o.dh/2)}" ${C0}/><circle cx="${f(o.x)}" cy="${f(o.y)}" r="${f(d/2)}" fill="none" stroke="${SPOJ_ST}" stroke-width="${sw}"/>`;
+  return `<circle cx="${f(o.x)}" cy="${f(o.y)}" r="${f(d/2)}" ${C0}/>`; }
 /* délka závitu pro kresbu: z databáze, zadaná, jinak podle HBS */
 function vrutBKresba(kat, d, L, lg){ if (kat && kat.b>0) return kat.b; if (lg>0) return lg; return bDleHBS(d, L).b || L; }
 function g2Vykres(i, r, typ){
@@ -1038,6 +1064,7 @@ function g2Vykres(i, r, typ){
   // svorník: matice na obou stranách, podložky (rozměry orientační: m = 0,8d, šířka matice 1,7d)
   const B = {m:0.8*d, nw:1.7*d, tw1:Math.max(0.15*d,2), dw1:2*d, tw2:Math.max(0.25*d,3), dw2:(i.dw||3*d), ov:0.4*d};
   B.out = B.tw1+B.m+B.ov;   // přesah na straně desky
+  const TYC = String(i.druh||"")==="závitová tyč";
   const nut=(cx,cy,w,hh,vertical)=>{ // matice: obdélník s naznačenými hranami šestihranu
     let o=`<rect x="${cx-w/2}" y="${cy-hh/2}" width="${w}" height="${hh}" fill="#3a4651" stroke="${C.f}" stroke-width="${sw}"/>`;
     if (vertical){ o+=line(cx-w/2,cy-hh*0.25,cx+w/2,cy-hh*0.25,"#8795a1",sw*0.7)+line(cx-w/2,cy+hh*0.25,cx+w/2,cy+hh*0.25,"#8795a1",sw*0.7); }
@@ -1073,9 +1100,11 @@ function g2Vykres(i, r, typ){
   if (end) s += line(0,0,0,h,C.woodS,sw*1.4);
   const rr = Math.max(d/2, fs*0.28);
   const katP = typ==="vrut" ? vrutKat(i) : null;
+  const dhN = i.dh>0 ? i.dh : 2.5*d;
   for (const y of rows) for (const x of cols){
-    s += typ==="vrut" ? vrutHlavaSvg({kat:katP, d, dh:i.dh, druh:"ocel", x, y, sw:sw*0.5}) : `<circle cx="${x}" cy="${y}" r="${rr}" fill="${C.f}"/>`;
-    if (typ==="svornik") s += `<polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/6+k*Math.PI/3;return `${x+rr*1.8*Math.cos(a)},${y+rr*1.8*Math.sin(a)}`}).join(" ")}" fill="none" stroke="${C.f}" stroke-width="${sw}"/>`;
+    s += typ==="vrut" ? vrutHlavaSvg({kat:katP, d, dh:i.dh, druh:"ocel", x, y, sw:sw*0.5})
+      : spojHlavaSvg({typ, x, y, d, dw:VN?B.dw2:B.dw1, nw:B.nw, dh:dhN, sw:sw*0.5});
+    if (false) s += `<polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/6+k*Math.PI/3;return `${x+rr*1.8*Math.cos(a)},${y+rr*1.8*Math.sin(a)}`}).join(" ")}" fill="none" stroke="${C.f}" stroke-width="${sw}"/>`;
   }
   // síla
   const cx=r.x0+r.Lgrp/2, cy=r.y0+r.Hgrp/2, al=G2.rad(i.alfa);
@@ -1111,12 +1140,7 @@ function g2Vykres(i, r, typ){
     s += rect(xP, P.y1, td, P.H, C.steel, C.steelS);
     for (const y of rows){
       if (typ==="svornik"){
-        const xA=rx-B.tw2-B.m-B.ov, xB=rx+b+B.tw2+B.m+B.ov;
-        s += `<rect x="${xA}" y="${y-d/2}" width="${xB-xA}" height="${d}" fill="${C.f}"/>`;
-        for (const [xw,sg] of [[rx,-1],[rx+b,1]]){
-          s += `<rect x="${sg<0?xw-B.tw2:xw}" y="${y-B.dw2/2}" width="${B.tw2}" height="${B.dw2}" fill="#8795a1" stroke="${C.f}" stroke-width="${sw*0.6}"/>`;
-          s += nut(xw+sg*(B.tw2+B.m/2), y, B.m, B.nw, false);
-        }
+        s += dilySvg(rx, y, 0, d, svornikDily(d, b, {t:B.tw2,D:B.dw2}, {t:B.tw2,D:B.dw2}, B.m, B.nw, B.ov, TYC), sw*0.5);
       } else {
         const Lk = r.Lsbd||b, pz = i.p||0;
         s += `<rect x="${rx+pz}" y="${y-d/2}" width="${Lk}" height="${d}" fill="${C.f}"/>`;
@@ -1137,18 +1161,12 @@ function g2Vykres(i, r, typ){
     if (typ==="vrut"){ const kat=vrutKat(i), Lv=td+TI+r.th1;
       s += vrutSvg({kat, d, L:Lv, b:vrutBKresba(kat,d,Lv,i.lg), druh:"ocel", x:rx, y, ang:0, sw:sw*0.5});
     } else if (typ==="hrebik"){
-      s += `<rect x="${rx-fs*0.35}" y="${y-hw}" width="${fs*0.35}" height="${2*hw}" fill="${C.f}"/>`;
-      s += `<rect x="${rx}" y="${y-d/2}" width="${td+TI+r.th1}" height="${d}" fill="${C.f}" ${typ==="vrut"?`stroke="${C.f}" stroke-dasharray="${fs*0.3} ${fs*0.2}" stroke-width="${sw}"`:""}/>`;
+      s += dilySvg(rx, y, 0, d, [{t:"hreb", L:td+TI+r.th1, dh:dhN}], sw*0.5);
     } else {
       if (typ==="svornik"){
-        const xA=rx-B.out, xB=rx+td+TI+b+B.tw2+B.m+B.ov;
-        s += `<rect x="${xA}" y="${y-d/2}" width="${xB-xA}" height="${d}" fill="${C.f}"/>`;
-        s += `<rect x="${rx-B.tw1}" y="${y-B.dw1/2}" width="${B.tw1}" height="${B.dw1}" fill="#8795a1" stroke="${C.f}" stroke-width="${sw*0.6}"/>`;
-        s += nut(rx-B.tw1-B.m/2, y, B.m, B.nw, false);
-        s += `<rect x="${rx+td+TI+b}" y="${y-B.dw2/2}" width="${B.tw2}" height="${B.dw2}" fill="#8795a1" stroke="${C.f}" stroke-width="${sw*0.6}"/>`;
-        s += nut(rx+td+TI+b+B.tw2+B.m/2, y, B.m, B.nw, false);
+        s += dilySvg(rx, y, 0, d, svornikDily(d, td+TI+b, {t:B.tw1,D:B.dw1}, {t:B.tw2,D:B.dw2}, B.m, B.nw, B.ov, TYC), sw*0.5);
       } else {
-        s += `<rect x="${rx}" y="${y-d/2}" width="${td+b}" height="${d}" fill="${C.f}"/>`;
+        s += dilySvg(rx, y, 0, d, [{t:"kolik", a:0, b:td+b}], sw*0.5);
       }
     }
   }
@@ -1168,12 +1186,7 @@ function g2Vykres(i, r, typ){
     s += rect(pxL, yP, P.x2-pxL, td, "none", C.steelS, `stroke-dasharray="${fs*0.6} ${fs*0.35}"`);
     for (const x of cols){
       if (typ==="svornik"){
-        const yA=py-B.tw2-B.m-B.ov, yB=py+b+B.tw2+B.m+B.ov;
-        s += `<rect x="${x-d/2}" y="${yA}" width="${d}" height="${yB-yA}" fill="${C.f}"/>`;
-        for (const [yw,sg] of [[py,-1],[py+b,1]]){
-          s += `<rect x="${x-B.dw2/2}" y="${sg<0?yw-B.tw2:yw}" width="${B.dw2}" height="${B.tw2}" fill="#8795a1" stroke="${C.f}" stroke-width="${sw*0.6}"/>`;
-          s += nut(x, yw+sg*(B.tw2+B.m/2), B.nw, B.m, true);
-        }
+        s += dilySvg(x, py, 90, d, svornikDily(d, b, {t:B.tw2,D:B.dw2}, {t:B.tw2,D:B.dw2}, B.m, B.nw, B.ov, TYC), sw*0.5);
       } else {
         const Lk=r.Lsbd||b, pz=i.p||0;
         s += `<rect x="${x-d/2}" y="${py+pz}" width="${d}" height="${Lk}" fill="${C.f}" fill-opacity="0.85"/>`;
@@ -1188,18 +1201,12 @@ function g2Vykres(i, r, typ){
     if (typ==="vrut"){ const kat=vrutKat(i), Lv=td+TI+r.th1;
       s += vrutSvg({kat, d, L:Lv, b:vrutBKresba(kat,d,Lv,i.lg), druh:"ocel", x, y:py+b+TI+td, ang:-90, sw:sw*0.5});
     } else if (typ==="hrebik"){
-      s += `<rect x="${x-d/2}" y="${py+b+TI+td-(td+TI+r.th1)}" width="${d}" height="${td+TI+r.th1}" fill="${C.f}"/>`;
-      s += `<rect x="${x-Math.max(d*0.9,fs*0.5)}" y="${py+b+TI+td}" width="${2*Math.max(d*0.9,fs*0.5)}" height="${fs*0.35}" fill="${C.f}"/>`;
+      s += dilySvg(x, py+b+TI+td, -90, d, [{t:"hreb", L:td+TI+r.th1, dh:dhN}], sw*0.5);
     } else {
       if (typ==="svornik"){
-        const yP=py+b+TI+td, yA=py-B.tw2-B.m-B.ov, yB=yP+B.out;
-        s += `<rect x="${x-d/2}" y="${yA}" width="${d}" height="${yB-yA}" fill="${C.f}"/>`;
-        s += `<rect x="${x-B.dw2/2}" y="${py-B.tw2}" width="${B.dw2}" height="${B.tw2}" fill="#8795a1" stroke="${C.f}" stroke-width="${sw*0.6}"/>`;
-        s += nut(x, py-B.tw2-B.m/2, B.nw, B.m, true);
-        s += `<rect x="${x-B.dw1/2}" y="${yP}" width="${B.dw1}" height="${B.tw1}" fill="#8795a1" stroke="${C.f}" stroke-width="${sw*0.6}"/>`;
-        s += nut(x, yP+B.tw1+B.m/2, B.nw, B.m, true);
+        s += dilySvg(x, py+b+TI+td, -90, d, svornikDily(d, td+TI+b, {t:B.tw1,D:B.dw1}, {t:B.tw2,D:B.dw2}, B.m, B.nw, B.ov, TYC), sw*0.5);
       } else {
-        s += `<rect x="${x-d/2}" y="${py}" width="${d}" height="${b+td}" fill="${C.f}"/>`;
+        s += dilySvg(x, py+b+TI+td, -90, d, [{t:"kolik", a:0, b:td+b}], sw*0.5);
       }
     }
   }
@@ -2407,9 +2414,11 @@ function g2VykresDD(i, r, typ){
   s += rot ? "" : txt(-ext+fs*0.6, Math.max(y2b,h)-fs*0.5, "prvek 2", "start", 0, fs*0.85, C.woodS);
   const rr = Math.max(d/2, fs*0.28);
   const katP = typ==="vrut" ? vrutKat(i) : null;
+  const dhN = i.dh>0 ? i.dh : 2.5*d, TYC = String(i.druh||"")==="závitová tyč";
   for (const y of rows) for (const x of cols){
-    s += typ==="vrut" ? vrutHlavaSvg({kat:katP, d, dh:i.dh, druh:"dd", x, y, sw:sw*0.5}) : `<circle cx="${x}" cy="${y}" r="${rr}" fill="${C.f}"/>`;
-    if (bolt) s += `<polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/6+k*Math.PI/3;return `${x+rr*1.8*Math.cos(a)},${y+rr*1.8*Math.sin(a)}`}).join(" ")}" fill="none" stroke="${C.f}" stroke-width="${sw}"/>`;
+    s += typ==="vrut" ? vrutHlavaSvg({kat:katP, d, dh:i.dh, druh:"dd", x, y, sw:sw*0.5})
+      : spojHlavaSvg({typ, x, y, d, dw:B.dw, nw:B.nw, dh:dhN, sw:sw*0.5});
+    if (false) s += `<polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/6+k*Math.PI/3;return `${x+rr*1.8*Math.cos(a)},${y+rr*1.8*Math.sin(a)}`}).join(" ")}" fill="none" stroke="${C.f}" stroke-width="${sw}"/>`;
   }
   const La=Math.max(h*0.35, fs*5), fx2=cx+dirx*La, fy2=cy+diry*La, hd=fs*0.9, ang=Math.atan2(diry,dirx);
   s += line(cx,cy,fx2,fy2,C.force,sw*2.2);
@@ -2457,16 +2466,10 @@ function g2VykresDD(i, r, typ){
     if (typ==="vrut"){ const kat=vrutKat(i);
       s += vrutSvg({kat, d, L:i.Lh, b:r.bz>0?r.bz:vrutBKresba(kat,d,i.Lh,i.lg), druh:"dd", x:rx, y, ang:0, sw:sw*0.5});
     } else if (typ==="hrebik"){
-      const Lv=i.Lh;
-      s += `<rect x="${rx-fs*0.35}" y="${y-hw}" width="${fs*0.35}" height="${2*hw}" fill="${C.f}"/>`;
-      s += `<rect x="${rx}" y="${y-d/2}" width="${Lv}" height="${d}" fill="${C.f}" ${typ==="vrut"?`stroke="${C.f}" stroke-dasharray="${fs*0.3} ${fs*0.2}" stroke-width="${sw}"`:""}/>`;
+      s += dilySvg(rx, y, 0, d, [{t:"hreb", L:i.Lh, dh:dhN}], sw*0.5);
     } else if (bolt){
-      s += `<rect x="${rx-B.out}" y="${y-d/2}" width="${bC+2*B.out}" height="${d}" fill="${C.f}"/>`;
-      for (const [xw,sg] of [[rx,-1],[rx+bC,1]]){
-        s += `<rect x="${sg<0?xw-B.tw:xw}" y="${y-B.dw/2}" width="${B.tw}" height="${B.dw}" fill="#8795a1" stroke="${C.f}" stroke-width="${sw*0.6}"/>`;
-        s += `<rect x="${xw+sg*(B.tw+B.m/2)-B.m/2}" y="${y-B.nw/2}" width="${B.m}" height="${B.nw}" fill="#3a4651" stroke="${C.f}" stroke-width="${sw}"/>`;
-      }
-    } else s += `<rect x="${rx}" y="${y-d/2}" width="${bC}" height="${d}" fill="${C.f}"/>`;
+      s += dilySvg(rx, y, 0, d, svornikDily(d, bC, {t:B.tw,D:B.dw}, {t:B.tw,D:B.dw}, B.m, B.nw, B.ov, TYC), sw*0.5);
+    } else s += dilySvg(rx, y, 0, d, [{t:"kolik", a:0, b:bC}], sw*0.5);
   }
   const yq = Math.max(h, s2a+sec2) + fs*2.8;
   s += dimH(rx, rx+t1, yq, `t${sub("1")} = ${F.n(t1,0)}`, h, "t1", t1) + dimH(rx+t1, rx+t1+t2, yq, `t${sub("2")} = ${F.n(t2,0)}`, s2a+sec2, "t2", t2);
@@ -2497,15 +2500,10 @@ function g2VykresDD(i, r, typ){
     if (typ==="vrut"){ const kat=vrutKat(i);
       s += vrutSvg({kat, d, L:i.Lh, b:r.bz>0?r.bz:vrutBKresba(kat,d,i.Lh,i.lg), druh:"dd", x, y:py, ang:90, sw:sw*0.5});
     } else if (typ==="hrebik"){
-      s += `<rect x="${x-d/2}" y="${py}" width="${d}" height="${i.Lh}" fill="${C.f}" fill-opacity="0.9"/>`;
-      s += `<rect x="${x-Math.max(d*0.9,fs*0.5)}" y="${py-fs*0.35}" width="${2*Math.max(d*0.9,fs*0.5)}" height="${fs*0.35}" fill="${C.f}"/>`;
+      s += dilySvg(x, py, 90, d, [{t:"hreb", L:i.Lh, dh:dhN}], sw*0.5);
     } else if (bolt){
-      s += `<rect x="${x-d/2}" y="${py-B.out}" width="${d}" height="${bC+2*B.out}" fill="${C.f}"/>`;
-      for (const [yw,sg] of [[py,-1],[py+bC,1]]){
-        s += `<rect x="${x-B.dw/2}" y="${sg<0?yw-B.tw:yw}" width="${B.dw}" height="${B.tw}" fill="#8795a1" stroke="${C.f}" stroke-width="${sw*0.6}"/>`;
-        s += `<rect x="${x-B.nw/2}" y="${yw+sg*(B.tw+B.m/2)-B.m/2}" width="${B.nw}" height="${B.m}" fill="#3a4651" stroke="${C.f}" stroke-width="${sw}"/>`;
-      }
-    } else s += `<rect x="${x-d/2}" y="${py}" width="${d}" height="${bC}" fill="${C.f}"/>`;
+      s += dilySvg(x, py, 90, d, svornikDily(d, bC, {t:B.tw,D:B.dw}, {t:B.tw,D:B.dw}, B.m, B.nw, B.ov, TYC), sw*0.5);
+    } else s += dilySvg(x, py, 90, d, [{t:"kolik", a:0, b:bC}], sw*0.5);
   }
   s += dimV(py, py+t1, xe+fs*1.8, `${F.n(t1,0)}`, xe, "t1", t1) + dimV(py+t1, py+t1+t2, xe+fs*1.8, `${F.n(t2,0)}`, xe, "t2", t2);
   if (ds) s += dimV(py+t1+t2, py+bC, xe+fs*1.8, `${F.n(t1,0)}`, xe, "t1", t1);
