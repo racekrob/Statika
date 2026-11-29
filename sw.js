@@ -1,7 +1,7 @@
 /* Statika – offline režim. Vždy se nejdřív zkusí síť (nejnovější verze z GitHubu),
    bez připojení se použije poslední uložená kopie. */
-const CACHE = "statika-v1";
-const ZAKLAD = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
+const CACHE = "statika-v2";
+const ZAKLAD = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-statika.svg",
   "./spoje-drevenych-konstrukci/", "./spoje-drevenych-konstrukci/index.html"];
 
 self.addEventListener("install", e => {
