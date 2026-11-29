@@ -2830,8 +2830,9 @@ const TES = {
     `<tr><td>${k.txt}</td><td>${k.val}</td><td>${k.ok?"vyhovuje":"<b style=\"color:#a3221b\">NEVYHOVUJE</b>"}</td></tr>`).join("")}</tbody></table>`; },
   /* jednoduché kóty pro schémata */
   svg: {
-    dimH(x1,x2,y,lab,fs,C){ const t=fs*0.5; return `<g stroke="${C.dim}" stroke-width="${fs/9}" fill="none"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-t}" x2="${x1}" y2="${y+t}"/><line x1="${x2}" y1="${y-t}" x2="${x2}" y2="${y+t}"/></g><text x="${(x1+x2)/2}" y="${y-fs*0.35}" font-size="${fs}" text-anchor="middle" fill="${C.dim}">${lab}</text>`; },
-    dimV(x,y1,y2,lab,fs,C,vlevo=true){ const t=fs*0.5; return `<g stroke="${C.dim}" stroke-width="${fs/9}" fill="none"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-t}" y1="${y1}" x2="${x+t}" y2="${y1}"/><line x1="${x-t}" y1="${y2}" x2="${x+t}" y2="${y2}"/></g><text x="${x+(vlevo?-fs*0.35:fs*0.35)}" y="${(y1+y2)/2+fs*0.35}" font-size="${fs}" text-anchor="${vlevo?"end":"start"}" fill="${C.dim}">${lab}</text>`; },
+    ed(k,v){ return ` class="edk" data-k="${k}" data-v="${Math.round(v*10)/10}"`; },
+    dimH(x1,x2,y,lab,fs,C,e=""){ const t=fs*0.5; return `<g stroke="${C.dim}" stroke-width="${fs/9}" fill="none"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-t}" x2="${x1}" y2="${y+t}"/><line x1="${x2}" y1="${y-t}" x2="${x2}" y2="${y+t}"/></g><text x="${(x1+x2)/2}" y="${y-fs*0.35}" font-size="${fs}" text-anchor="middle" fill="${C.dim}"${e}>${lab}</text>`; },
+    dimV(x,y1,y2,lab,fs,C,vlevo=true,e=""){ const t=fs*0.5; return `<g stroke="${C.dim}" stroke-width="${fs/9}" fill="none"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-t}" y1="${y1}" x2="${x+t}" y2="${y1}"/><line x1="${x-t}" y1="${y2}" x2="${x+t}" y2="${y2}"/></g><text x="${x+(vlevo?-fs*0.35:fs*0.35)}" y="${(y1+y2)/2+fs*0.35}" font-size="${fs}" text-anchor="${vlevo?"end":"start"}" fill="${C.dim}"${e}>${lab}</text>`; },
   },
   C: {wood:"#f2e2bf", wood2:"#e6cf9c", woodS:"#8a6a3a", dim:"#2e5a85", force:"#b3261e"},
 };
@@ -3000,7 +3001,8 @@ POSUDKY.push({
 /* ---------------------------------------------------------------------
    2) ŠIKMÉ ZAPUŠTĚNÍ – 11.11.1
    --------------------------------------------------------------------- */
-const ZAP_VAR = ["přední šikmočelné","přední rovnočelné","koncové (patní)","dvojité","oboustranné"];
+const ZAP_VAR = ["přední šikmočelné","přední rovnočelné","koncové (patní)","dvojité","oboustranné – vzpěry do sloupu","oboustranné – pásky do sloupu"];
+const zapObou = v => String(v).startsWith("oboustranné");
 function tesZapVykres(i, r, extra){
   /* schéma podle Robertových obrázků (28. 11.): vazný trám, krokev pod úhlem β; tvar zapuštění podle varianty
      (přední šikmočelné, rovnočelné, koncové, dvojité, oboustranné) a doplňkové zajištění (šroub, třmen, čep) */
@@ -3033,20 +3035,24 @@ function tesZapVykres(i, r, extra){
   const vb=[-fs*4, y1, L+fs*7.5, y2-y1];
   const p=q=>q.map(z=>z.join(",")).join(" "), sub=t=>`<tspan font-size="${fs*0.7}" dy="${fs*0.3}">${t}</tspan>`;
   const dv=TES.svg.dimV, dh=TES.svg.dimH;
-  const arc=(c,r0,a1,a2,lab,lx,ly)=>{ const s1=[c[0]+r0*Math.cos(a1), c[1]-r0*Math.sin(a1)], s2=[c[0]+r0*Math.cos(a2), c[1]-r0*Math.sin(a2)];
+  const ED=TES.svg.ed;
+  const arc=(c,r0,a1,a2,lab,lx,ly,e="")=>{ const s1=[c[0]+r0*Math.cos(a1), c[1]-r0*Math.sin(a1)], s2=[c[0]+r0*Math.cos(a2), c[1]-r0*Math.sin(a2)];
     return `<path d="M${s1[0]},${s1[1]} A${r0},${r0} 0 0 ${a2>a1?0:1} ${s2[0]},${s2[1]}" fill="none" stroke="${C.dim}" stroke-width="${sw}"/>`+
-      `<text x="${lx}" y="${ly}" font-size="${fs*0.95}" fill="${C.dim}" text-anchor="middle">${lab}</text>`; };
+      `<text x="${lx}" y="${ly}" font-size="${fs*0.95}" fill="${C.dim}" text-anchor="middle"${e}>${lab}</text>`; };
   const sipka=(A,B,col,k)=>{ const ang=Math.atan2(B[1]-A[1],B[0]-A[0]); return `<path d="M${B[0]},${B[1]} L${B[0]-k*Math.cos(ang-0.4)},${B[1]-k*Math.sin(ang-0.4)} L${B[0]-k*Math.cos(ang+0.4)},${B[1]-k*Math.sin(ang+0.4)}Z" fill="${col}"/>`; };
   let s=`<svg viewBox="${vb.join(" ")}" style="width:100%;max-height:440px" font-family="Inter,Arial,sans-serif">`;
   /* vazný trám se zapuštěním */
-  s+=`<polygon points="${p([[0,0],...notch,[L,0],[L,h],[0,h]])}" fill="${C.wood2}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+  const uz = i.hS>0 && i.hS>(r.kul?Math.min(r.c||i.d,i.b):i.b)+1e-9, cid="cz"+Math.random().toString(36).slice(2,8);
+  s+=`<polygon points="${p(uz?[[0,0],[L,0],[L,h],[0,h]]:[[0,0],...notch,[L,0],[L,h],[0,h]])}" fill="${C.wood2}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
   if (zkr){ const xz=lv*0.2; s+=`<path d="M${xz-fs*0.5},${-fs*0.6} L${xz+fs*0.5},${h*0.3} L${xz-fs*0.5},${h*0.7} L${xz+fs*0.5},${h+fs*0.6}" stroke="${C.woodS}" stroke-width="${sw}" fill="none"/>`; }
   /* čep (čárkovaně v trámu pod zapuštěním) */
   if (i.zaj==="čep"){ const xc=(Qd[0]+Rb[0])/2, w=Math.max(fs*2.6, hr*0.18), d=Math.min(0.35*h, 60);
     s+=`<rect x="${xc-w/2}" y="${Qd[1]*0.5}" width="${w}" height="${d}" fill="none" stroke="${C.woodS}" stroke-width="${sw}" stroke-dasharray="${fs*0.6},${fs*0.4}"/>`+
        `<text x="${xc}" y="${Qd[1]*0.5+d+fs*1.1}" font-size="${fs*0.85}" fill="${C.woodS}" text-anchor="middle">čep</text>`; }
   /* krokev */
-  s+=`<polygon points="${p(raf)}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+  if (uz) s+=`<clipPath id="${cid}"><rect x="${-L}" y="${-10*L}" width="${3*L}" height="${10*L}"/></clipPath><polygon points="${p(raf)}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${sw}" clip-path="url(#${cid})"/>`+
+    `<polyline points="${p(notch)}" fill="none" stroke="${C.woodS}" stroke-width="${sw}" stroke-dasharray="${fs*0.6},${fs*0.35}"/>`;
+  else s+=`<polygon points="${p(raf)}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
   if (i.zaj==="čep"){ const xc=(Qd[0]+Rb[0])/2, w=Math.max(fs*2.6, hr*0.18);
     s+=`<line x1="${xc-w/2}" y1="${Qd[1]*0.5}" x2="${xc-w/2}" y2="${-fs*1.5}" stroke="${C.woodS}" stroke-width="${sw}" stroke-dasharray="${fs*0.6},${fs*0.4}"/><line x1="${xc+w/2}" y1="${Qd[1]*0.5}" x2="${xc+w/2}" y2="${-fs*1.5}" stroke="${C.woodS}" stroke-width="${sw}" stroke-dasharray="${fs*0.6},${fs*0.4}"/>`; }
   if (r.konc){ const Sx=notch[1], rad=Math.hypot(P0[0]-Sx[0],P0[1]-Sx[1]), E=add(Sx,u,rad), ax0=add(add(top0,nD,hr/2),u,Lr*0.9), ax1=add(ax0,u,-Math.min((h-ax0[1])/(-u[1]), ax0[0]/u[0]));
@@ -3055,6 +3061,12 @@ function tesZapVykres(i, r, extra){
     s+=`<line x1="${Sx[0]}" y1="${Sx[1]}" x2="${Sx[0]-fs*9}" y2="${Sx[1]}" stroke="${C.dim}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*0.2},${fs*0.35}"/>`;
     const c=[(P0[0]+Sx[0]+E[0])/3,(P0[1]+Sx[1]+E[1])/3]; s+=`<text x="${c[0]}" y="${c[1]+fs*0.35}" font-size="${fs*0.95}" fill="${C.woodS}" text-anchor="middle">R</text>`;
     if (raf.length===4) s+=`<text x="${(P0[0]+top0[0])/2-fs*0.6}" y="${top0[1]/2}" font-size="${fs*0.8}" fill="${C.woodS}" text-anchor="end">volná spára</text>`; }
+  const vruty2=(P,uu,nn,hh,m,lab=1)=>{ let o=""; const st="#4a4f57", M=m||(z=>z);
+    [0.45,0.8].forEach((t,k)=>{ const A=add(add(P,uu,hr*t),nn,-fs*0.6), B=add(A,nn,(hh-A[1])/nn[1]), a1=M(A), b1=M(B), w1=M(add(A,uu,-fs*0.9)), w2=M(add(A,uu,fs*0.9));
+      o+=`<line x1="${a1[0]}" y1="${a1[1]}" x2="${b1[0]}" y2="${b1[1]}" stroke="${st}" stroke-width="${fs*0.25}" stroke-dasharray="${fs*0.7},${fs*0.25}"/><line x1="${w1[0]}" y1="${w1[1]}" x2="${w2[0]}" y2="${w2[1]}" stroke="${st}" stroke-width="${fs*0.4}"/>`;
+      if (k===1 && lab) o+=`<text x="${w2[0]+(lab===2?-fs*0.8:fs*0.8)}" y="${w2[1]-fs*0.6}" font-size="${fs*0.85}" text-anchor="${lab===2?"end":"start"}" fill="${st}">2 vruty</text>`; });
+    return o; };
+  if (i.zaj==="2 vruty") s+=vruty2(top0,u,nD,h*0.65);
   /* šroub nebo třmen kolmo k ose krokve */
   if (i.zaj==="šroub" || i.zaj==="třmen"){
     const Ps=add(top0,u,hr*0.75), tB=(h+fs*0.4-Ps[1])/nD[1], Pb=add(Ps,nD,tB), Ph=add(Ps,nD,(h-Ps[1])/nD[1]), st="#4a4f57";
@@ -3096,14 +3108,14 @@ function tesZapVykres(i, r, extra){
   { const fa=r.konc?b:a, nrm=[Math.cos(fa), -Math.sin(fa)], F0=r.konc?P0:P0, F1=Qd, Mf=[(F0[0]+F1[0])/2,(F0[1]+F1[1])/2], As=add(Mf,nrm,-fs*6), Mt=add(Mf,nrm,-fs*0.15);
     s+=`<line x1="${As[0]}" y1="${Mf[1]}" x2="${Mf[0]}" y2="${Mf[1]}" stroke="${C.dim}" stroke-width="${sw}" stroke-dasharray="${fs*0.5},${fs*0.35}"/>`;
     s+=`<line x1="${As[0]}" y1="${As[1]}" x2="${Mt[0]}" y2="${Mt[1]}" stroke="${C.dim}" stroke-width="${sw*1.3}"/>`+sipka(As,Mf,C.dim,fs*0.8);
-    s+=`<text x="${Mf[0]-fs*4.8}" y="${Mf[1]+fs*1.15}" font-size="${fs*0.85}" fill="${C.dim}" text-anchor="middle">${r.konc||r.rovno?"α = β":"α"}</text>`; }
+    s+=`<text x="${Mf[0]-fs*4.8}" y="${Mf[1]+fs*1.15}" font-size="${fs*0.85}" fill="${C.dim}" text-anchor="middle"${r.konc||r.rovno?"":ED("alfaZ",r.alfa)}>${r.konc||r.rovno?"α = β":`α = ${F.n(r.alfa,1)}°`}</text>`; }
   /* β u dolní hrany krokve */
-  s+=arc(Rb, fs*5.5, 0, b, `β = ${F.n(i.beta,1)}°`, Rb[0]+fs*9*Math.cos(b*0.3), Rb[1]-fs*9*Math.sin(b*0.3)+fs*0.35);
+  s+=arc(Rb, fs*5.5, 0, b, `β = ${F.n(i.beta,1)}°`, Rb[0]+fs*9*Math.cos(b*0.3), Rb[1]-fs*9*Math.sin(b*0.3)+fs*0.35, ED("beta",i.beta));
   /* kóty */
-  s+=`<line x1="${Qd[0]}" y1="${tv}" x2="${P0[0]-fs*8.6}" y2="${tv}" stroke="${C.dim}" stroke-width="${sw*0.8}"/>`+dv(P0[0]-fs*8, 0, tv, `t${sub("v1")}`, fs, C);
-  if (r.dvoj){ const S=notch[3]; s+=dv(S[0]+fs*1.0, 0, i.tv2, `t${sub("v2")}`, fs, C, false); }
-  s+=dh(0, P0[0], h*0.62, `l${sub("v1")}${zkr?` = ${F.n(i.lv1,0)}`:""}`, fs, C);
-  s+=dv(L+fs*1.2, 0, h, i._hLab?"h"+sub(i._hLab):"h", fs, C, false);
+  s+=`<line x1="${Qd[0]}" y1="${tv}" x2="${P0[0]-fs*8.6}" y2="${tv}" stroke="${C.dim}" stroke-width="${sw*0.8}"/>`+dv(P0[0]-fs*8, 0, tv, `t${sub("v1")} = ${F.n(tv,0)}`, fs, C, true, ED("tv1",tv));
+  if (r.dvoj){ const S=notch[3]; s+=dv(S[0]+fs*1.0, 0, i.tv2, `t${sub("v2")} = ${F.n(i.tv2,0)}`, fs, C, false, ED("tv2",i.tv2)); }
+  s+=dh(0, P0[0], h*0.62, `l${sub("v1")} = ${F.n(i.lv1,0)}`, fs, C, ED("lv1",i.lv1));
+  s+=dv(L+fs*1.2, 0, h, (i._hLab?"h"+sub(i._hLab):"h")+` = ${F.n(h,0)}`, fs, C, false, i._hLab?"":ED("h",h));
   /* podpora – kloub ve vzdálenosti e od průsečíku os (Robert 29. 11.) */
   if (!i._bezPodpory){
     const hb=h+(i._yext||0), A0=add(top0,nD,hr/2), I=add(A0,u,(hb/2-A0[1])/u[1]);
@@ -3114,10 +3126,10 @@ function tesZapVykres(i, r, extra){
     s+=`<polygon points="${xs},${hb} ${xs-th*0.62},${hb+th} ${xs+th*0.62},${hb+th}" fill="#fff" stroke="#4a4f57" stroke-width="${sw*1.4}"/>`+
        `<line x1="${xs-th}" y1="${yg}" x2="${xs+th}" y2="${yg}" stroke="#4a4f57" stroke-width="${sw*1.4}"/>`;
     for (let k=0;k<5;k++){ const x0=xs-th+k*th*0.5; s+=`<line x1="${x0}" y1="${yg}" x2="${x0-fs*0.5}" y2="${yg+fs*0.6}" stroke="#4a4f57" stroke-width="${sw}"/>`; }
-    if (i.e>0 && Math.abs(I[0]-xs)>fs*0.5) s+=dh(Math.min(xs,I[0]), Math.max(xs,I[0]), hb+th+fs*2.2, `e = ${F.n(i.e,0)}${zk?" (zkráceno)":""}`, fs, C);
+    if (i.e>0 && Math.abs(I[0]-xs)>fs*0.5) s+=dh(Math.min(xs,I[0]), Math.max(xs,I[0]), hb+th+fs*2.2, `e = ${F.n(i.e,0)}${zk?" (zkráceno)":""}`, fs, C, ED("e",i.e));
     else s+=`<text x="${xs+th}" y="${hb+th+fs*0.1}" font-size="${fs*0.8}" fill="${C.dim}">${i.e>0?"e = "+F.n(i.e,0):"e nezadáno – podpora pod průsečíkem os"}</text>`;
   }
-  { const mR=[(Rb[0]+R2[0])/2+Math.sin(b)*fs*1.2+(low0[0]-Rb[0]), (Rb[1]+R2[1])/2+Math.cos(b)*fs*1.2+(low0[1]-Rb[1])/2]; s+=`<text x="${mR[0]}" y="${mR[1]}" font-size="${fs*0.9}" fill="${C.dim}">${r.kul?"d":"h"+sub("raf")} = ${F.n(hr,0)}</text>`; }
+  { const mR=[(Rb[0]+R2[0])/2+Math.sin(b)*fs*1.2+(low0[0]-Rb[0]), (Rb[1]+R2[1])/2+Math.cos(b)*fs*1.2+(low0[1]-Rb[1])/2]; s+=`<text x="${mR[0]}" y="${mR[1]}" font-size="${fs*0.9}" fill="${C.dim}"${ED(r.kul?"d":"hraf",hr)}>${r.kul?"d":"h"+sub("raf")} = ${F.n(hr,0)}</text>`; }
   return s+`</svg>`;
 }
 function tesZapOboustrVykres(i, r){
@@ -3129,50 +3141,60 @@ function tesZapOboustrVykres(i, r){
   /* tesařské souřadnice [podél prvku od konce, hloubka] → pohled: levý / pravý líc svislého prvku, konec nahoře */
   const P0=[lv,0], Q=[lv+tv*Math.tan(a), tv], R=[lv+hr/Math.sin(b), 0];
   const raf=[P0,Q,R,add(R,u,Lr),add(P0,u,Lr)];
-  const mL=([x,y])=>[y, x], mR=([x,y])=>[h-y, x];
-  const Lp=R[0]+Math.max(1.0*h, 0.6*hr);
+  const Lp=Math.max(R[0]+Math.max(1.0*h, 0.6*hr), ...raf.map(q=>q[0]+0.25*h)), pas=String(i.varianta).includes("pásky"), Y=x=>pas?Lp-x:x;
+  const mL=([x,y])=>[y, Y(x)], mR=([x,y])=>[h-y, Y(x)];
   const all=[...raf.map(mL),...raf.map(mR),[0,0],[h,Lp]];
   const x1=Math.min(...all.map(q=>q[0])), x2=Math.max(...all.map(q=>q[0])), y1=Math.min(...all.map(q=>q[1])), y2=Math.max(...all.map(q=>q[1]));
   const fs=Math.max(x2-x1, y2-y1)/42, sw=fs/7;
-  const vb=[x1-fs*4, y1-fs*5, (x2-x1)+fs*8, (y2-y1)+fs*7];
+  const vb=[x1-fs*4, y1-fs*5, (x2-x1)+fs*8, (y2-y1)+fs*9];
   const P=q=>q.map(z=>z.join(",")).join(" "), sub=t=>`<tspan font-size="${fs*0.7}" dy="${fs*0.3}">${t}</tspan>`;
   const dv=TES.svg.dimV, dh=TES.svg.dimH;
   const sipka=(A,B,col,k)=>{ const g=Math.atan2(B[1]-A[1],B[0]-A[0]); return `<path d="M${B[0]},${B[1]} L${B[0]-k*Math.cos(g-0.4)},${B[1]-k*Math.sin(g-0.4)} L${B[0]-k*Math.cos(g+0.4)},${B[1]-k*Math.sin(g+0.4)}Z" fill="${col}"/>`; };
-  const oblouk=(c,rr,d1,d2,lab,lp)=>{ const s1=add(c,d1,rr), s2=add(c,d2,rr), cr=d1[0]*d2[1]-d1[1]*d2[0];
+  const ED=TES.svg.ed;
+  const oblouk=(c,rr,d1,d2,lab,lp,e="")=>{ const s1=add(c,d1,rr), s2=add(c,d2,rr), cr=d1[0]*d2[1]-d1[1]*d2[0];
     return `<path d="M${s1[0]},${s1[1]} A${rr},${rr} 0 0 ${cr>0?1:0} ${s2[0]},${s2[1]}" fill="none" stroke="${C.dim}" stroke-width="${sw}"/>`+
-      `<text x="${lp[0]}" y="${lp[1]}" font-size="${fs*0.95}" fill="${C.dim}" text-anchor="middle">${lab}</text>`; };
+      `<text x="${lp[0]}" y="${lp[1]}" font-size="${fs*0.95}" fill="${C.dim}" text-anchor="middle"${e}>${lab}</text>`; };
   let s=`<svg viewBox="${vb.join(" ")}" style="width:100%;max-height:460px" font-family="Inter,Arial,sans-serif">`;
   /* svislý prvek se zapuštěními z obou stran */
-  const post=[[0,0],[h,0],...[P0,Q,R].map(mR),[h,Lp],[0,Lp],...[R,Q,P0].map(mL)];
+  const uz = i.hS>0 && i.hS>(r.bv||i.b)+1e-9, cid="co"+Math.random().toString(36).slice(2,8);
+  const post=uz?[[0,Y(0)],[h,Y(0)],[h,Y(Lp)],[0,Y(Lp)]]:[[0,Y(0)],[h,Y(0)],...[P0,Q,R].map(mR),[h,Y(Lp)],[0,Y(Lp)],...[R,Q,P0].map(mL)];
+  if (uz) s+=`<clipPath id="${cid}0"><rect x="${-20*h}" y="${-20*Lp}" width="${20*h}" height="${40*Lp}"/></clipPath><clipPath id="${cid}1"><rect x="${h}" y="${-20*Lp}" width="${20*h}" height="${40*Lp}"/></clipPath>`;
   s+=`<polygon points="${P(post)}" fill="${C.wood2}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
-  s+=`<path d="M${-fs*0.6},${Lp} L${h*0.3},${Lp-fs*0.5} L${h*0.7},${Lp+fs*0.5} L${h+fs*0.6},${Lp}" stroke="${C.woodS}" stroke-width="${sw}" fill="none"/>`;
-  if (zkr){ const yz=lv*0.35; s+=`<path d="M${-fs*0.6},${yz-fs*0.5} L${h*0.3},${yz+fs*0.5} L${h*0.7},${yz-fs*0.5} L${h+fs*0.6},${yz+fs*0.5}" stroke="${C.woodS}" stroke-width="${sw}" fill="none"/>`; }
+  { const yb=Y(Lp); s+=`<path d="M${-fs*0.6},${yb} L${h*0.3},${yb-fs*0.5} L${h*0.7},${yb+fs*0.5} L${h+fs*0.6},${yb}" stroke="${C.woodS}" stroke-width="${sw}" fill="none"/>`; }
+  if (zkr){ const yz=Y(lv*0.35); s+=`<path d="M${-fs*0.6},${yz-fs*0.5} L${h*0.3},${yz+fs*0.5} L${h*0.7},${yz-fs*0.5} L${h+fs*0.6},${yz+fs*0.5}" stroke="${C.woodS}" stroke-width="${sw}" fill="none"/>`; }
   s+=`<line x1="${h/2}" y1="${-fs*1.5}" x2="${h/2}" y2="${Lp+fs*1.5}" stroke="${C.dim}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*1.4},${fs*0.4},${fs*0.25},${fs*0.4}"/>`;
+  const vruty2=(P,uu,nn,hh,m,lab=1)=>{ let o=""; const st="#4a4f57", M=m||(z=>z);
+    [0.45,0.8].forEach((t,k)=>{ const A=add(add(P,uu,hr*t),nn,-fs*0.6), B=add(A,nn,(hh-A[1])/nn[1]), a1=M(A), b1=M(B), w1=M(add(A,uu,-fs*0.9)), w2=M(add(A,uu,fs*0.9));
+      o+=`<line x1="${a1[0]}" y1="${a1[1]}" x2="${b1[0]}" y2="${b1[1]}" stroke="${st}" stroke-width="${fs*0.25}" stroke-dasharray="${fs*0.7},${fs*0.25}"/><line x1="${w1[0]}" y1="${w1[1]}" x2="${w2[0]}" y2="${w2[1]}" stroke="${st}" stroke-width="${fs*0.4}"/>`;
+      if (k===1 && lab) o+=`<text x="${w2[0]+(lab===2?-fs*0.8:fs*0.8)}" y="${w2[1]-fs*0.6}" font-size="${fs*0.85}" text-anchor="${lab===2?"end":"start"}" fill="${st}">2 vruty</text>`; });
+    return o; };
   /* šikmé prvky a síly */
   [[mL,"car,Ed"],[mR,"car,Ed,2"]].forEach(([m,ind],k)=>{
-    s+=`<polygon points="${P(raf.map(m))}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+    s+=`<polygon points="${P(raf.map(m))}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${sw}"${uz?` clip-path="url(#${cid}${k})"`:""}/>`;
+    if (uz) s+=`<polyline points="${P([P0,Q,R].map(m))}" fill="none" stroke="${C.woodS}" stroke-width="${sw}" stroke-dasharray="${fs*0.6},${fs*0.35}"/>`;
+    if (i.zaj==="2 vruty") s+=vruty2(P0,u,nD,h*0.38,m,k?0:2);
     const A0=add(P0,nD,hr/2), c=m(add(A0,u,Lr*0.62)), d=m(add(A0,u,Lr*0.62-fs*6));
     s+=`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="${C.force}" stroke-width="${fs/5}"/>`+sipka(c,d,C.force,fs*1.1);
     s+=`<text x="${c[0]+(k?fs*1.2:-fs*1.2)}" y="${c[1]+fs*0.4}" font-size="${fs}" text-anchor="${k?"start":"end"}" fill="${C.force}">F${sub(ind)}</text>`;
     /* β mezi šikmým prvkem a svislým prvkem, u dolní hrany */
-    const Rb=m(R), z=m(add(R,u,1)), dr=[z[0]-Rb[0], z[1]-Rb[1]], dn=[0,1], rr=fs*3.5;
+    const Rb=m(R), z=m(add(R,u,1)), dr=[z[0]-Rb[0], z[1]-Rb[1]], dn=[0,pas?-1:1], rr=fs*3.5;
     const mid=[(dn[0]+dr[0])/2,(dn[1]+dr[1])/2], ln=Math.hypot(mid[0],mid[1]);
-    s+=oblouk(Rb, rr, dn, dr, `β = ${F.n(i.beta,1)}°`, [Rb[0]+mid[0]/ln*rr*1.5+(k?fs*1.8:-fs*1.8), Rb[1]+mid[1]/ln*rr*1.5+fs*0.4]);
+    s+=oblouk(Rb, rr, dn, dr, `β = ${F.n(i.beta,1)}°`, [Rb[0]+mid[0]/ln*rr*1.5+(k?fs*1.8:-fs*1.8), Rb[1]+mid[1]/ln*rr*1.5+fs*0.4], ED("beta",i.beta));
   });
   /* kóty */
-  s+=dh(0, h, -fs*2.2, `h = ${F.n(h,0)}`, fs, C);
-  { const yk=lv-fs*1.6; s+=dh(0, tv, yk, "", fs, C)+`<line x1="${tv}" y1="${yk}" x2="${tv}" y2="${mL(Q)[1]}" stroke="${C.dim}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*0.2},${fs*0.35}"/>`+
-      `<text x="${tv+fs*0.6}" y="${yk+fs*0.35}" font-size="${fs}" fill="${C.dim}">t${sub("v1")}</text>`; }
-  s+=dv(h+fs*1.4, 0, lv, `l${sub("v1")} = ${F.n(i.lv1,0)}${zkr?" (zkráceno)":""}`, fs, C, false);
+  s+=dh(0, h, pas?Lp+fs*3.2:-fs*2.2, `h = ${F.n(h,0)}`, fs, C, ED("h",h));
+  { const yk=Y(lv-fs*1.6); s+=dh(0, tv, yk, "", fs, C)+`<line x1="${tv}" y1="${yk}" x2="${tv}" y2="${mL(Q)[1]}" stroke="${C.dim}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*0.2},${fs*0.35}"/>`+
+      `<text x="${tv+fs*0.6}" y="${yk+fs*0.35}" font-size="${fs}" fill="${C.dim}"${ED("tv1",tv)}>t${sub("v1")} = ${F.n(tv,0)}</text>`; }
+  s+=dv(h+fs*1.4, Math.min(Y(0),Y(lv)), Math.max(Y(0),Y(lv)), `l${sub("v1")} = ${F.n(i.lv1,0)}${zkr?" (zkráceno)":""}`, fs, C, false, ED("lv1",i.lv1));
   { const Rr=mR(add(R,u,Lr*0.8));
-    s+=`<text x="${Rr[0]+fs*2.2}" y="${Rr[1]+fs*1.2}" font-size="${fs*0.9}" fill="${C.dim}">${r.kul?"d":"h"+sub("raf")} = ${F.n(hr,0)}</text>`; }
+    s+=`<text x="${Rr[0]+fs*2.2}" y="${Rr[1]+fs*1.2}" font-size="${fs*0.9}" fill="${C.dim}"${ED(r.kul?"d":"hraf",hr)}>${r.kul?"d":"h"+sub("raf")} = ${F.n(hr,0)}</text>`; }
   return s+`</svg>`;
 }
 POSUDKY.push({
   id:"tes-sikme-zapusteni",
   kategorie:"tesarske",
-  volitelne:["FEk2","tv2","lv2","alfaZ","d","hraf","matR"],
-  nepouzite:i=>[...(i.varianta===ZAP_VAR[4]?[]:["FEk2"]), ...(i.varianta===ZAP_VAR[3]?[]:["tv2","lv2"]), ...([ZAP_VAR[1],ZAP_VAR[2]].includes(i.varianta)?["alfaZ"]:[]),
+  volitelne:["FEk2","tv2","lv2","alfaZ","d","hraf","matR","NS","hS"],
+  nepouzite:i=>[...(zapObou(i.varianta)?["lpod","nosZ","e"]:["FEk2","NS"]), ...(i.varianta===ZAP_VAR[3]?[]:["tv2","lv2"]), ...([ZAP_VAR[1],ZAP_VAR[2]].includes(i.varianta)?["alfaZ"]:[]),
     ...(i.prurez==="kulatina"?["hraf"]:["d"]), ...(i.excR==="posoudit"?[]:["matR"])],
   skupina:"Tesařské spoje",
   nazev:"Šikmé zapuštění – jednoduché, dvojité, oboustranné (2. generace, 11.11.1)",
@@ -3182,20 +3204,22 @@ POSUDKY.push({
     {skupina:"Síly ve spoji", polozky:[
       {k:"FEk", sym:"F<sub>car,Ed</sub>", unit:"kN", def:84.96, step:0.1, label:"návrhová tlaková síla v zapuštěném prvku (krokev, pásek, vzpěra)"},
       {k:"FEk2", sym:"F<sub>car,Ed,2</sub>", unit:"kN", def:76.89, step:0.1, label:"síla ve druhém prvku – jen oboustranné zapuštění"},
+      {k:"NS", sym:"N<sub>S,d</sub>", unit:"kN", def:0, step:0.1, label:"tlaková síla ve svislém prvku procházející oslabeným krčkem (např. z hlavy sloupu) – jen oboustranné"},
     ]},
     {skupina:"Geometrie prvků", polozky:[
-      {k:"varianta", sym:"druh", unit:"", def:"přední šikmočelné", opts:ZAP_VAR, label:"přední šikmočelné (α = β/2, obr. 11.40 a), přední rovnočelné (čelní plocha kolmo k ose krokve), koncové / patní (obr. 11.40 c), dvojité (d), oboustranné (b)"},
+      {k:"varianta", sym:"druh", unit:"", def:"přední šikmočelné", opts:ZAP_VAR, label:"přední šikmočelné (α = β/2, obr. 11.40 a), přední rovnočelné (čelní plocha kolmo k ose krokve), koncové / patní (obr. 11.40 c), dvojité (d), oboustranné (b): vzpěry zdola nebo pásky shora do sloupu"},
       {k:"h", sym:"h", unit:"mm", def:200, label:"výška zapouštěného prvku (vazný trám, sloup) ve směru zapuštění"},
       {k:"b", sym:"b", unit:"mm", def:200, label:"šířka zapuštění (šířka zapuštěného prvku)"},
       {k:"hraf", sym:"h<sub>raf</sub>", unit:"mm", def:160, label:"výška zapuštěného prvku (krokve, pásku)"},
       {k:"prurez", sym:"průřez", unit:"", def:"hranol", opts:["hranol","kulatina"], label:"průřez zapuštěného prvku; u kulatiny je čelní plocha kruhová úseč (kniha, př. 4.25)"},
       {k:"d", sym:"d", unit:"mm", def:180, label:"průměr kulatiny (jen kulatina)"},
+      {k:"hS", sym:"b<sub>T</sub>", unit:"mm", def:0, label:"šířka zapouštěného prvku (vazný trám, sloup) kolmo k rovině spoje; 0 = b. Je-li větší než b, zapuštění je v pohledu skryté (čárkovaně)"},
     ]},
     {skupina:"Materiál a součinitele", polozky:[
       {k:"mat", sym:"třída", unit:"", def:"GL28c", opts:Object.keys(TES_MAT), label:"materiál zapouštěného prvku (vazný trám, sloup)"},
       {k:"tp", sym:"použití", unit:"", def:"1", opts:["1","2","3"], label:"třída použití (11.11.1 platí jen pro 1 a 2)"},
       {k:"ztz", sym:"trvání", unit:"", def:"střednědobé", opts:TES_TRV, label:"třída trvání zatížení; k<sub>mod</sub> z tab. 5.4"},
-      {k:"kc90", sym:"k<sub>c,90</sub>", unit:"", def:1.0, step:0.1, label:"součinitel roznášení pro zadní plochu (8.7), 1,0 ≤ k<sub>c,90</sub> ≤ 4,0"},
+      {k:"kc90", sym:"k<sub>c,90</sub>", unit:"", def:1.0, step:0.1, label:"součinitel roznášení pro zadní plochu a příčný tlak krčku (8.7), 1,0 ≤ k<sub>c,90</sub> ≤ 4,0"},
     ]},
     {skupina:"Excentricita a oslabený trám", polozky:[
       {k:"lpod", sym:"l<sub>pod</sub>", unit:"mm", def:0, label:"délka uložení trámu na podpoře – tlak kolmo k vláknům od F sin β (8.5), k<sub>c,90</sub> = 1; 0 = neposuzovat"},
@@ -3211,14 +3235,14 @@ POSUDKY.push({
       {k:"tv2", sym:"t<sub>v2</sub>", unit:"mm", def:45, label:"hloubka zadního zapuštění – jen dvojité"},
       {k:"lv2", sym:"l<sub>v2</sub>", unit:"mm", def:400, label:"délka předsazeného dřeva před zadním zapuštěním – jen dvojité"},
       {k:"e", sym:"e", unit:"mm", def:200, label:"vzdálenost průsečíku os od podpory l<sub>can</sub> (11.11.1.5(2), 8.1.11.1(7), (8)); 0 = nezadáno (smyk s celou V); při e &gt; h se v oslabeném průřezu uvažuje i moment"},
-      {k:"zaj", sym:"zajištění", unit:"", def:"bez", opts:["bez","šroub","třmen","čep"], label:"doplňkové zajištění proti rozpojení (11.11.1.1(3)) – konstrukčně, zobrazí se v náhledu"},
+      {k:"zaj", sym:"zajištění", unit:"", def:"bez", opts:["bez","2 vruty","šroub","třmen","čep"], label:"doplňkové zajištění proti rozpojení (11.11.1.1(3)) – konstrukčně, zobrazí se v náhledu"},
     ]},
   ],
   poznamky:[
     "f<sub>c,α,d</sub> podle (8.19) pro úhel α čelní plochy k vláknům zapouštěného prvku; 2. generace už nepoužívá vzorec se smykovou složkou z 1. generace (Excel), proto vychází pevnost šikmo k vláknům výrazně nižší.",
     "Usmyknutí: l<sub>v,ef</sub> = min(l<sub>v1</sub>; 8 t<sub>v1</sub>) pro přední zapuštění, 0,7 l<sub>v2</sub> pro zadní (11.107); τ ≤ k<sub>red</sub> k<sub>v</sub> f<sub>v,d</sub>, k<sub>red</sub> = 0,8 pro všechny materiály (11.106), k<sub>v</sub> podle výšky trámu h (8.30). Únosnosti spoje s γ<sub>R</sub> = 1,30 (tab. 4.4), posudky prvků (oslabený trám, konec krokve, uložení) s γ<sub>M</sub> materiálu. Excel 1. generace uvažoval celou délku l.",
     "Pevnosti f<sub>d</sub> = k<sub>mod</sub> f<sub>k</sub> / γ<sub>M</sub>, γ<sub>M</sub> materiálu podle tab. 4.3 (1,3 ST, 1,25 GL). Zvýšení f<sub>c,0,k</sub> × 1,2 pro třídu použití 1 (5.x(5)) se neuvažuje (na straně bezpečnosti).",
-    "Oboustranné zapuštění (obr. 11.40 b): každá strana se posuzuje se svou silou, hloubka t<sub>v1</sub> ≤ h/6. Posouzení příčného tahu v oslabeném krčku sloupu a vyztužení svorníky (druhý list Excelu) norma v 11.11.1 neobsahuje – zde neřešeno.",
+    "Oboustranné zapuštění (obr. 11.40 b): každá strana se posuzuje se svou silou, hloubka t<sub>v1</sub> ≤ h/6. Navíc se posuzuje svislý prvek (věšák, sloup) v místě zapuštění (dříve samostatný typ „pásky do sloupu“): tlak podél vláken v krčku t<sub>lig</sub> = h − 2 t<sub>v1</sub> od N<sub>S,d</sub> a v plném průřezu od N<sub>S,d</sub> + ΣV; příčný tlak krčku od vyrovnaných vodorovných složek min(F<sub>1</sub>; F<sub>2</sub>) sin β na ploše h<sub>ef</sub> × min(b; h<sub>S</sub>), h<sub>ef</sub> = h<sub>raf</sub>/sin β − t<sub>v1</sub> tan α; štípání od nevyrovnané složky |F<sub>1</sub> − F<sub>2</sub>| sin β podle 11.6 (h = h, h<sub>e</sub> = h − t<sub>v1</sub>, k<sub>con</sub> = 1, γ<sub>M</sub>). Tlak v krčku a příčný tlak jsou počítány s γ<sub>R</sub> = 1,30 (na straně bezpečnosti). Vzpěr a ohyb svislého prvku se neposuzují; svorníky přes sloup jen konstrukčně (11.11.1.1(3)).",
     "Varianty: přední šikmočelné (α = β/2 nebo zadané α), přední rovnočelné (čelní plocha kolmo k ose krokve, α = β, (11.99)), koncové / patní (obr. 11.40 c: nosná plocha vzadu kolmo k ose krokve, vpředu volná spára; únosnost dle (11.100), smyk l<sub>v,ef</sub> = 0,7 l<sub>v1</sub>), dvojité, oboustranné. Čep, šroub a třmen jsou doplňkové zajištění (11.11.1.1(3)) – únosnost v tlaku nezvyšují a výpočtem se neposuzují.",
     "Kulatina (kniha, př. 4.25): plocha b t<sub>v1</sub> se nahradí kruhovou úsečí A<sub>seg</sub> hloubky t<sub>v1</sub>; pro β/2 dává (11.99) totéž co kniha (A = d² η / sin β′). Smyk předsazeného dřeva se počítá se šířkou úseče c, zadní plocha se nezapočítává.",
     "Oslabený trám nad podporou se posuzuje jako nosník se zářezem na straně protilehlé k podpoře (8.3.5, obr. 8.13 b): τ = 1,5 V/(b h<sub>ef</sub>) ≤ k<sub>v,n</sub> k<sub>v</sub> f<sub>v,d</sub>, k<sub>v,n</sub> = 1,0, h<sub>ef</sub> = h − t<sub>v</sub>, V = F<sub>car,Ed</sub> sin β; je-li zadáno e, smyková síla se počítá podle 8.1.11.1(7), (8) (e ≤ h<sub>ef</sub> → 0, do 1,5 h<sub>ef</sub> redukce (8.32)), jinak celá V. Ohyb s tlakem u zářezu se na koncentraci napětí nekontroluje (8.3.5.1(2)).",
@@ -3228,7 +3252,7 @@ POSUDKY.push({
   ],
   vypocet(i){
     i=odvod(i); const r={}; const M=TES.mat(i.mat); r.M=M; r.fd=TES.fd(M,i.kmod);
-    r.rovno = i.varianta===ZAP_VAR[1]; r.konc = i.varianta===ZAP_VAR[2]; r.dvoj = i.varianta===ZAP_VAR[3]; r.obou = i.varianta===ZAP_VAR[4];
+    r.rovno = i.varianta===ZAP_VAR[1]; r.konc = i.varianta===ZAP_VAR[2]; r.dvoj = i.varianta===ZAP_VAR[3]; r.obou = zapObou(i.varianta);
     r.alfa = (r.rovno||r.konc) ? i.beta : (i.alfaZ>0 ? i.alfaZ : i.beta/2);
     const a=G2.rad(r.alfa), b=G2.rad(i.beta), fd=r.fd;
     r.kul = i.prurez==="kulatina"; r.hr = r.kul ? i.d : i.hraf;
@@ -3293,16 +3317,29 @@ POSUDKY.push({
       K.push({txt:"kulatina – jen jednoduché zapuštění (přední nebo koncové)", val:i.varianta, ok:!r.dvoj&&!r.obou}); }
     r.K=K; r.geomOk=K.every(k=>k.ok);
     r.chyby=[]; if (r.zadni && r.Azad<=0){ r.chyby.push("Zadní plocha má nulovou délku – zkontrolujte h<sub>raf</sub>, t<sub>v1</sub> a α."); }
-    r.eta = Math.max(r.etaC, r.etaZ, r.etaV, r.etaR, r.etaT, r.etaTv, r.etaPod); if (r.zadni && r.Azad<=0) r.eta=NaN;
+    /* oboustranné – svislý prvek v místě zapuštění (převzato z typu „pásky do sloupu“, 29. 11.) */
+    r.etaN=0; r.etaQ=0; r.stip={eta:0, zanedb:true};
+    if (r.obou){ const F1=i.FEd, F2=(i.FEk2||0)*1000;
+      r.hSv = i.hS>0 ? i.hS : i.b; r.tlig = i.h-2*i.tv1; r.NS=(i.NS||0)*1000; r.SV=(F1+F2)*Math.cos(b);
+      r.Anet = r.tlig*r.hSv; r.sc0 = r.NS/r.Anet; r.sc0b=(r.NS+r.SV)/(i.h*r.hSv); r.etaN = Math.max(r.sc0, r.sc0b)/fS.fc0;
+      r.heffK = r.hr/Math.sin(b) - i.tv1*Math.tan(a); r.bq = Math.min(r.bv, r.hSv);
+      r.H = Math.min(F1,F2)*Math.sin(b); r.kc90K=Math.min(Math.max(i.kc90,1),4);
+      r.sc90K = r.H/(r.heffK*r.bq); r.etaQ = r.sc90K/(r.kc90K*fS.fc90);
+      const st={h:i.h, he:i.h-i.tv1, bef:r.bq, kmat:M.sk==="GL"?0.8:0.6, kG:0.05*M.rho+2, gM:M.gM, kcon0:1, kcon90:1};
+      st.pomer=st.he/st.h; st.F90=Math.abs(F1-F2)*Math.sin(b); st.zanedb = st.pomer>=0.7 || st.F90<=0;
+      st.FspRd = st.zanedb ? Infinity : i.kmod/st.gM*st.kmat*st.kG*st.bef*Math.sqrt(st.he/(1-st.pomer));
+      st.eta = st.zanedb ? 0 : st.F90/st.FspRd; r.stip=st;
+      if (r.tlig<=0 || r.heffK<=0) r.chybaK=true; }
+    r.eta = Math.max(r.etaC, r.etaZ, r.etaV, r.etaR, r.etaT, r.etaTv, r.etaPod, r.etaN, r.etaQ, r.stip.eta); if ((r.zadni && r.Azad<=0) || r.chybaK) r.eta=NaN;
     r.ok = r.eta<=1+1e-9 && r.geomOk;
-    r.souhrn = `${i.varianta}${r.kul?` · kulatina d ${F.n(i.d,0)}`:""}${i.zaj&&i.zaj!=="bez"?" + "+i.zaj:""}${r.exR?` · excentricita ${F.n(r.etaR*100,0)} %`:""} · F<sub>c,Rd</sub> = ${F.kN(r.FcRd)} kN · usmyknutí ${F.n(r.etaV*100,0)} %${r.zadni?` · zadní plocha ${F.n(r.etaZ*100,0)} %`:""}${r.geomOk?"":" · <b>nevyhovují geometrické podmínky</b>"}`;
+    r.souhrn = `${i.varianta}${r.kul?` · kulatina d ${F.n(i.d,0)}`:""}${i.zaj&&i.zaj!=="bez"?" + "+i.zaj:""}${r.exR?` · excentricita ${F.n(r.etaR*100,0)} %`:""} · F<sub>c,Rd</sub> = ${F.kN(r.FcRd)} kN · usmyknutí ${F.n(r.etaV*100,0)} %${r.zadni?` · zadní plocha ${F.n(r.etaZ*100,0)} %`:""}${r.obou?` · krček ${F.n(Math.max(r.etaN,r.etaQ)*100,0)} % · štípání ${r.stip.zanedb?"zanedbáno":F.n(r.stip.eta*100,0)+" %"}`:""}${r.geomOk?"":" · <b>nevyhovují geometrické podmínky</b>"}`;
     return r;
   },
   sekce:[
     {id:"hlav", nazev:"Hlavička", tisk:true, vysledek:true, html:G2SEC.hlavicka},
     {id:"sily", nazev:"Síly ve spoji", tisk:true, vysledek:true, html:({i})=>F.tbl([
       ["F<sub>car,Ed</sub>",F.n(i.FEk,2),"kN","návrhová tlaková síla v zapuštěném prvku",1],
-      ...(i.varianta===ZAP_VAR[4]?[["F<sub>car,Ed,2</sub>",F.n(i.FEk2,2),"kN","síla ve druhém prvku (oboustranné zapuštění)",1]]:[])])},
+      ...(zapObou(i.varianta)?[["F<sub>car,Ed,2</sub>",F.n(i.FEk2,2),"kN","síla ve druhém prvku (oboustranné zapuštění)",1],["N<sub>S,d</sub>",F.n(i.NS||0,2),"kN","tlaková síla ve svislém prvku oslabeným krčkem",1]]:[])])},
     {id:"geom", nazev:"Geometrie prvků a spoje", tisk:true, html:({i,r})=>`<div class="choice">Zapuštění: ${i.varianta}</div>`+F.tbl([
       ["h",F.n(i.h,0),"mm","výška zapouštěného prvku",1],["b",F.n(i.b,0),"mm","šířka zapuštění",1],
       ...(r.kul?[["d",F.n(i.d,0),"mm","průměr zapuštěné kulatiny",1]]:[["h<sub>raf</sub>",F.n(i.hraf,0),"mm","výška zapuštěného prvku",1]]),
@@ -3343,6 +3380,28 @@ POSUDKY.push({
         F.eq("τ<sub>v,d</sub>",F.fr("F<sub>Ed</sub> cos β",`${r.kul?"c":"b"} l<sub>v,ef</sub>`),F.fr(`${F.vk(s.FEd)}·10³ · cos ${F.n(i.beta,1)}°`,`${F.v(r.bv,0)} · ${F.v(s.lef,0)}`),`${F.n(s.tau,3)} MPa`)+
         `<div class="eq"><span>τ<sub>v,d</sub> = ${F.n(s.tau,3)} MPa ${s.eta<=1?"≤":"&gt;"} k<sub>red</sub> k<sub>v</sub> f<sub>v,d</sub> = ${F.n(r.kred*r.kvS.kv*r.fdS.fv,2)} MPa</span><span class="res">${F.n(s.eta*100,0)} %</span></div>`).join("")+
       `<div class="choice">(11.103)–(11.107)${r.kul?"; u kulatiny smyková plocha o šířce úseče c":""}</div>`},
+    {id:"krcek", nazev:"Svislý prvek v místě zapuštění – krček (oboustranné)", tisk:true, vysledek:true, html:({i,r})=>{ if (!r.obou) return null; const st=r.stip;
+      let h = F.tbl([["t<sub>lig</sub>",F.n(r.tlig,0),"mm","šířka oslabeného krčku = h − 2 t<sub>v1</sub>"],["b<sub>T</sub>",F.n(r.hSv,0),"mm",i.hS>0?"šířka svislého prvku kolmo k rovině spoje":"= b (nezadáno)"],
+        ["h<sub>ef</sub>",F.n(r.heffK,1),"mm",`${r.kul?"d":"h<sub>raf</sub>"}/sin β − t<sub>v1</sub> tan α = ${F.n(r.hr,0)}/sin ${F.n(i.beta,1)}° − ${F.n(i.tv1,0)} · tan ${F.n(r.alfa,1)}°`]]);
+      if (r.chybaK) return h+`<p class="note-p"><b>Hloubky zapuštění 2 t<sub>v1</sub> přesahují h nebo h<sub>ef</sub> vychází nulová – zkontrolujte zadání.</b></p>`;
+      h += `<p style="margin:8px 0 2px"><b>Tlak podél vláken</b></p><div class="choice">Oslabený krček (síla N<sub>S,d</sub>):</div>`+
+        F.eq("σ<sub>c,0,d,krček</sub>",F.fr("N<sub>S,d</sub>","t<sub>lig</sub> b<sub>T</sub>"),F.fr(`${F.vk(r.NS)}·10³`,`${F.v(r.tlig,0)} · ${F.v(r.hSv,0)}`),`${F.n(r.sc0,2)} MPa`)+
+        `<div class="choice">Plný průřez (N<sub>S,d</sub> + svislé složky obou prvků):</div>`+
+        F.eq("σ<sub>c,0,d</sub>",F.fr("N<sub>S,d</sub> + (F<sub>car,Ed</sub> + F<sub>car,Ed,2</sub>) cos β","h b<sub>T</sub>"),F.fr(`${F.vk(r.NS+r.SV)}·10³`,`${F.v(i.h,0)} · ${F.v(r.hSv,0)}`),`${F.n(r.sc0b,2)} MPa`)+
+        `<div class="eq"><span>max σ<sub>c,0,d</sub> = ${F.n(Math.max(r.sc0,r.sc0b),2)} MPa ${r.etaN<=1?"≤":"&gt;"} f<sub>c,0,d</sub> = ${F.n(r.fdS.fc0,2)} MPa</span><span class="res">${F.n(r.etaN*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(8.1.4), γ<sub>R</sub> = 1,30 – bez vzpěru a ohybu svislého prvku</div>`;
+      h += `<p style="margin:10px 0 2px"><b>Příčný tlak krčku</b> – vyrovnané vodorovné složky obou prvků působí proti sobě</p>`+
+        F.eq("σ<sub>c,90,d</sub>",F.fr("min(F<sub>car,Ed</sub>; F<sub>car,Ed,2</sub>) sin β","h<sub>ef</sub> min(b; b<sub>T</sub>)"),F.fr(`${F.vk(r.H)}·10³`,`${F.v(r.heffK,1)} · ${F.v(r.bq,0)}`),`${F.n(r.sc90K,2)} MPa`)+
+        `<div class="eq"><span>σ<sub>c,90,d</sub> = ${F.n(r.sc90K,2)} MPa ${r.etaQ<=1?"≤":"&gt;"} k<sub>c,90</sub> f<sub>c,90,d</sub> = ${F.n(r.kc90K,2)} · ${F.n(r.fdS.fc90,2)} = ${F.n(r.kc90K*r.fdS.fc90,2)} MPa</span><span class="res">${F.n(r.etaQ*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(8.5), k<sub>mat</sub> = 1,0, γ<sub>R</sub> = 1,30</div>`;
+      h += `<p style="margin:10px 0 2px"><b>Štípání od nevyrovnané vodorovné síly (11.6 obdobně)</b></p>`+
+        F.eq("ΔH","|F<sub>car,Ed</sub> − F<sub>car,Ed,2</sub>| sin β",`${F.kN(st.F90)} kN`)+
+        `<p style="margin:2px 0">h = ${F.n(st.h,0)} mm, h<sub>e</sub> = h − t<sub>v1</sub> = ${F.n(st.he,0)} mm, h<sub>e</sub>/h = ${F.n(st.pomer,2)}</p>`;
+      if (st.F90<=0) return h+`<p style="margin:2px 0">Síly v obou prvcích jsou vyrovnané – příčný tah nevzniká.</p>`;
+      if (st.pomer>=0.7) return h+`<p style="margin:2px 0">h<sub>e</sub>/h ≥ 0,7 – štípání lze zanedbat (11.6.1(3)).</p>`;
+      h += F.tbl([["k<sub>mat</sub>",F.n(st.kmat,1),"",`${r.M.sk} (11.55)`],["k<sub>G</sub>",F.n(st.kG,1),"N/mm<sup>1,5</sup>","0,05 ρ<sub>k</sub> + 2 (11.56)"],
+        ["b<sub>ef</sub>",F.n(st.bef,0),"mm","min(b; b<sub>T</sub>)"],["k<sub>con,0</sub> = k<sub>con,90</sub>","1,0","","jen pro kolíky a svorníky (11.58), (11.59)"],["γ<sub>M</sub>",F.n(st.gM,2),"","tab. 4.3"]]);
+      h += F.eq("F<sub>sp,Rd</sub>","k<sub>mod</sub>/γ<sub>M</sub> k<sub>mat</sub> k<sub>G</sub> b<sub>ef</sub> √(h<sub>e</sub>/(1 − h<sub>e</sub>/h))",
+        `${F.v(i.kmod,2)}/${F.v(st.gM,2)} · ${F.v(st.kmat,1)} · ${F.v(st.kG,1)} · ${F.v(st.bef,0)} · √(${F.v(st.he,0)}/(1 − ${F.v(st.pomer,3)}))`,`${F.kN(st.FspRd)} kN`)+`<div class="choice" style="margin-top:-2px">(11.54)</div>`;
+      return h+`<div class="eq"><span>ΔH = ${F.kN(st.F90)} kN ${st.eta<=1?"≤":"&gt;"} F<sub>sp,Rd</sub> = ${F.kN(st.FspRd)} kN</span><span class="res">${F.n(st.eta*100,0)} %</span></div>`; }},
     {id:"exc", nazev:"Excentricita a oslabený trám nad podporou", tisk:true, vysledek:true, html:({i,r})=>{
       let h="";
       if (r.exR){
@@ -3355,8 +3414,8 @@ POSUDKY.push({
         h += `<div class="eq"><span>(σ<sub>c,0,d</sub>/f<sub>c,0,d</sub>)<sup>${r.pR}</sup> + σ<sub>m,d</sub>/f<sub>m,d</sub> = (${F.n(r.scR,2)}/${F.n(r.fdR.fc0,2)})<sup>${r.pR}</sup> + ${F.n(r.smR,2)}/${F.n(r.fdR.fm,2)} ${r.etaR<=1?"≤":"&gt;"} 1</span><span class="res">${F.n(r.etaR*100,0)} %</span></div>`+
           `<div class="choice" style="margin-top:-2px">(8.26), p = ${r.pR} (${r.kul?"kruhový":"obdélníkový"} průřez ${r.kul?`d ${F.n(i.d,0)}`:`${F.n(i.b,0)} × ${F.n(i.hraf,0)}`} mm, materiál ${i.matR}); vzpěrnost prvku se posuzuje v návrhu prutu, k<sub>h</sub> = 1</div>`;
       } else h += `<p class="note-p">Konec zapuštěného prvku na excentricitu neposuzován.</p>`;
-      h += `<p style="margin:10px 0 2px"><b>Oslabený průřez vazného trámu nad podporou</b></p>`;
-      if (r.obou){ h += `<p class="note-p">Oboustranné zapuštění – oslabený prvek je sloup, posudek nosníku se zářezem se neuplatní.</p>`; return h; }
+      if (!r.obou) h += `<p style="margin:10px 0 2px"><b>Oslabený průřez vazného trámu nad podporou</b></p>`;
+      if (r.obou){ h += `<p class="note-p">Oboustranné zapuštění – oslabený svislý prvek se posuzuje v části „Svislý prvek v místě zapuštění“.</p>`; return h; }
       if (r.pod) h += F.eq("σ<sub>c,90,d</sub>",F.fr("F<sub>car,Ed</sub> sin β","b l<sub>pod</sub>"),F.fr(`${F.vk(r.VT)}·10³`,`${F.v(i.b,0)} · ${F.v(i.lpod,0)}`),`${F.n(r.sPod,2)} MPa`)+
         `<div class="eq"><span>σ<sub>c,90,d</sub> = ${F.n(r.sPod,2)} MPa ${r.etaPod<=1?"≤":"&gt;"} k<sub>c,90</sub> f<sub>c,90,d</sub> = 1,0 · ${F.n(r.fd.fc90,2)} MPa</span><span class="res">${F.n(r.etaPod*100,0)} %</span></div><div class="choice" style="margin-top:-2px">tlak kolmo k vláknům v uložení trámu (8.5), k<sub>c,90</sub> = 1 a délka bez roznesení (na straně bezpečnosti); další zatížení podpory připočtěte</div>`;
       if (!r.exT && !r.nos) return h + `<p class="note-p">Smyk oslabeného průřezu se neposuzuje.</p>`;
@@ -3389,9 +3448,10 @@ POSUDKY.push({
         ${r.exR?`<tr><td>konec krokve – tlak s ohybem od excentricity (8.26)</td><td class="v">${F.n(r.etaR*100,0)} %</td></tr>`:""}
         ${r.pod?`<tr><td>uložení trámu – tlak kolmo k vláknům (8.5)</td><td class="v">${F.n(r.etaPod*100,0)} %</td></tr>`:""}
         ${(r.nos||r.exT)?`<tr><td>oslabený trám nad podporou – smyk (8.77)</td><td class="v">${F.n(r.etaTv*100,0)} %</td></tr>`:""}
-        ${r.exT?`<tr><td>oslabený trám – tah s ohybem (8.24)</td><td class="v">${F.n(r.etaT*100,0)} %</td></tr>`:""}</tbody></table>
+        ${r.exT?`<tr><td>oslabený trám – tah s ohybem (8.24)</td><td class="v">${F.n(r.etaT*100,0)} %</td></tr>`:""}
+        ${r.obou?`<tr><td>svislý prvek – tlak podél vláken v krčku</td><td class="v">${F.n(r.etaN*100,0)} %</td></tr><tr><td>příčný tlak krčku (8.5)</td><td class="v">${F.n(r.etaQ*100,0)} %</td></tr><tr><td>štípání od nevyrovnané síly (11.6)</td><td class="v">${r.stip.zanedb?"zanedbáno":F.n(r.stip.eta*100,0)+" %"}</td></tr>`:""}</tbody></table>
        <p style="margin:8px 0 0">Geometrické podmínky: ${r.geomOk?"vyhovují":"<b>NEVYHOVUJÍ</b>"}. Celkové využití ${F.n(r.eta*100,0)} % ${F.pass(r.ok)}</p>`},
-    {id:"nahled", nazev:"Náhled spoje", tisk:true, vysledek:true, html:({i,r})=>(r.obou?tesZapOboustrVykres(i,r):tesZapVykres({...i, hraf:r.hr, _bezPodpory:r.obou},r))+`<p class="note-p">Schematický pohled – ${i.varianta}${r.kul?`, kulatina d ${F.n(i.d,0)} mm (vlevo nahoře řez s úsečí)`:""}${r.obou?" – svislý prvek (věšák, sloup) se zapuštěním šikmých prvků z obou stran":""}${i.zaj&&i.zaj!=="bez"?`, zajištění: ${i.zaj}`:""}; podle obr. 11.40${r.obou?" b)":""}, kóty v mm.</p>`},
+    {id:"nahled", nazev:"Náhled spoje", tisk:true, vysledek:true, html:({i,r})=>(r.obou?tesZapOboustrVykres(i,r):tesZapVykres({...i, hraf:r.hr, _bezPodpory:r.obou},r))+`<p class="note-p">Schematický pohled – ${i.varianta}${r.kul?`, kulatina d ${F.n(i.d,0)} mm (vlevo nahoře řez s úsečí)`:""}${r.obou?(String(i.varianta).includes("pásky")?" – pásky zapuštěné shora do sloupu z obou stran":" – vzpěry zapuštěné zdola do sloupu (věšáku) z obou stran"):""}${i.zaj&&i.zaj!=="bez"?`, zajištění: ${i.zaj}`:""}; podle obr. 11.40${r.obou?" b)":""}, kóty v mm.</p>`},
   ],
 });
 
@@ -3453,7 +3513,7 @@ function tesBlokVykres(i, r){
   { const c=foot, r0=fs*5;
     s+=`<line x1="${c[0]}" y1="${c[1]}" x2="${c[0]+r0*1.4}" y2="${c[1]}" stroke="${C.dim}" stroke-width="${sw}" stroke-dasharray="${fs*0.5},${fs*0.35}"/>`+
        `<path d="M${c[0]+r0},${c[1]} A${r0},${r0} 0 0 0 ${c[0]+r0*Math.cos(b)},${c[1]-r0*Math.sin(b)}" fill="none" stroke="${C.dim}" stroke-width="${sw}"/>`+
-       `<text x="${c[0]+r0*1.5*Math.cos(b/2)+fs*1.5}" y="${c[1]-r0*1.2*Math.sin(b/2)+fs*0.3}" font-size="${fs*0.9}" fill="${C.dim}">β = ${F.n(i.beta,1)}°</text>`; }
+       `<text x="${c[0]+r0*1.5*Math.cos(b/2)+fs*1.5}" y="${c[1]-r0*1.2*Math.sin(b/2)+fs*0.3}" font-size="${fs*0.9}" fill="${C.dim}"${TES.svg.ed("beta",i.beta)}>β = ${F.n(i.beta,1)}°</text>`; }
   if (r.v===2){ const P0=r._P0;
     s+=dv(-fs*1.2, -i.hp, 0, `h${sub("p")}`, fs, C);
     s+=dh(0, P0[0], -i.hp-fs*1.6, `l${sub("p")}${P0[0]<i.lp-1e-9?` = ${F.n(i.lp,0)}`:""}`, fs, C);
@@ -3463,7 +3523,7 @@ function tesBlokVykres(i, r){
     s+=dv(-fs*1.2, -i.hp, 0, `h${sub("p")}`, fs, C);
     s+=dv(i.lp+fs*1.2, 0, i.tk, `t${sub("k")}`, fs, C, false);
     s+=dh(0, i.lp, -i.hp-fs*1.6, `l${sub("p")}`, fs, C);
-    s+=dh(-r._lv, 0, h*0.62, `l${sub("v1")}${r._lv<i.lv1-1e-9?` = ${F.n(i.lv1,0)}`:""}`, fs, C);
+    s+=dh(-r._lv, 0, h*0.62, `l${sub("v1")} = ${F.n(i.lv1,0)}`, fs, C, TES.svg.ed("lv1",i.lv1));
     s+=`<text x="${i.lp*0.3+fs*0.7}" y="${h+fs*1.4}" font-size="${fs*0.85}" fill="#4a4f57">šroub (poloha)</text>`;
     s+=`<text x="${i.lp*0.62}" y="${-i.hp*0.35}" font-size="${fs*0.85}" fill="${C.woodS}" text-anchor="middle">špalek</text>`;
   }
@@ -3500,7 +3560,7 @@ POSUDKY.push({
   nazev:"Šikmé zapuštění se zesílením – příložky, hmoždíky, předsazené dřevo, sedlo, boční dřeva, špalek",
   titulek:"ZESÍLENÉ ŠIKMÉ ZAPUŠTĚNÍ – EN 1995-1-1, 2. GENERACE",
   popis:"Zesílené varianty šikmého zapuštění z německé literatury (kap. 4.6, tab. 4.10, př. 4.20) převedené na ČSN EN 1995-1-1:2026: zapuštění se posuzuje podle 11.11.1 (f<sub>c,α,d</sub> (8.19)), přídavné prvky a spojovací prostředky podle zadané únosnosti jednoho prostředku. Mimo rozsah 11.11.1 – inženýrský model, viz poznámky.",
-  volitelne:["zakl","alfaZ","tv1","lv1","tv2","lv2","matP","hp","lp","bB","tk","druhSp","nSp","FvRd1"],
+  volitelne:["hS","zakl","alfaZ","tv1","lv1","tv2","lv2","matP","hp","lp","bB","tk","druhSp","nSp","FvRd1"],
   nepouzite:i=>{ const v=ZES_VAR.indexOf(i.varianta), z=[];
     if ([2,5].includes(v)) z.push("zakl","tv1","tv2","lv2"); else if (i.zakl!==ZAP_VAR[3]) z.push("tv2","lv2");
     if (v===5 || [ZAP_VAR[1],ZAP_VAR[2]].includes(i.zakl)&&v!==2) z.push("alfaZ");
@@ -3519,6 +3579,7 @@ POSUDKY.push({
     {skupina:"Prvky", polozky:[
       {k:"h", sym:"h", unit:"mm", def:200, label:"výška vazného trámu (zapouštěného prvku)"},
       {k:"b", sym:"b", unit:"mm", def:160, label:"šířka zapuštění (šířka zapuštěného prvku)"},
+      {k:"hS", sym:"b<sub>T</sub>", unit:"mm", def:0, label:"šířka vazného trámu kolmo k rovině spoje; 0 = b. Je-li větší než b, zapuštění je v pohledu skryté (čárkovaně)"},
       {k:"hraf", sym:"h<sub>raf</sub>", unit:"mm", def:200, label:"výška zapuštěného prvku (krokev, vzpěra)"},
       {k:"mat", sym:"třída", unit:"", def:"C24", opts:Object.keys(TES_MAT), label:"materiál vazného trámu"},
       {k:"tp", sym:"použití", unit:"", def:"1", opts:["1","2","3"], label:"třída použití (11.11.1 platí jen pro 1 a 2)"},
@@ -3717,145 +3778,7 @@ function tesSloupVykres(i, r){
   s+=`<text x="${bS/2}" y="${-L-fs*0.8}" font-size="${fs}" text-anchor="middle" fill="${C.woodS}">sloup</text>`;
   return s+`</svg>`;
 }
-POSUDKY.push({
-  id:"tes-sloup-oboustranne",
-  kategorie:"tesarske",
-  skupina:"Tesařské spoje",
-  nazev:"Oboustranné zapuštění pásků do sloupu – oslabený krček (2. generace)",
-  titulek:"OBOUSTRANNÉ ZAPUŠTĚNÍ PÁSKŮ DO SLOUPU – EN 1995-1-1, 2. GENERACE",
-  popis:"Pásky zapuštěné do sloupu z obou stran ve stejné výšce (obr. 11.40 b obdobně): geometrie (11.94), (11.96) s t<sub>v</sub> ≤ b<sub>S</sub>/6, tlak v čelních plochách (11.99), usmyknutí předsazeného dřeva (11.103), tlak v oslabeném krčku sloupu, příčný tlak krčku od vodorovných složek a štípání sloupu od nevyrovnané vodorovné síly dle 11.6.",
-  vstupy:[
-    {skupina:"Síly ve spoji", polozky:[
-      {k:"FEk", sym:"F<sub>L,d</sub>", unit:"kN", def:84.96, step:0.1, label:"návrhová tlaková síla v levém pásku"},
-      {k:"FEk2", sym:"F<sub>P,d</sub>", unit:"kN", def:76.89, step:0.1, label:"návrhová tlaková síla v pravém pásku"},
-      {k:"NS", sym:"N<sub>S,d</sub>", unit:"kN", def:0, step:0.1, label:"tlaková síla v krčku sloupu nad zapuštěním (např. reakce vaznice přenesená do hlavy sloupu)"},
-    ]},
-    {skupina:"Geometrie prvků", polozky:[
-      {k:"bp", sym:"b<sub>p</sub>", unit:"mm", def:200, label:"šířka pásku (šířka zapuštění)"},
-      {k:"hp", sym:"h<sub>p</sub>", unit:"mm", def:160, label:"výška pásku"},
-      {k:"bS", sym:"b<sub>S</sub>", unit:"mm", def:160, label:"rozměr sloupu ve směru zapuštění"},
-      {k:"hS", sym:"h<sub>S</sub>", unit:"mm", def:200, label:"rozměr sloupu kolmo k zapuštění"},
-    ]},
-    {skupina:"Materiál a součinitele", polozky:[
-      {k:"mat", sym:"třída", unit:"", def:"GL28c", opts:Object.keys(TES_MAT), label:"materiál sloupu"},
-      {k:"tp", sym:"použití", unit:"", def:"1", opts:["1","2","3"], label:"třída použití (11.11.1 platí jen pro 1 a 2)"},
-      {k:"ztz", sym:"trvání", unit:"", def:"střednědobé", opts:TES_TRV, label:"třída trvání zatížení; k<sub>mod</sub> z tab. 5.4"},
-      {k:"kc90", sym:"k<sub>c,90</sub>", unit:"", def:1.0, step:0.1, label:"součinitel roznášení pro příčný tlak krčku (8.7), 1,0 ≤ k<sub>c,90</sub> ≤ 4,0"},
-    ]},
-    {skupina:"Geometrie spoje", polozky:[
-      {k:"beta", sym:"β", unit:"°", def:45, step:0.5, label:"úhel pásků ke sloupu"},
-      {k:"alfaZ", sym:"α", unit:"°", def:0, step:0.5, label:"úhel čelní plochy; 0 = β/2, jinak β/2 ≤ α ≤ β"},
-      {k:"tv", sym:"t<sub>v</sub>", unit:"mm", def:35, label:"hloubka zapuštění každého pásku"},
-      {k:"lv", sym:"l<sub>v</sub>", unit:"mm", def:0, label:"vzdálenost zapuštění od konce sloupu ve směru síly; 0 = sloup pokračuje"},
-    ]},
-  ],
-  poznamky:[
-    "Oprava proti Excelu: vodorovné složky sil obou pásků směřují proti sobě, krček sloupu tedy namáhají příčným TLAKEM, ne tahem. Svislé složky (F<sub>L</sub> + F<sub>P</sub>) cos β jdou podél vláken do sloupu (tlak v oslabeném průřezu, smyk předsazeného dřeva). Příčný tah (štípání) vyvolá jen nevyrovnaná vodorovná síla |F<sub>L</sub> − F<sub>P</sub>| sin β – posouzeno dle 11.6.",
-    "Opraven výraz pro účinnou výšku: h<sub>ef</sub> = h<sub>p</sub>/sin β − t<sub>v</sub> tan α (délka zadní plochy podél sloupu, jako v (11.102)); Excel měl cos 45° napevno a chybný argument tangenty.",
-    "Příčný tlak krčku: σ<sub>c,90,d</sub> = min(F<sub>L</sub>; F<sub>P</sub>) sin β / (h<sub>ef</sub> min(b<sub>p</sub>; h<sub>S</sub>)) ≤ k<sub>c,90</sub> f<sub>c,90,d</sub>, k<sub>mat</sub> = 1,0 (na straně bezpečnosti).",
-    "Štípání od nevyrovnané síly (11.6 obdobně): h = b<sub>S</sub>, h<sub>e</sub> = b<sub>S</sub> − t<sub>v</sub>, b<sub>ef</sub> = min(b<sub>p</sub>; h<sub>S</sub>), b<sub>con</sub> = h<sub>ef</sub>, k<sub>con,90</sub> = 1, γ<sub>R</sub> = 1,3. Pro h<sub>e</sub>/h ≥ 0,7 se zanedbá.",
-    "Svislé složky pásků se opírají o čelní plochy na „ramenech“ sloupu a jdou do plného průřezu pod zapuštěním; oslabeným krčkem t<sub>lig</sub> = b<sub>S</sub> − 2 t<sub>v</sub> prochází jen síla N<sub>S,d</sub> z hlavy sloupu. Posouzen tlak v krčku N<sub>S,d</sub>/(t<sub>lig</sub> h<sub>S</sub>) a v plném průřezu pod spojem (N<sub>S,d</sub> + ΣV)/(b<sub>S</sub> h<sub>S</sub>); vzpěr ani ohyb sloupu se zde neposuzují.",
-    "Svorníky přes sloup podle Excelu nejsou pro tento spoj výpočtově nutné; jako doplňkové zajištění proti rozpojení (11.11.1.1(3)) je vhodné je ponechat konstrukčně.",
-  ],
-  vypocet(i){
-    i=odvod(i); const r={}; const M=TES.mat(i.mat); r.M=M; r.fd=TES.fd(M,i.kmod,TES.gR);
-    r.alfa = i.alfaZ>0 ? i.alfaZ : i.beta/2;
-    const a=G2.rad(r.alfa), b=G2.rad(i.beta), fd=r.fd, FL=i.FEd, FP=(i.FEk2||0)*1000;
-    r.FL=FL; r.FP=FP; r.Fmax=Math.max(FL,FP);
-    /* tlak v čelních plochách */
-    r.fca = fd.fc0*fd.fc90/(fd.fc0*Math.sin(a)**2+fd.fc90*Math.cos(a)**2);
-    r.Fc1 = i.bp*i.tv*r.fca/(Math.cos(a)*Math.cos(b-a)); r.etaC = r.Fmax/r.Fc1;
-    /* usmyknutí předsazeného dřeva */
-    r.kred = 0.8; r.kvS = TES.kv(M, i.bS); r.lef = i.lv>0 ? Math.min(i.lv, 8*i.tv) : 8*i.tv;
-    r.tau = r.Fmax*Math.cos(b)/(i.bp*r.lef); r.etaV = r.tau/(r.kred*r.kvS.kv*fd.fv);
-    /* oslabený krček – tlak podél vláken */
-    r.tlig = i.bS-2*i.tv; r.NS=(i.NS||0)*1000; r.SV=(FL+FP)*Math.cos(b);
-    r.Anet = r.tlig*i.hS; r.sc0 = r.NS/r.Anet; r.Ab=i.bS*i.hS; r.sc0b=(r.NS+r.SV)/r.Ab;
-    r.etaN = Math.max(r.sc0, r.sc0b)/fd.fc0;
-    /* příčný tlak krčku */
-    r.heff = i.hp/Math.sin(b) - i.tv*Math.tan(a); r.bq = Math.min(i.bp, i.hS);
-    r.H = Math.min(FL,FP)*Math.sin(b); r.kc90=Math.min(Math.max(i.kc90,1),4);
-    r.sc90 = r.H/(r.heff*r.bq); r.etaQ = r.sc90/(r.kc90*fd.fc90);
-    /* štípání od nevyrovnané vodorovné síly (11.6) */
-    const s={h:i.bS, he:i.bS-i.tv, bef:r.bq, kmat:M.sk==="GL"?0.8:0.6, kG:0.05*M.rho+2, gR:1.3, kcon90:1};
-    s.pomer=s.he/s.h; s.bcon=Math.max(r.heff,0); s.kcon0=Math.max(1, 0.7+1.4*s.bcon/s.h);
-    s.F90 = Math.abs(FL-FP)*Math.sin(b); s.zanedb = s.pomer>=0.7 || s.F90<=0;
-    s.FspRd = s.zanedb ? Infinity : i.kmod/s.gR*s.kmat*s.kG*s.bef*s.kcon0*s.kcon90*Math.sqrt(s.he/(1-s.pomer));
-    s.eta = s.zanedb ? 0 : s.F90/s.FspRd; r.stip=s;
-    /* geometrie */
-    const K=[], n0=x=>F.n(x,0), n1=x=>F.n(x,1);
-    K.push({txt:"β/2 ≤ α ≤ β (11.94)", val:`${n1(i.beta/2)} ≤ ${n1(r.alfa)} ≤ ${n1(i.beta)}°`, ok:r.alfa>=i.beta/2-1e-9&&r.alfa<=i.beta+1e-9});
-    K.push({txt:"t<sub>v</sub> ≤ b<sub>S</sub>/6 – oboustranné zapuštění (11.11.1.2(5))", val:`${n0(i.tv)} ≤ ${n1(i.bS/6)} mm`, ok:i.tv<=i.bS/6+1e-9});
-    if (i.lv>0) K.push({txt:"l<sub>v</sub> ≥ 150 mm (11.95)", val:`${n0(i.lv)} mm`, ok:i.lv>=150});
-    K.push({txt:"b<sub>p</sub> ≤ h<sub>S</sub> (pásek nepřesahuje sloup)", val:`${n0(i.bp)} ≤ ${n0(i.hS)} mm`, ok:i.bp<=i.hS+1e-9});
-    K.push({txt:"třída použití 1 nebo 2 (11.11.1.1(1))", val:`${i.tp}`, ok:i.tp!=="3"});
-    r.K=K; r.geomOk=K.every(k=>k.ok);
-    r.chyby=[]; if (r.tlig<=0) r.chyby.push("Hloubky zapuštění 2 t<sub>v</sub> přesahují šířku sloupu."); if (r.heff<=0) r.chyby.push("Účinná výška h<sub>ef</sub> vychází nulová – zkontrolujte h<sub>p</sub>, t<sub>v</sub> a α.");
-    r.eta = Math.max(r.etaC, r.etaV, r.etaN, r.etaQ, s.eta); if (r.chyby.length) r.eta=NaN;
-    r.ok = r.eta<=1+1e-9 && r.geomOk;
-    r.souhrn = `čelní plochy ${F.n(r.etaC*100,0)} % · krček ${F.n(r.etaN*100,0)} % · příčný tlak ${F.n(r.etaQ*100,0)} % · štípání ${s.zanedb?"zanedbáno":F.n(s.eta*100,0)+" %"}${r.geomOk?"":" · <b>nevyhovují geometrické podmínky</b>"}`;
-    return r;
-  },
-  sekce:[
-    {id:"hlav", nazev:"Hlavička", tisk:true, vysledek:true, html:G2SEC.hlavicka},
-    {id:"sily", nazev:"Síly ve spoji", tisk:true, vysledek:true, html:({i,r})=>F.tbl([
-      ["F<sub>L,d</sub>",F.n(i.FEk,2),"kN","tlaková síla v levém pásku",1],["F<sub>P,d</sub>",F.n(i.FEk2,2),"kN","tlaková síla v pravém pásku",1],
-      ["N<sub>S,d</sub>",F.n(i.NS||0,2),"kN","tlaková síla ve sloupu nad spojem",1]])+
-      F.eq("ΣV","(F<sub>L,d</sub> + F<sub>P,d</sub>) cos β",`(${F.v(i.FEk,2)} + ${F.v(i.FEk2,2)}) · cos ${F.n(i.beta,1)}°`,`${F.kN((r.FL+r.FP)*Math.cos(G2.rad(i.beta)))} kN`)+
-      `<div class="choice" style="margin-top:-2px">svislé složky – podél vláken sloupu</div>`+
-      F.eq("H<sub>vyr</sub>","min(F<sub>L,d</sub>; F<sub>P,d</sub>) sin β",`${F.kN(r.H)} kN`)+`<div class="choice" style="margin-top:-2px">vyrovnané vodorovné složky – příčný tlak krčku</div>`+
-      F.eq("ΔH","|F<sub>L,d</sub> − F<sub>P,d</sub>| sin β",`${F.kN(r.stip.F90)} kN`)+`<div class="choice" style="margin-top:-2px">nevyrovnaná vodorovná složka – příčný tah (štípání)</div>`},
-    {id:"geom", nazev:"Geometrie prvků a spoje", tisk:true, html:({i,r})=>F.tbl([
-      ["b<sub>p</sub>",F.n(i.bp,0),"mm","šířka pásku",1],["h<sub>p</sub>",F.n(i.hp,0),"mm","výška pásku",1],
-      ["b<sub>S</sub>",F.n(i.bS,0),"mm","rozměr sloupu ve směru zapuštění",1],["h<sub>S</sub>",F.n(i.hS,0),"mm","rozměr sloupu kolmo",1],
-      ["β",F.n(i.beta,1),"°","úhel pásků ke sloupu",1],["α",F.n(r.alfa,1),"°",i.alfaZ>0?"úhel čelní plochy (zadán)":"úhel čelní plochy = β/2",i.alfaZ>0?1:0],
-      ["t<sub>v</sub>",F.n(i.tv,0),"mm","hloubka zapuštění",1],
-      ["t<sub>lig</sub>",F.n(r.tlig,0),"mm","šířka oslabeného krčku = b<sub>S</sub> − 2 t<sub>v</sub>"],
-      ["h<sub>ef</sub>",F.n(r.heff,1),"mm",`h<sub>p</sub>/sin β − t<sub>v</sub> tan α = ${F.n(i.hp,0)}/sin ${F.n(i.beta,1)}° − ${F.n(i.tv,0)} · tan ${F.n(r.alfa,1)}°`],
-      ...(i.lv>0?[["l<sub>v</sub>",F.n(i.lv,0),"mm","vzdálenost od konce sloupu",1]]:[])])},
-    {id:"mat", nazev:"Materiál a součinitele", tisk:true, html:({i,r})=>TES.matTbl(r.M,i.kmod,"sloup")+
-      F.tbl([[S.kmod,F.n(i.kmod,2),"",kmodTxt(i)]])+
-      [["c,0","fc0"],["c,90","fc90"],["v","fv"]].map(([s,k])=>F.eq(F.s("f",s+",d"),F.fr(`${S.kmod} f<sub>${s},k</sub>`,"γ<sub>R</sub>"),F.fr(`${F.v(i.kmod)} · ${F.v(r.M[k],1)}`,"1,30"),`${F.n(r.fd[k],2)} MPa`)).join("")},
-    {id:"podminky", nazev:"Geometrické podmínky (11.11.1.2)", tisk:true, vysledek:true, html:({r})=>TES.kontrolyHtml(r.K)},
-    {id:"celni", nazev:"Tlak v čelních plochách a usmyknutí (11.11.1.3, 11.11.1.4)", tisk:true, vysledek:true, html:({i,r})=>
-      F.eq(F.s("f","c,α,d"),F.fr("f<sub>c,0,d</sub> f<sub>c,90,d</sub>","f<sub>c,0,d</sub> sin²α + f<sub>c,90,d</sub> cos²α"),
-        F.fr(`${F.v(r.fd.fc0,2)} · ${F.v(r.fd.fc90,2)}`,`${F.v(r.fd.fc0,2)} · sin²${F.n(r.alfa,1)}° + ${F.v(r.fd.fc90,2)} · cos²${F.n(r.alfa,1)}°`),`${F.n(r.fca,2)} MPa`)+`<div class="choice" style="margin-top:-2px">(8.19)</div>`+
-      F.eq("F<sub>car1,d</sub>",F.fr("b<sub>p</sub> t<sub>v</sub> f<sub>c,α,d</sub>","cos α cos(β − α)"),F.fr(`${F.v(i.bp,0)} · ${F.v(i.tv,0)} · ${F.v(r.fca,2)}`,`cos ${F.n(r.alfa,1)}° · cos ${F.n(i.beta-r.alfa,1)}°`),`${F.kN(r.Fc1)} kN`)+`<div class="choice" style="margin-top:-2px">(11.99)</div>`+
-      `<div class="eq"><span>max(F<sub>L,d</sub>; F<sub>P,d</sub>) = ${F.kN(r.Fmax)} kN ${r.etaC<=1?"≤":"&gt;"} F<sub>car1,d</sub> = ${F.kN(r.Fc1)} kN</span><span class="res">${F.n(r.etaC*100,0)} %</span></div>`+
-      F.eq("l<sub>v,ef</sub>",i.lv>0?`min(l<sub>v</sub>; 8 t<sub>v</sub>) = min(${F.n(i.lv,0)}; ${F.n(8*i.tv,0)})`:`8 t<sub>v</sub> (sloup pokračuje) = 8 · ${F.n(i.tv,0)}`,`${F.n(r.lef,0)} mm`)+
-      F.eq("τ<sub>v,d</sub>",F.fr("F<sub>d</sub> cos β","b<sub>p</sub> l<sub>v,ef</sub>"),F.fr(`${F.vk(r.Fmax)}·10³ · cos ${F.n(i.beta,1)}°`,`${F.v(i.bp,0)} · ${F.v(r.lef,0)}`),`${F.n(r.tau,3)} MPa`)+
-      `<div class="eq"><span>τ<sub>v,d</sub> = ${F.n(r.tau,3)} MPa ${r.etaV<=1?"≤":"&gt;"} k<sub>red</sub> k<sub>v</sub> f<sub>v,d</sub> = ${F.n(r.kred,1)} · ${F.n(r.kvS.kv,3)} · ${F.n(r.fd.fv,2)} = ${F.n(r.kred*r.kvS.kv*r.fd.fv,2)} MPa</span><span class="res">${F.n(r.etaV*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(11.103)–(11.107)</div>`},
-    {id:"krcek", nazev:"Sloup v místě zapuštění – tlak podél vláken", tisk:true, vysledek:true, html:({i,r})=>
-      `<div class="choice">Oslabený krček nad zapuštěním (jen síla z hlavy sloupu):</div>`+
-      F.eq("σ<sub>c,0,d,krček</sub>",F.fr("N<sub>S,d</sub>","t<sub>lig</sub> h<sub>S</sub>"),F.fr(`${F.vk(r.NS)}·10³`,`${F.v(r.tlig,0)} · ${F.v(i.hS,0)}`),`${F.n(r.sc0,2)} MPa`)+
-      `<div class="choice">Plný průřez pod zapuštěním (síla z hlavy + svislé složky pásků):</div>`+
-      F.eq("σ<sub>c,0,d</sub>",F.fr("N<sub>S,d</sub> + (F<sub>L,d</sub> + F<sub>P,d</sub>) cos β","b<sub>S</sub> h<sub>S</sub>"),F.fr(`${F.vk(r.NS+r.SV)}·10³`,`${F.v(i.bS,0)} · ${F.v(i.hS,0)}`),`${F.n(r.sc0b,2)} MPa`)+
-      `<div class="eq"><span>max σ<sub>c,0,d</sub> = ${F.n(Math.max(r.sc0,r.sc0b),2)} MPa ${r.etaN<=1?"≤":"&gt;"} f<sub>c,0,d</sub> = ${F.n(r.fd.fc0,2)} MPa</span><span class="res">${F.n(r.etaN*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(8.1.4) – bez vzpěru a ohybu sloupu</div>`},
-    {id:"pricne", nazev:"Příčné namáhání krčku – tlak a štípání (8.1.6, 11.6)", tisk:true, vysledek:true, html:({i,r})=>{ const s=r.stip;
-      let h = `<div class="choice">Vodorovné složky obou pásků působí proti sobě a krček stlačují kolmo k vláknům na ploše h<sub>ef</sub> × min(b<sub>p</sub>; h<sub>S</sub>).</div>`+
-        F.eq("σ<sub>c,90,d</sub>",F.fr("min(F<sub>L,d</sub>; F<sub>P,d</sub>) sin β","h<sub>ef</sub> min(b<sub>p</sub>; h<sub>S</sub>)"),F.fr(`${F.vk(r.H)}·10³`,`${F.v(r.heff,1)} · ${F.v(r.bq,0)}`),`${F.n(r.sc90,2)} MPa`)+
-        `<div class="eq"><span>σ<sub>c,90,d</sub> = ${F.n(r.sc90,2)} MPa ${r.etaQ<=1?"≤":"&gt;"} k<sub>c,90</sub> f<sub>c,90,d</sub> = ${F.n(r.kc90,2)} · ${F.n(r.fd.fc90,2)} = ${F.n(r.kc90*r.fd.fc90,2)} MPa</span><span class="res">${F.n(r.etaQ*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(8.5), k<sub>mat</sub> = 1,0</div>`;
-      h += `<h4 style="margin:10px 0 2px">Štípání od nevyrovnané vodorovné síly (11.6 obdobně)</h4>`;
-      h += `<p style="margin:2px 0">ΔH = ${F.kN(s.F90)} kN, h = b<sub>S</sub> = ${F.n(s.h,0)} mm, h<sub>e</sub> = b<sub>S</sub> − t<sub>v</sub> = ${F.n(s.he,0)} mm, h<sub>e</sub>/h = ${F.n(s.pomer,2)}</p>`;
-      if (s.F90<=0) return h+`<p style="margin:2px 0">Síly v páscích jsou vyrovnané – příčný tah nevzniká.</p>`;
-      if (s.pomer>=0.7) return h+`<p style="margin:2px 0">h<sub>e</sub>/h ≥ 0,7 – štípání lze zanedbat (11.6.1(3)).</p>`;
-      h += F.tbl([["k<sub>mat</sub>",F.n(s.kmat,1),"",`${r.M.sk} (11.55)`],["k<sub>G</sub>",F.n(s.kG,1),"N/mm<sup>1,5</sup>",`0,05 ρ<sub>k</sub> + 2 (11.56)`],
-        ["b<sub>ef</sub>",F.n(s.bef,0),"mm","min(b<sub>p</sub>; h<sub>S</sub>)"],["k<sub>con,0</sub>",F.n(s.kcon0,3),"",`max(1; 0,7 + 1,4 h<sub>ef</sub>/b<sub>S</sub>) (11.58)`],["γ<sub>R</sub>",F.n(s.gR,2),"","tab. 4.4"]]);
-      h += F.eq("F<sub>sp,Rd</sub>",`k<sub>mod</sub>/γ<sub>R</sub> k<sub>mat</sub> k<sub>G</sub> b<sub>ef</sub> k<sub>con,0</sub> √(h<sub>e</sub>/(1 − h<sub>e</sub>/h))`,
-        `${F.v(i.kmod,2)}/${F.v(s.gR,2)} · ${F.v(s.kmat,1)} · ${F.v(s.kG,1)} · ${F.v(s.bef,0)} · ${F.v(s.kcon0,3)} · √(${F.v(s.he,0)}/(1 − ${F.v(s.pomer,3)}))`,`${F.kN(s.FspRd)} kN`)+`<div class="choice" style="margin-top:-2px">(11.54)</div>`;
-      return h+`<div class="eq"><span>ΔH = ${F.kN(s.F90)} kN ${s.eta<=1?"≤":"&gt;"} F<sub>sp,Rd</sub> = ${F.kN(s.FspRd)} kN</span><span class="res">${F.n(s.eta*100,0)} %</span></div>`; }},
-    {id:"posudek", nazev:"Posouzení spoje", tisk:true, vysledek:true, html:({r})=>
-      `<table class="grid"><thead><tr><th>Posouzení</th><th style="text-align:right">využití</th></tr></thead><tbody>
-        <tr><td>tlak v čelních plochách (11.99)</td><td class="v">${F.n(r.etaC*100,0)} %</td></tr>
-        <tr><td>usmyknutí předsazeného dřeva (11.103)</td><td class="v">${F.n(r.etaV*100,0)} %</td></tr>
-        <tr><td>sloup v místě zapuštění – tlak podél vláken</td><td class="v">${F.n(r.etaN*100,0)} %</td></tr>
-        <tr><td>příčný tlak krčku</td><td class="v">${F.n(r.etaQ*100,0)} %</td></tr>
-        <tr><td>štípání od nevyrovnané síly (11.6)</td><td class="v">${r.stip.zanedb?"zanedbáno":F.n(r.stip.eta*100,0)+" %"}</td></tr></tbody></table>
-       <p style="margin:8px 0 0">Geometrické podmínky: ${r.geomOk?"vyhovují":"<b>NEVYHOVUJÍ</b>"}. Celkové využití ${F.n(r.eta*100,0)} % ${F.pass(r.ok)}</p>
-       <p class="note-p">Svorníky přes sloup nejsou výpočtově nutné; jako doplňkové zajištění proti rozpojení spoje (11.11.1.1(3)) je vhodné je navrhnout konstrukčně.</p>`},
-    {id:"nahled", nazev:"Náhled spoje", tisk:true, vysledek:true, html:({i,r})=>tesSloupVykres(i,r)+`<p class="note-p">Schematický pohled, kóty v mm.</p>`},
-  ],
-});
+/* typ „Oboustranné zapuštění pásků do sloupu“ zrušen 29. 11. – posudky krčku jsou ve variantě „oboustranné“ šikmého zapuštění */
 
 /* obrázek svorníku (Robert 28. 11.) – v zadání u průměru d a ve výstupu u popisu prostředku */
 const SVORNIK_OBR = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKwAAABYCAYAAABoMhzXAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAFiUAABYlAUlSJPAAABOsSURBVHhe7Z19XFRV3sC/qDPMUMObOMPL+IaKpilkT2VKgqRivqRimWn5smZu5vqG+mRt5m5tn91N1FLLtlrr2dTUaF8iQSW0VhTNFETwrUyQwRkgFBBmBiSfP5i5Xu6AzQgio/f7+fjHPefOnMu93/nNOb9zzuhx9erVq8jIuAltpAUyMq0ZWVgZt0IWVsatkIWVcStkYWXcCo+bnSXo3qWrtIgfzv0kLZK5hbjTM2oRYb/4Mkk4jhszutXejDsVd3pGcpdAxq2QhZVxK+4oYRvqq8m4F3eUsDLuj3sLe/UyBdnHOVNQwuUrN3XsKNNKcHNhL/LDnq28PX8C93d/gFHPzOPVv6znk+072Hsol3PGS1hkj28r3FvYNh2Jnvc66xK/4WTu+wwvuUKniO741hjITNnImy+OJTxsGbsv1kpfKeOmuLewIjzKz5OjH86Y2FjGTp7FguVv8bfPNvDy0EB8FB7S02XclNtGWPy7EnHxFD+Wi6KpoiN9w46z/3SV+EwZN+b2EVbZhycXtmHdvFX86+ApCowXKMhN5Z87NHQN8pSeLeOm3D7C0o4OkQt4d+m9XEhayezHohi35BuCX4tnVJBCerKMm3IbCQugwK/3Y7zw+gd8dfQ0h79azQuRIbSTnibjtrgs7JkzZ1z6JyNjMBikRTeM06u1zGYzK157jZMnT9GxU0dpdaOkJH3ValYCde/S9Za13ZppaLVWc7NwcTwvzp0rLXYZp4V98803+eWXq8TFxeGpUkmrGyU2JsbhZtwqaWRhG6YhYXempdU7pylYLRb+8uc/M3bcWOLi4qTVLuFUlyArK4tDGQddllVGBsBTpWL2C79l6aJ4SktLpdUu4ZSwSUlJPDNtmiyrzA2j0wUy/bnn2Lt3r7TKJZwSdldKCqGhodJiGRmXuK//fRzMyJAWu4RTwhrOF+Dj4yMtbvXEREdz4MABabHMLUKtUpO4bbu02CWcEhbAZDJKi1o9/9i0iVeWLZOlbSWUXrwoLXIZp4XNPpYtLWr1hISEyNLeIB4ezb9gaO+epmcenBb2H598QllZmbS41SOWVsZ5mlvYvHPnyDxyVFrsMk7lYbt36cqL8+eTefQI8xcucqk/21AedsLEJ+ud0xJUXr5Myo5kBg1+hMDAQGn1DeHt7c2i+HjUajUAKckp3K25m8jISADS9+3DUFjIxIkTwTbjk5Kyk5kzfyMcb9y4kd///vdgm5xZvWoVCxctQq1WYzabSUhIYM6cOfj7+wOwceNGIiMj6dGjBwDffvstbdq0uW6bn3/+OfPnzwfbTOW+ffuYMWOGcP60Z551eEY709Jo27YttbVNX0v8w5kzLH/lFZYsW8ZL8fH8ZeVbTHjiCbBd365du4Trkd4TKU4LuzMtjS2bN/Pxhx9Kq38V6c1Ys/7devUtxYIX5+DXvj2TJk+hZ69e0mqXWfDiHKb9ZgavLl8uPPjAoCB2p31NaWkpUYPqJPomfR8AkyY+xQWDgcR//4uwsDDm/W4ee1JT+euqBOLi4nh+1vOk7d7NvIULmDd/PuvWrmVNwirGPzGBt1au5J9ffMGSRfHc268f//rPv4U2dUFBpEraPHTke8xms9Bm8u5deHl5ORzbz5c+o+Zm5vOzmDjpaWJjYqCR69Pr9TwzZQpZR46y/v0NxMbGSt/GNWE3f7oJhVLJyFGjpKc0StyY0Q43Q3zcksSNGc2Gj/7O8ldeZs7c39EvPFx6ikvEjRlNgFbL0pf+l6WL4unVpw/V1mqiY6JJ/moHtbW1BAUH06VLF8rLy8k5fhyNxhu1WkVYzzByc3IpLi5G0a4dkyY/zZZNm/H18+NiaSlTpj5L8o5kTubkEKDV8uLcubz/3nsYL1wg4v7/ISYmmlVvrUQbGMjdd2u4r38E+9P3U1tby913awiP6MelS2XkHD9ObW0tgwYN4vDhw3h7e1NcXEx4eDgnTpygtraWIqPR4RntTEujvLyctm2bvnToYEYGGz/6gJWrVzP16ckMfGQwOl0Hzp49y4XCC2g0Gry8vOig1XI8OxuNtzeVly+z++tU4dvLjtN92LKyMlKSd/Do0KHSKrdCq9Xyxz+9ybvr1nIsK0ta7TIzn5/N0kXxrHjjT5zMyWHm87P5+98+YNSYx+kXEcGIkaPIzckhKDiYocOHMyx2BH7+7Sk0XCBycBTj4p6gb3gEBw5k8MLc36HV6Rg55nE2f7qJsePGEzNsOM9Mnc4fli9nweLFAIwdN55Vb61kxRt/osho5Nlp00nctl1o88lJk9j37X+FNseMHUfGgQNEx8QQ0rEjz06bwfHjx3nyqUn0i4iQ/kkAWCyWZpEV4KEBA5gxcxZvvv4GAI9ERbHv2//S596+PDxoEGPGjsdsNlNVWcWkyVOIHhJDt+49eH/D+9K3cl7Yb/bu4dFhw/D0dP/F0M0prbe3D7rAQKGLERAQAMDIUaNITUmhQwctvn5+PPjQAIqKitDpdMBVRowcSVVVJQqFAq1Wy0MDHqa0tJSwnnXv8+iwYajVahRKBT4+PgyNjUWlUhMzbDgab290gYHCN0RwSEjda4YOJTszkw4dtPgHBDA4KpqioiI6d+4CHh4MjoqmsqICHx8fioxGHh44kOzMTOFvEWM2W6RFTeKhAQPwto199Hq9cH1VlZX4+PgQFBLCuAlx5OWdQ6PxRqvTsX3rVmY9Nwuz2Sy8j9PC7vk6jcFR0dJit8UubUFBgbTKJaqtVvqGh2MymYgZNpyKigp0gYFYrVYANBoN32Vk0KlTJ7IzM9F4e2OxWPD186PIZEKn05F/Pp/Qbt0oKSlGoVBSU11NQEAHSktL0es7YjKZ0Op0XLp4kZqaairKy+kbEUF+fj4PDBggtOnp6YnJaESj0XAqNxetViu0WWQ0otVqydi/n4AOdR8q+/kNoVQqpUVNZkjMowAolZ7C9e1OSSGgQwBFJhO+vn5U2gQu/bmEZa8ux1xl5vTp08J7OC3sVdtDvp3QarUu9ccbIi/vnCCTQqmok8kmsFgmQJBJEDgrq04mkwmVSiVE4Pzz+QSHBAvRpqamRhA4rGevOoG1WiwWMyqVqp7ADz78MCUlJdzTp4/QZkV5Off06UN5WRnawEBKiksYOmKEIHxLERQcDCBcn/1DLRY41SbwidxcfH18yNifzmnRumqnhb2vf39p0R1NUVERPXv3vm40FGQKD3eIhogElkZDq8WCSqUWos3p0ycFgRUKpSBwoaHQQWBPlYpqq5UQvV5o02K1EKzXc6msjN733ktZWRl33XWXIHxL0alTJ7B9KwXr9ZhMJqKHDm1Q4CKjUVhsdUi0/sBpYTt2rGtMpg6LxYJer28gGl4TWJBJp3M6Gmo0Gg4dOECnTp2EaCMWWKfTCQILXQhbm4WGQsLCepGXd44uXUOFNotMJrp2DeVCYSF+fv5UVJTTuXMXQfiWJj8/j65dQ7l08SKenp7CB8zerSo0GLinTx9MJhMAxcXFwmudFtYezmXqU/d1LoqGp5oWDaV9YKXSs57A4ghs70KcPn1KJLCCmupqvLy8hDarrVa8vLwwm834+flRUHAef39/QfiWxn49paWlhITohQ+YvVslfCPY1h7s++Zb4bVOC+vrwuzWncSp3Nx60dByA9HQIQL/yiDOLrC0C9HYIK6g4Dyh3bqRk3OcDlotNdU1dYM+IWvRstivJy/vHN7ePsIHzN6tsn8jNLTY22lh7SkJmWtkHzvmEA2lGQFnoqFDBJYO4iIirjuIEwQWDeKw9bN1Oh1GoxGVSkVlRQUqTxVpu3eh0+mEiN3S2K/HntISC6zReHPp0iW8vLwoKbnWFbBvZHRaWBlHiozGBqMhDckkFVgUDetH4GsZAWEQJ80IODGIE7dpH9SJU1p27B+2lkSa0hI+UKKUVmi3bhQXFQmvqaqq+/UeWdgm0lA0vJ5MDUXD+hH4Wh9YPIizR+DGuhDiQZy4TavV6pDSGjZihBCxq2+BsNKMgDSlZRf4WGYmod3rFvnYcVrY/Px8aZEMNHs0dEhp2QZx0kkFaRdCPIgTt2lPIV0qK+Oe3r0pKyvD6667hLRbfn6e9E+66dhTWjHDhjeY0rILbDIaCQwKAqB9+/bgirAWy7XpMZlr1M8IuBYNxQMqaQSWDuKkkwrSLoR0ECcW0p7S8m8fQHl5GZ07dxHSbrciwtpTWgqlol5OViywPc9tx7680mlhCw2F0iIZqJ8RcDEaNjYrdr1BXGNdCPsgrm3bdvXywOKUlq+vLwZDAf7+/sKHrKDgvPRPuumIMwLinGxNTbUgsMViQdtABsNpYXNzc6RFMrbZG/to29VoKM4ISFNarnYh7IM46ayYOKWl1emwWq34+tXN2dszCC1FuW3HijgjIM7JhvXsJQh89scf6WSbrIqMGiy8h9PCpqak3JIRZVNo6pbi63Hp4kWH/Oh3GRnodLp60dDX99oiF3E0rK290vAaAanAokHc9WbFsrOyUHp6OsyKCSPwy5dRearYm5oqpLQCOgRwKjdX8pfdPIy2jay+Pj5CH12c0lIolILAVVVVKG0rA7t16ya8h9PCTnjqKU6dPCktbtXsSfuaz7dvkxY3C6WlpQ7RENEKqHprBKQZAZOJzp27OETDBqd1RYM46ayYNCMQEBDgMCsmpLTS0x1SWuXlFcIHoCWwL+X09vGpt8jFntLS6XSCwD/9dFboEvQS9WWdFvaBBx9k65bN0uJWzcL4xfxw5sxNk/aqLdKqVCoKzp/noYEDhQFVoegX+0y2r91Tubl1Edj24MTTujqdjiOHD9frX/509ke8vO4S+sCnTp6oN4grLiqiS2go+fn59Ozdm5KSEhDlVivKy9EFBgoprYKCAgYMHCgMcIqLihqdOLBam3c9bHlZGak7d4Lo+qzWaoqMRnxsAis9PYUuiv0boaqqkgjRzpC2K1asWCEcNcI7a95myUsvsTMlBX2njrRvX/+Tej22btnMU5MnN3p8M2nXrh0PPPgQO5KSMBqNZGdlNVvbubm5JG79jGC9nis1V9iVvIPLFRX4+NbN1afu3oWvry9VZjPVNTWcyM2lbds2aLx9SNu9G6WnJ4bz51EoFfw7MRGlpyc/nf2R4uJiPNp4YLFYOPLdIU6dOonGW0PeuTyOfH+YjPR0tIGBXLlSv82S4mJ2Ju+gqrKyLr1VXU1WVibn8/II0OowXrjAgfR9VFSUo1Qqyck5zuGDGVRWVlJRXu7wjGbNno3FYqVNG6djWqNYrVbeWbOaYbGxfHfwIJ4qFSq1msyjR2nbtg1t2yk4cvgwFouFzO8P4x/QnuSkJHz8/ODqL0x6+mkUirofpXZpT1d6+j62fbaV4bEjpKc0yjurEhz2C7X0ni6r1crqhJUcOnCg2dpev24tly6W8v2h7+qO39+Ah4cHc56fDcC8hQuIio5mwthxAIx/YgLLXn6ZB/vfD0DUkCG8lbCSsWMe54LBQGBQEP/5KonnZs7k2NFMdEFBbPt8O++8/bbwaynbvkhkf3o6axJWOdXmvIULuP/++5n2zLPCcceOHVmyKB6Av65KQKfVNrhrtrmZMnUqU6dPFzYhAsx4bibTZ8wQNkJGDRnCH994XdiYGBgc7LCvy2lh/2/LZpYuimfIUNe2yXz84QcON+Ox0c1/Q36N2tpadiUn061HD8J69pRWu0zW0aOsfXc9c1+Yw5NPTWSebRv1+HHjCA3tRsKqBACWLllCcXEJ7773Lmq1mvXr17P5001s+3w7ISEhJCYmsiZhFZ9t30ZISAhZWVlMGDuOjz/9B5GRkRgMBqIGRQo7a81mM8MfHerQZvv2AXz4Ud2O5sWLF/Nzyc9Cm3Hjx+Pv58+Hf/9IOL9///68unw5/MrPbRqNRVgsTesebNuymSpzFctefpnHR45k3BMT6l3furVr+WzLZ/wn6Uv8/f1JTExkdcIqttruiRinhe3Tty9RQ2IIj7hPWn1dZv9musPNSN69q945LcVjw4YzMDKSHmFhTHp6krTaJby8vAgJCaG0tFRIamMbjKnVaiEq2PcjiY/NZrPDa8THBoOh3oOSHkvPl7bp6nFjwjaHrHZ2Ju/AbK4iOSmJ7BN1mQlX7okdp4UdPCSGKc9OlVb9Kg0Je6t+VLh7l65kn8hlcXw8ffv247cv/FZ6yh1JQ8Im7dyJwXCh3nlNobrayvp33uZkbm6Tnr/TPeqHBw2SFrklarWalQkJZGcfY8N7G6TVMjZ+/rnpP9wmRqn0ZNAj1yYAbhSnhdXr9dIit0Us7aZPP5VWy9i2ADU3er3z/zdGYzgtrFLp/EDLHbBLGz1kiLRKphXjlLCPREdz9uyP0mK3Q9p3UqvVDqNQmZuHyWRi7vx50mKXcErYkaNHceTwYWmxjIxLpO7eyRBRHvZGcErY0aNGkZ2VyYkWXCghc3txYH86er2e8Cb+AJ9TwqrVatZveI81K//K0SNHKDQYnP4nI7Pn61SSv0riD3/8g7TKZZzKw9o5c+YM69et45dfnH4JO7780iHHJ+1LytxaGsrDNjeHjnzf4ESAq7gk7I3Q0M2QhW1duNMzcqpLICPTWpCFlXErZGFl3ApZWBm3QhZWxq2QhZVxK2RhZdwKWVgZt0IWVsatkIWVcStkYWXcCllYGbdCFlbGrZCFlXErZGFl3ApZWBm3okUWcEtprYuD71Tc6RnddGFlZJoTuUsg41bIwsq4FbKwMm6FLKyMWyELK+NW/D+0sXtigD12jwAAAABJRU5ErkJggg==";
@@ -4390,6 +4313,7 @@ function render(){
   $("paper").innerHTML = t.sekce.map(s=>{
     const on=!!state.vyber[s.id];
     let body; try{ body=s.html(c); }catch(e){ body=`<em>Chyba v části: ${esc(e.message)}</em>`; }
+    if (body===null) return "";
     if (s.id===obrCil(t)) body += obrHtml();
     return `<section class="sec${on?"":" off"}${s.id==="roztece"?" big":""}" data-id="${s.id}">
       <div class="shead"><label><input type="checkbox" data-sec="${s.id}"${on?" checked":""}><h3>${s.nazev}</h3></label>${s.vysledek?`<span class="tag">výsledek</span>`:""}</div>
@@ -4431,8 +4355,10 @@ function initButtons(){
   $("b_load").onchange=e=>{
     const f=e.target.files[0]; if(!f) return;
     const rd=new FileReader(); rd.onload=()=>{ try{
-      const d=JSON.parse(rd.result); if(!POSUDKY.find(p=>p.id===d.typ)) throw new Error("neznámý typ posudku");
-      store.set("vals:"+d.typ, d.vstupy||{}); store.set("vyber:"+d.typ, d.vyber||{}); store.set("obr:"+d.typ, Array.isArray(d.obrazky)?d.obrazky.slice(0,OBR_MAX):[]);
+      const d=JSON.parse(rd.result); if (d.typ==="tes-sikme-zapusteni" && d.vstupy && d.vstupy.varianta==="oboustranné") d.vstupy.varianta=ZAP_VAR[4];
+      if (d.typ==="tes-sloup-oboustranne"){ d.typ="tes-sikme-zapusteni"; d.vstupy=migrujSloup(d.vstupy); d.vyber=null; }
+      if(!POSUDKY.find(p=>p.id===d.typ)) throw new Error("neznámý typ posudku");
+      store.set("vals:"+d.typ, d.vstupy||{}); if (d.vyber) store.set("vyber:"+d.typ, d.vyber); store.set("obr:"+d.typ, Array.isArray(d.obrazky)?d.obrazky.slice(0,OBR_MAX):[]);
       if(d.hlavicka){ state.hlav={...state.hlav,...d.hlavicka}; store.set("hlav",state.hlav); ["stavba","pripoj","autor","datum"].forEach(k=>$("h_"+k).value=state.hlav[k]||""); }
       loadTyp(d.typ);
     }catch(err){ $("verdict").className="verdict bad"; $("verdict").innerHTML=`<b>Soubor nelze načíst</b><span>${esc(err.message)}</span>`; } };
@@ -4440,8 +4366,14 @@ function initButtons(){
   };
 }
 
+/* převod starého typu tes-sloup-oboustranne → šikmé zapuštění, varianta oboustranné */
+function migrujSloup(v){ v=v||{}; const o={varianta:ZAP_VAR[5], excR:"neposuzovat"};
+  [["FEk","FEk"],["FEk2","FEk2"],["NS","NS"],["bp","b"],["hp","hraf"],["bS","h"],["hS","hS"],["mat","mat"],["tp","tp"],["ztz","ztz"],["kc90","kc90"],["beta","beta"],["alfaZ","alfaZ"],["tv","tv1"]].forEach(([a,b])=>{ if (v[a]!==undefined) o[b]=v[a]; });
+  o.lv1 = v.lv>0 ? v.lv : 1000; return o; }
 initTypes(); initHlav(); initButtons();
 try{ state.nahled = localStorage.getItem("posudky:nahled")==="1"; }catch(e){}
+{ const v=store.get("vals:tes-sikme-zapusteni"); if (v && v.varianta==="oboustranné"){ v.varianta=ZAP_VAR[4]; store.set("vals:tes-sikme-zapusteni", v); } }
+if (store.get("typ")==="tes-sloup-oboustranne"){ store.set("vals:tes-sikme-zapusteni", migrujSloup(store.get("vals:tes-sloup-oboustranne"))); store.set("typ","tes-sikme-zapusteni"); }
 loadTyp(store.get("typ") && POSUDKY.find(p=>p.id===store.get("typ")) ? store.get("typ") : POSUDKY[0].id);
 nahledNastav(state.nahled);
 </script>
