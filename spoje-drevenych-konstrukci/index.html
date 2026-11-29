@@ -847,7 +847,8 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
     a4h:[Z.a4c, "nezatížený okraj a<sub>4,c</sub>"],
     a4d:[zat?Z.a4t:Z.a4c, zat?"zatížený okraj a<sub>4,t</sub> (síla míří k němu)":"nezatížený okraj a<sub>4,c</sub>"],
   };
-  const use = k => Math.max(i[k]>0 ? i[k] : 0, r.limity[k] ? r.limity[k][0] : 0);
+  r.podMin = [];
+  const use = k => { const mn = r.limity[k] ? r.limity[k][0] : 0; if (i[k]>0 && i[k]<mn-1e-9) r.podMin.push([k, i[k], mn]); return i[k]>0 ? i[k] : mn; };
   r.zad = {a2:i.a2>0, a3:i.a3>0, a4h:i.a4h>0, a4d:i.a4d>0};
   r.eTop = use("a4h");
   r.eBot = use("a4d");
@@ -907,7 +908,7 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
     if (!best){ best = search(Math.max(rGeom,1)+1, 15); r.rozsireno = true; }
     if (!best){ best={rady:1,nRada:60,a1:Z.a1min}; }
     r.rady=best.rady; r.nRada=best.nRada; r.a1v=best.a1;
-  } else { r.rady=i.rady; r.nRada=i.nRada; r.a1v=Math.max(i.a1, Z.a1min); }
+  } else { r.rady=i.rady; r.nRada=i.nRada; r.a1v = i.a1>0 ? i.a1 : Z.a1min; if (i.a1>0 && i.a1<Z.a1min-1e-9) r.podMin.push(["a1", i.a1, Z.a1min]); }
   r.a2v = a2u;
   // účinný počet a únosnost
   const n=r.nRada;
@@ -960,6 +961,8 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
   if (!r.dd && r.hpZad && hp < hpMin-1e-9) r.geomChyby.push(`Výška desky h<sub>p</sub> = ${F.n(hp,0)} mm &lt; ${F.n(hpMin,0)} mm: okraj e<sub>2</sub> = ${F.n(r.e2,0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm.`);
   if (r.geomChyby.length){ r.ok=false; r.kontroly = (r.kontroly||[]).concat(r.geomChyby); }
   r.kontroly = r.kontroly||[];
+  if (r.podMin.length){ r.ok=false; const nz={a1:"a<sub>1</sub>",a2:"a<sub>2</sub>",a3:"a<sub>3</sub>",a4h:"a<sub>4,h</sub>",a4d:"a<sub>4,d</sub>"};
+    r.podMin.forEach(([k,v,mn])=>r.kontroly.push(`${nz[k]} = ${F.n(v,0)} mm &lt; min. ${F.n(mn,0)} mm (${r.limity[k]?r.limity[k][1]:"tab. 11.16"}).`)); }
   if (!r.dd && (r.plate.y1<-1e-9 || r.plate.y2>r.h+1e-9)) r.kontroly.push("Ocelová deska přesahuje výšku dřevěného průřezu h<sub>d</sub> – zvětšete h<sub>d</sub> nebo zmenšete h<sub>p</sub>.");
 }
 
@@ -2342,9 +2345,10 @@ function g2VykresDD(i, r, typ){
   const tr = G2.rad(th), cs=Math.cos(tr), sn=Math.sin(tr);
   const o2 = rot ? (r.off2||0) : 0;
   const rc = [[-ext2,-h2/2+o2],[ext2,-h2/2+o2],[ext2,h2/2+o2],[-ext2,h2/2+o2]].map(([u,v])=>[cx+u*cs-v*sn, cy+u*sn+v*cs]);
-  const y2a = rot ? Math.min(...rc.map(p=>p[1])) : cy-h2/2, y2b = rot ? Math.max(...rc.map(p=>p[1])) : cy+h2/2;
+  const cy2 = rot ? cy : h2/2;
+  const y2a = rot ? Math.min(...rc.map(p=>p[1])) : 0, y2b = rot ? Math.max(...rc.map(p=>p[1])) : h2;
   const yTop = Math.min(0, y2a), yBot = Math.max(h, y2b);
-  const sec2 = rot ? Math.min(h2/Math.max(Math.abs(cs),1e-6), 2*ext2) : h2, s2a = cy-sec2/2;
+  const sec2 = rot ? Math.min(h2/Math.max(Math.abs(cs),1e-6), 2*ext2) : h2, s2a = cy2-sec2/2;
   // natočení: prvek 2 (hlavní) vodorovně, boční prvek 1 natočen o −γ kolem těžiště skupiny → obálka pohledu na výkrese
   const Rp = p => p;   // boční prvek 1 vodorovně, natáčí se prvek 2 (přání Roberta 28. 11. 2026)
   const al0=G2.rad(i.alfa), La0=Math.max(h*0.35, fs*5), fxe=cx+(r.konec==="zatížený konec"?-1:1)*Math.cos(al0)*La0, fye=cy+Math.sin(al0)*La0;
@@ -4600,10 +4604,11 @@ function render(){
   if (r.limity){ let zmena=false;
     ["a1","a2","a3","a4h","a4d"].forEach(k=>{ const el=$("min_"+k); const L=r.limity[k];
       if(!L){ if(el) el.innerHTML = k==="a3" ? "průběžný prvek – nepoužije se" : ""; return; }
-      const [mn,txt]=L, zad=state.vals[k]; let up=false;
-      if (zad>0 && zad<mn-1e-9 && !(k==="a1" && i.navrh==="automaticky")){ state.vals[k]=mn; up=true; zmena=true; const f=$("in_"+k); if(f) f.value=mn; }
-      if (el){ el.innerHTML=`min. <b>${F.n(mn,0)} mm</b> – ${txt}${up?" · <b>zadaná hodnota byla menší, zvýšeno na minimum</b>":""}`; el.classList.toggle("low",up); }
-      const f=$("in_"+k); if(f) f.min=k==="a1"?mn:0;
+      const [mn,txt]=L, zad=state.vals[k];
+      const low = zad>0 && zad<mn-1e-9 && !(k==="a1" && i.navrh==="automaticky");
+      if (el){ el.innerHTML=`min. <b>${F.n(mn,0)} mm</b> – ${txt}${low?` · <b>zadáno ${F.n(zad,0)} mm – nesplňuje minimální požadavek</b>`:""}`; el.classList.toggle("low",low);
+        const row=el.closest(".inrow"); if(row) row.classList.toggle("lowrow",low); }
+      const f=$("in_"+k); if(f) f.min=0;
     });
     if (zmena){ store.set("vals:"+state.typId, state.vals); return render(); }
   }
@@ -4622,6 +4627,7 @@ function render(){
       <div class="sbody">${body}</div></section>`;
   }).join("");
   $("paper").querySelectorAll(".edk").forEach(t=>t.addEventListener("click",ev=>{ ev.preventDefault(); upravKotu(t); }));
+  if (!window._edkPages && $("pages")){ window._edkPages=true; $("pages").addEventListener("click",ev=>{ const t=ev.target.closest && ev.target.closest(".edk"); if(t){ ev.preventDefault(); upravKotu(t); } }); }
   $("paper").querySelectorAll("input[data-sec]").forEach(cb=>cb.addEventListener("change",()=>{ state.vyber[cb.dataset.sec]=cb.checked; saveVyber(); render(); }));
   const n=t.sekce.filter(s=>state.vyber[s.id]).length;
   $("cnt").textContent=`K tisku vybráno ${n} z ${t.sekce.length} částí`;
