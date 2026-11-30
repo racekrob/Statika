@@ -2999,7 +2999,7 @@ const CEP_USP = ["nosník do nosníku (11.11.2)","sloup / rozpěra kolmo k prvku
 const cepUsp = v => { const k=CEP_USP.indexOf(v); return k>=0 ? k : (v==="šikmý pásek do sloupu" ? 2 : 0); };
 const CEP_SMER = ["podél vláken A","kolmo k vláknům A"];
 const CEP_VRUT_VYR = ["Würth","Rothoblaas"], CEP_LAUTO = ["automaticky – nejkratší vyhovující","podle volby"];
-const cepVrutyKat = vyr => VRUTY.filter(x=>x.dd && (vyr==="Rothoblaas" ? (x.vyrobce==="Rothoblaas" && x.rada==="VGZ" && x.d===7) : (x.vyrobce==="Würth" && x.rada==="ASSYplus VG 4 CSMP" && x.d===8))).sort((a,b)=>a.L-b.L);
+const cepVrutyKat = vyr => VRUTY.filter(x=>x.dd && (vyr==="Rothoblaas" ? (x.vyrobce==="Rothoblaas" && x.rada==="VGZ" && x.d===7) : (x.vyrobce==="Würth" && x.rada==="ASSYplus VG 4 CSMP" && (x.d===6 || x.d===8)))).sort((a,b)=>a.L-b.L || a.d-b.d);
 /* vruty kolmo k líci sloupu, hlava na vnějším líci pásku: t1 ≤ h_B/cos β (šikmá tloušťka pásku), t2 ≤ h_A,n − 10 mm;
    pro každou délku se hledá nejlepší t1, automaticky nejkratší vyhovující vrut (Robert 30. 11.) */
 function cepTahAuto(i, r, M, MA, fca, sb, cb){
@@ -3306,7 +3306,7 @@ POSUDKY.push({
       {k:"bmrt", sym:"b<sub>mrt</sub>", unit:"mm", def:70, label:"hloubka dlabu (≥ l<sub>ten</sub>); u pásku kolmo k líci sloupu"},
     ]},
     {skupina:"Zajištění proti tahu – 2 vruty", jen:i=>cepUsp(i.usp)===3, polozky:[
-      {k:"vyrobce", sym:"výrobce", unit:"", def:"Würth", opts:CEP_VRUT_VYR, label:"celozávitové vruty: Würth ASSYplus VG 4 CSMP Ø8 nebo Rothoblaas VGZ Ø7 (jiné se pro zajištění pásku nenabízejí)"},
+      {k:"vyrobce", sym:"výrobce", unit:"", def:"Würth", opts:CEP_VRUT_VYR, label:"celozávitové vruty: Würth ASSYplus VG 4 CSMP Ø6 / Ø8 nebo Rothoblaas VGZ Ø7 (jiné se pro zajištění pásku nenabízejí)"},
       {k:"Lauto", sym:"délka", unit:"", def:CEP_LAUTO[0], opts:CEP_LAUTO, label:"automaticky = nejkratší vrut, který vyhoví; délka je shora omezena šikmou tloušťkou pásku h<sub>B</sub>/cos β a rozměrem sloupu h<sub>A,n</sub>"},
       {k:"vrutkat", sym:"vrut", unit:"", def:"ASSYplus VG 4 CSMP 8,0 × 200", opts:v=>cepVrutyKat(v.vyrobce).map(x=>x.label), label:"rozměr d × L (při automatické délce vybere program); doplní d a L"},
       {k:"d", sym:"d", unit:"mm", def:8, step:0.5, label:"vnější průměr závitu"},
