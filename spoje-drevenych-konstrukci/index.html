@@ -3120,7 +3120,7 @@ function cepTah(i, r, M, MA, fca, sb, cb){
   V.e = i.ev>0 ? i.ev : Math.max(T22.a4*d, Math.min(i.bB/4, (i.bB-T22.a2*d)/2)); V.a2 = i.bB - 2*V.e;
   V.cPl = (i.bB - i.bten)/2 - V.e; V.vedle = V.cPl >= T22.a4*d - 1e-9;   /* v půdorysu vedle dlabu */
   const sbt=Math.max(sb,1e-6), cbt=Math.max(cb,1e-6);
-  V.xm = -i.hB/(2*sbt) + V.t1*cbt/sbt; V.xT2 = i.ht/2;              /* osa vrutu na líci sloupu, konec čepu (od osy pásku) */
+  V.xm = -i.hB/(2*sbt) + V.t1*cbt/sbt; V.xT2 = i.ht/2 - (i.eT||0);              /* osa vrutu na líci sloupu, konec čepu (od osy pásku) */
   V.a3B = V.t1/(2*sbt); V.a4B = Math.min(V.t1/2*cbt, i.hB - V.t1/2*cbt);   /* těžiště závitu v pásku: od čela podél vláken, od líců */
   V.a3A = V.vedle ? null : V.xm - V.xT2;   /* dlab kolmo k líci: vodorovný vrut má k němu stále stejnou vzdálenost */                   /* těžiště závitu ve sloupu od konce dlabu podél vláken */
   V.skrzCep = false; V.dF = i.hB - V.t1*cbt;   /* osa vrutu v líci sloupu – kolmá vzdálenost od protější hrany pásku */
@@ -3177,8 +3177,9 @@ function tesCep2Vykres(i, r){
   const E1=naLic(-hB/2), E2=naLic(hB/2), T1=naLic(-ht/2), T2=naLic(ht/2);
   const C0=add([0,0],u,LB), zz=Math.min(hB*0.12, 18);   /* konec pásku kolmo k ose se značkou přerušení */
   const Bpoly=[E1, add(C0,n,-hB/2), add(C0,n,-hB*0.08), add(add(C0,u,zz),n,-hB*0.02), add(add(C0,u,-zz),n,hB*0.02), add(C0,n,hB*0.08), add(C0,n,hB/2), E2];
-  const ten = pas ? [[-ht/2,0],[-ht/2,lt],[ht/2,lt],[ht/2,0]] : [T1, add(T1,u,-lt), add(T2,u,-lt), T2];
-  const mrt = pas ? [[-ht/2,0],[-ht/2,bm],[ht/2,bm],[ht/2,0]] : [T1, add(T1,u,-bm), add(T2,u,-bm), T2];
+  const xc = pas ? -(i.eT||0) : 0, xa=xc-ht/2, xb=xc+ht/2;
+  const ten = pas ? [[xa,0],[xa,lt],[xb,lt],[xb,0]] : [T1, add(T1,u,-lt), add(T2,u,-lt), T2];
+  const mrt = pas ? [[xa,0],[xa,bm],[xb,bm],[xb,0]] : [T1, add(T1,u,-bm), add(T2,u,-bm), T2];
   const xs=[...Bpoly,...mrt].map(q=>q[0]), XA1=Math.min(...xs)-0.6*hB, XA2=Math.max(...xs)+0.6*hB;
   /* pásek: sloup svisle (otočení o 90°), jinak A vodorovně */
   const T=([x,y])=>pas?[y, -x]:[x, y];
@@ -3207,9 +3208,10 @@ function tesCep2Vykres(i, r){
     return `<g stroke="${C.dim}" stroke-width="${fs/9}"><line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}"/><line x1="${a[0]-q[0]}" y1="${a[1]-q[1]}" x2="${a[0]+q[0]}" y2="${a[1]+q[1]}"/><line x1="${c[0]-q[0]}" y1="${c[1]-q[1]}" x2="${c[0]+q[0]}" y2="${c[1]+q[1]}"/></g>`+
       `<text x="${m[0]+fs*0.5}" y="${m[1]-fs*0.4}" font-size="${fs*0.9}" fill="${C.dim}"${e}>${lab}</text>`; };
   { const C1=add([0,0],u,LB), A=add(C1,n,hB/2), B=add(C1,n,-hB/2); s+=dimL(A,B,fs*1.6,`h${sub("B")} = ${F.n(hB,0)}`,ED("hB",hB)); }
-  if (pas){ s+=dimL([-ht/2,bm],[ht/2,bm],fs*2,`h${sub("t")} = ${F.n(ht,0)}`,ED("ht",ht));
-    s+=dimL([-ht/2,0],[-ht/2,lt],fs*2.5,`l${sub("ten")} = ${F.n(lt,0)}`,ED("lten",lt));
-    s+=dimL([-ht/2,0],[-ht/2,bm],fs*6,`b${sub("mrt")} = ${F.n(i.bmrt,0)}`,ED("bmrt",i.bmrt));
+  if (pas){ s+=dimL([xa,bm],[xb,bm],fs*2,`h${sub("t")} = ${F.n(ht,0)}`,ED("ht",ht));
+    s+=dimL([xa,0],[xa,lt],fs*2.5,`l${sub("ten")} = ${F.n(lt,0)}`,ED("lten",lt));
+    s+=dimL([xa,0],[xa,bm],fs*6,`b${sub("mrt")} = ${F.n(i.bmrt,0)}`,ED("bmrt",i.bmrt));
+    if (i.eT) s+=dimL([xc,-fs*0.3],[0,-fs*0.3],-fs*1.2,`e${sub("t")} = ${F.n(i.eT,0)}`,ED("eT",i.eT));
     s+=dimL([XA1,0],[XA1,HA],fs*2.2,`h${sub("A,n")} = ${F.n(HA,0)}`,ED("hAn",HA)); }
   else {
   { const A=add(T1,u,-lt), B=add(T2,u,-lt); s+=dimL(A,B,(bm-lt)+fs*2.5,`h${sub("t")} = ${F.n(ht,0)}`,ED("ht",ht)); }
@@ -3232,7 +3234,7 @@ function tesCep2Vykres(i, r){
     s+=`<text x="${L[0]}" y="${L[1]}" font-size="${fs*0.95}" fill="${C.dim}" text-anchor="middle"${ED("beta",r.bet)}>β = ${F.n(r.bet,1)}°</text>`; }
   return s+`</svg>`;
 }
-const cepNepouz = i=>{ const u=cepUsp(i.usp); return u===0?["beta","smerV"]:(u===1?["beta","hB1",...(i.smerV===CEP_SMER[1]?[]:["hA","heA"])]:["smerV","hB1","hA","heA"]); };
+const cepNepouz = i=>{ const u=cepUsp(i.usp); return u===0?["beta","smerV","eT"]:(u===1?["beta","hB1","eT",...(i.smerV===CEP_SMER[1]?[]:["hA","heA"])]:["smerV","hB1","hA","heA"]); };
 POSUDKY.push({
   id:"tes-cep-dlab",
   kategorie:"tesarske",
@@ -3240,7 +3242,7 @@ POSUDKY.push({
   nazev:"Čep a dlab (2. generace, 11.11.2)",
   volitelne:["FNk","beta","smerV","kc90A","hB1","hA","heA","Lp"],
   nepouzite:i=>["t1v","lg","dh"].concat(cepNepouz(i)),
-  nepouzite0:i=>{ const u=cepUsp(i.usp); return u===0?["beta","smerV"]:(u===1?["beta","hB1",...(i.smerV===CEP_SMER[1]?[]:["hA","heA"])]:["smerV","hB1","hA","heA"]); },
+  nepouzite0:i=>{ const u=cepUsp(i.usp); return u===0?["beta","smerV","eT"]:(u===1?["beta","hB1","eT",...(i.smerV===CEP_SMER[1]?[]:["hA","heA"])]:["smerV","hB1","hA","heA"]); },
   titulek:"ČEPOVÝ SPOJ (ČEP A DLAB) – EN 1995-1-1, 2. GENERACE",
   popis:"Podle ČSN EN 1995-1-1:2026, 11.11.2: únosnost čepu F<sub>Rk</sub> = min(smyk v čepovaném prvku B s k<sub>v,n</sub>, k<sub>z</sub>, k<sub>v</sub>; otlačení 1,7 b<sub>ten</sub> l<sub>ten,ef</sub> f<sub>c,90,k</sub>) (11.108), kontrola rozměrů a štípání prvku A s dlabem dle 11.6 (b<sub>ef</sub> = l<sub>ten</sub>).",
   vstupy:[
@@ -3274,6 +3276,7 @@ POSUDKY.push({
     {skupina:"Geometrie spoje", polozky:[
       {k:"hB1", sym:"h<sub>B1</sub>", unit:"mm", def:60, label:"výška pod čepem (na straně podpory) – jen nosník"},
       {k:"ht", sym:"h<sub>t</sub>", unit:"mm", def:80, label:"výška čepu v rovině spoje (u nosníku h<sub>B2</sub> = h<sub>B</sub> − h<sub>B1</sub> − h<sub>t</sub>, jinak čep uprostřed); u pásku délka oválného CNC čepu na líci sloupu podél jeho osy, konce zaoblené r = b<sub>ten</sub>/2"},
+      {k:"eT", sym:"e<sub>t</sub>", unit:"mm", def:0, step:5, label:"jen pásek: posun středu čepu po líci sloupu od osy pásku k vnitřní hraně pásku (dál od vrutů); 0 = čep uprostřed"},
       {k:"bten", sym:"b<sub>ten</sub>", unit:"mm", def:120, label:"šířka čepu"},
       {k:"lten", sym:"l<sub>ten</sub>", unit:"mm", def:60, label:"délka čepu (u nosníku 15–60 mm); u pásku kolmo k líci sloupu"},
       {k:"bmrt", sym:"b<sub>mrt</sub>", unit:"mm", def:70, label:"hloubka dlabu (≥ l<sub>ten</sub>); u pásku kolmo k líci sloupu"},
@@ -3359,7 +3362,8 @@ POSUDKY.push({
     if (!r.nos){
       K.push({txt:"l<sub>ten</sub> ≤ b<sub>mrt</sub>", val:`${n0(i.lten)} ≤ ${n0(i.bmrt)} mm`, ok:i.lten<=i.bmrt+1e-9});
       K.push({txt:"b<sub>ten</sub> ≤ b<sub>B</sub>", val:`${n0(i.bten)} ≤ ${n0(i.bB)} mm`, ok:i.bten<=i.bB+1e-9});
-      if (r.pas){ K.push({txt:"h<sub>t</sub> &lt; h<sub>B</sub>/sin β (oválný čep v ploše osazení na líci)", val:`${n0(i.ht)} &lt; ${n0(i.hB/sb)} mm`, ok:i.ht<i.hB/sb-1e-9});
+      if (r.pas){ const okr=i.hB/(2*sb)-Math.abs(i.eT||0)-i.ht/2; r.okrT=okr;
+        K.push({txt:"oválný čep v ploše osazení na líci: zbývající okraj h<sub>B</sub>/(2 sin β) − |e<sub>t</sub>| − h<sub>t</sub>/2 &gt; 0", val:`${n0(okr)} mm`, ok:okr>1e-9});
         K.push({txt:"h<sub>t</sub> ≥ b<sub>ten</sub> (oválný čep, konce r = b<sub>ten</sub>/2)", val:`${n0(i.ht)} ≥ ${n0(i.bten)} mm`, ok:i.ht>=i.bten-1e-9}); }
       else K.push({txt:"h<sub>t</sub> &lt; h<sub>B</sub> (osazení po obvodu čepu)", val:`${n0(i.ht)} &lt; ${n0(i.hB)} mm`, ok:i.ht<i.hB-1e-9});
       if (r.pas) K.push({txt:"úhel pásku 10° ≤ β ≤ 90°", val:`${F.n(i.beta,1)}°`, ok:i.beta>=10&&i.beta<=90});
@@ -4517,7 +4521,7 @@ function buildForm(){
         if (p.k==="lg") state.vals.lgAuto=false;  /* jiný vrut → délka závitu znovu z databáze */
         /* čep a dlab: při přepnutí na šikmý pásek výchozí průřez pásku 120/120 a čep 40 × 60 (Robert 30. 11.) */
         if (p.k==="usp" && state.vals.hAn!==undefined && cepUsp(state.vals.usp)>=2 && Number(state.vals.hB)===200 && Number(state.vals.bB)===120){
-          Object.assign(state.vals,{hB:120, bB:120, bten:40, ht:40}); ["hB","bB","bten","ht"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; }); }
+          Object.assign(state.vals,{hB:120, bB:120, bten:40, ht:40, eT:0}); ["hB","bB","bten","ht","eT"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; }); }
         if (["vyrobce","vrutkat","td"].includes(p.k) && vrutZKatalogu(state.vals)) ["d","d1","fu","t1","Lh","lg"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; });
       }
       if (state.vals.katalog!==undefined){
