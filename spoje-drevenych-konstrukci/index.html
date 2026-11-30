@@ -2996,7 +2996,8 @@ function tuhU0(i, zaj){ const v=i.vule||"automaticky"; if (v==="automaticky") re
    1) ČEP A DLAB – 11.11.2
    --------------------------------------------------------------------- */
 const CEP_USP = ["nosník do nosníku (11.11.2)","sloup / rozpěra kolmo k prvku A","šikmý pásek do sloupu – pouze tlak","šikmý pásek do sloupu – tlak a tah"];
-const cepUsp = v => { const k=CEP_USP.indexOf(v); return k>=0 ? k : (v==="šikmý pásek do sloupu" ? 2 : 0); };
+const CEP_USP3 = ["nosník do nosníku (11.11.2)","sloup / rozpěra kolmo k prvku A","šikmý pásek do sloupu"], CEP_ZAT = ["pouze tlak","tlak a tah"];
+const cepUsp = (v, z) => { const k=CEP_USP.indexOf(v); if (k===3) return 3; if (k===2 || v===CEP_USP3[2]) return z===CEP_ZAT[1] ? 3 : 2; return k>=0 ? k : 0; };
 const CEP_SMER = ["podél vláken A","kolmo k vláknům A"];
 const CEP_VRUT_VYR = ["Würth","Rothoblaas"], CEP_LAUTO = ["automaticky – nejkratší vyhovující","podle volby"];
 const cepVrutyKat = vyr => VRUTY.filter(x=>x.dd && (vyr==="Rothoblaas" ? (x.vyrobce==="Rothoblaas" && x.rada==="VGZ" && x.d===7) : (x.vyrobce==="Würth" && x.rada==="ASSYplus VG 4 CSMP" && (x.d===6 || x.d===8)))).sort((a,b)=>a.L-b.L || a.d-b.d);
@@ -3261,7 +3262,7 @@ function tesCep2Vykres(i, r){
     s+=`<text x="${L[0]}" y="${L[1]}" font-size="${fs*0.95}" fill="${C.dim}" text-anchor="middle"${ED("beta",r.bet)}>β = ${F.n(r.bet,1)}°</text>`; }
   return s+`</svg>`;
 }
-const cepNepouz = i=>{ const u=cepUsp(i.usp); return u===0?["beta","smerV","eT"]:(u===1?["beta","hB1","eT",...(i.smerV===CEP_SMER[1]?[]:["hA","heA"])]:["smerV","hB1","hA","heA"]); };
+const cepNepouz = i=>{ const u=cepUsp(i.usp,i.zat); return u===0?["beta","smerV","eT","zat"]:(u===1?["beta","hB1","eT","zat",...(i.smerV===CEP_SMER[1]?[]:["hA","heA"])]:["smerV","hB1","hA","heA"]); };
 POSUDKY.push({
   id:"tes-cep-dlab",
   kategorie:"tesarske",
@@ -3269,21 +3270,22 @@ POSUDKY.push({
   nazev:"Čep a dlab (2. generace, 11.11.2)",
   volitelne:["FNk","beta","smerV","kc90A","hB1","hA","heA","Lp"],
   nepouzite:i=>["t1v","lg","dh"].concat(cepNepouz(i)),
-  nepouzite0:i=>{ const u=cepUsp(i.usp); return u===0?["beta","smerV","eT"]:(u===1?["beta","hB1","eT",...(i.smerV===CEP_SMER[1]?[]:["hA","heA"])]:["smerV","hB1","hA","heA"]); },
+  nepouzite0:i=>{ const u=cepUsp(i.usp,i.zat); return u===0?["beta","smerV","eT","zat"]:(u===1?["beta","hB1","eT","zat",...(i.smerV===CEP_SMER[1]?[]:["hA","heA"])]:["smerV","hB1","hA","heA"]); },
   titulek:"ČEPOVÝ SPOJ (ČEP A DLAB) – EN 1995-1-1, 2. GENERACE",
   popis:"Podle ČSN EN 1995-1-1:2026, 11.11.2: únosnost čepu F<sub>Rk</sub> = min(smyk v čepovaném prvku B s k<sub>v,n</sub>, k<sub>z</sub>, k<sub>v</sub>; otlačení 1,7 b<sub>ten</sub> l<sub>ten,ef</sub> f<sub>c,90,k</sub>) (11.108), kontrola rozměrů a štípání prvku A s dlabem dle 11.6 (b<sub>ef</sub> = l<sub>ten</sub>).",
   vstupy:[
     {skupina:"Síly ve spoji", polozky:[
+      {k:"zat", sym:"pásek", unit:"", def:CEP_ZAT[0], opts:CEP_ZAT, label:"jen šikmý pásek: pouze tlak (vruty jen konstrukčně, neposuzují se) / tlak a tah (druhá kombinace s tahem, zajištění 1–2 vruty)"},
       {k:"FEk", sym:"F<sub>V,Ed</sub>", unit:"kN", def:2, step:0.1, label:"návrhová posouvající síla kolmo k ose prvku B (u nosníku reakce prvku B)"},
       {k:"FNk", sym:"F<sub>N,Ed</sub>", unit:"kN", def:0, step:0.1, label:"návrhová osová síla v ose prvku B, tlak kladně (tah čep bez dalšího zajištění nepřenese); u pásku „tlak a tah“ kombinace s tlakem"},
     ]},
-    {skupina:"Kombinace s tahem v pásku", jen:i=>cepUsp(i.usp)===3, polozky:[
+    {skupina:"Kombinace s tahem v pásku", jen:i=>cepUsp(i.usp,i.zat)===3, polozky:[
       {k:"FNt", sym:"F<sub>N,t,Ed</sub>", unit:"kN", def:10, step:0.1, label:"návrhová tahová síla v ose pásku (kladně) v kombinaci s tahem, např. sání větru"},
       {k:"FVt", sym:"F<sub>V,t,Ed</sub>", unit:"kN", def:0, step:0.1, label:"posouvající síla kolmo k ose pásku v téže kombinaci (kladně = přitlačuje pásek k líci sloupu)"},
       {k:"ztzT", sym:"trvání", unit:"", def:"krátkodobé", opts:TES_TRV, label:"třída trvání zatížení kombinace s tahem; k<sub>mod</sub> z tab. 5.4 (vítr: krátkodobé / okamžité)"},
     ]},
     {skupina:"Geometrie prvků", polozky:[
-      {k:"usp", sym:"uspořádání", unit:"", def:CEP_USP[0], opts:CEP_USP, label:"nosník do nosníku – posouvající síla podle 11.11.2 (obr. 11.42); sloup / rozpěra kolmo k prvku A (čep v ose B); šikmý pásek do sloupu pod úhlem β (CNC oválný čep a dlab se stěnami kolmo k líci sloupu, střed čepu v ose pásku)"},
+      {k:"usp", sym:"uspořádání", unit:"", def:CEP_USP3[0], opts:CEP_USP3, label:"nosník do nosníku – posouvající síla podle 11.11.2 (obr. 11.42); sloup / rozpěra kolmo k prvku A (čep v ose B); šikmý pásek do sloupu pod úhlem β (CNC oválný čep a dlab se stěnami kolmo k líci sloupu, střed čepu v ose pásku)"},
       {k:"beta", sym:"β", unit:"°", def:45, step:0.5, label:"úhel mezi osou pásku B a osou sloupu A – jen pásek"},
       {k:"smerV", sym:"směr F<sub>V</sub>", unit:"", def:CEP_SMER[0], opts:CEP_SMER, label:"směr posouvající síly vůči vláknům prvku A – jen sloup / rozpěra (např. sloup do vazného trámu v rovině vazby = podél vláken)"},
       {k:"hB", sym:"h<sub>B</sub>", unit:"mm", def:200, label:"průřez prvku B (pásku) – výška h<sub>B</sub>: rozměr průřezu v rovině spoje, kolmo k ose prvku (u nosníku nejvýše 300 mm)"},
@@ -3308,7 +3310,7 @@ POSUDKY.push({
       {k:"lten", sym:"l<sub>ten</sub>", unit:"mm", def:60, label:"délka čepu (u nosníku 15–60 mm); u pásku kolmo k líci sloupu"},
       {k:"bmrt", sym:"b<sub>mrt</sub>", unit:"mm", def:70, label:"hloubka dlabu (≥ l<sub>ten</sub>); u pásku kolmo k líci sloupu"},
     ]},
-    {skupina:"Zajištění proti tahu – vruty", jen:i=>cepUsp(i.usp)===3, polozky:[
+    {skupina:"Zajištění proti tahu – vruty", jen:i=>cepUsp(i.usp,i.zat)===3, polozky:[
       {k:"vyrobce", sym:"výrobce", unit:"", def:"Würth", opts:CEP_VRUT_VYR, label:"celozávitové vruty: Würth ASSYplus VG 4 CSMP Ø6 / Ø8 nebo Rothoblaas VGZ Ø7 (jiné se pro zajištění pásku nenabízejí)"},
       {k:"nv", sym:"n", unit:"", def:"2", opts:["1","2"], label:"počet vrutů vedle sebe v šířce pásku b<sub>B</sub> (1 = v ose pásku; více než 2 se v pásku prakticky nepoužívají)"},
       {k:"Lauto", sym:"délka", unit:"", def:CEP_LAUTO[0], opts:CEP_LAUTO, label:"automaticky = nejkratší vrut, který vyhoví; délka je shora omezena šikmou tloušťkou pásku h<sub>B</sub>/cos β a rozměrem sloupu h<sub>A,n</sub>"},
@@ -3355,7 +3357,7 @@ POSUDKY.push({
     r.FRk = Math.min(r.F1k, r.F2k); r.gov = r.F1k<=r.F2k ? "smyk v čepovaném prvku B" : "otlačení kolmo k vláknům pod čepem";
     r.FRd = i.kmod*r.FRk/TES.gR; r.eta1 = i.FEd/r.FRd;
     /* uspořádání a rozklad sil (Robert 29. 11.) */
-    r.u = cepUsp(i.usp); r.nos = r.u===0; r.pas = r.u>=2; r.tahV = r.u===3;
+    r.u = cepUsp(i.usp,i.zat); r.nos = r.u===0; r.pas = r.u>=2; r.tahV = r.u===3;
     r.bet = r.pas ? Math.min(Math.max(i.beta||90, 10), 90) : 90; const bR=G2.rad(r.bet), sb=Math.sin(bR), cb=Math.cos(bR);
     r.FN = (i.FNk||0)*1000; r.FV = i.FEd;
     if (r.pas){ r.Fn = r.FN*sb + r.FV*cb; r.Ft = Math.abs(r.FN*cb - r.FV*sb); }
@@ -3381,7 +3383,7 @@ POSUDKY.push({
     r.V = r.tahV ? cepTahAuto(i, r, M, MA, fca, sb, cb) : null; if (r.V) r.vrutAuto = r.V.kat ? r.V.kat.label : null;
     /* štípání prvku A (11.6 obdobně) */
     r.stip = null;
-    if (i.hA>0 && i.heA>0 && !(cepUsp(i.usp)>=2 || (cepUsp(i.usp)===1 && i.smerV!==CEP_SMER[1]))){ const s={h:i.hA, he:i.heA, pomer:i.heA/i.hA, bef:i.lten, kmat:MA.sk==="GL"?0.8:0.6, kG:0.05*MA.rho+2, kcon0:1, kcon90:1, gR:MA.gM};
+    if (i.hA>0 && i.heA>0 && !(cepUsp(i.usp,i.zat)>=2 || (cepUsp(i.usp,i.zat)===1 && i.smerV!==CEP_SMER[1]))){ const s={h:i.hA, he:i.heA, pomer:i.heA/i.hA, bef:i.lten, kmat:MA.sk==="GL"?0.8:0.6, kG:0.05*MA.rho+2, kcon0:1, kcon90:1, gR:MA.gM};
       s.zanedb = s.pomer>=0.7 || s.pomer>=1;
       s.FspRd = s.zanedb ? Infinity : i.kmod/s.gR*s.kmat*s.kG*s.bef*s.kcon0*s.kcon90*Math.sqrt(s.he/(1-s.pomer));
       s.eta = s.zanedb ? 0 : (r.nos?i.FEd:r.Ft)/s.FspRd; s.F=(r.nos?i.FEd:r.Ft); r.stip=s; }
@@ -4549,7 +4551,7 @@ function buildForm(){
         if (["vyrobce","vrutkat"].includes(p.k) && state.vals.lg!==undefined){ state.vals.lg=0; state.vals.lgAuto=true; }
         if (p.k==="lg") state.vals.lgAuto=false;  /* jiný vrut → délka závitu znovu z databáze */
         /* čep a dlab: při přepnutí na šikmý pásek výchozí průřez pásku 120/120 a čep 40 × 60 (Robert 30. 11.) */
-        if (p.k==="usp" && state.vals.hAn!==undefined && cepUsp(state.vals.usp)>=2 && Number(state.vals.hB)===200 && Number(state.vals.bB)===120){
+        if (p.k==="usp" && state.vals.hAn!==undefined && cepUsp(state.vals.usp,state.vals.zat)>=2 && Number(state.vals.hB)===200 && Number(state.vals.bB)===120){
           Object.assign(state.vals,{hB:120, bB:120, bten:40, ht:40, eT:0}); ["hB","bB","bten","ht","eT"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; }); }
         if (["vyrobce","vrutkat","td"].includes(p.k) && vrutZKatalogu(state.vals)) ["d","d1","fu","t1","Lh","lg"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; });
       }
