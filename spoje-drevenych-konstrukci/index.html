@@ -2921,7 +2921,7 @@ const TUH_VULE = ["automaticky","0","0,5","1","1,5","2"];
 const TUH_KDEF = {"1":0.6,"2":0.8,"3":2.0};
 function tuhVstupy(sHAn){ return {skupina:"Tuhost spoje – osová pružina pro statický model", polozky:[
   {k:"vule", sym:"u<sub>0</sub>", unit:"mm", def:"automaticky", opts:TUH_VULE, label:"počáteční vůle v kontaktu kolmo k ploše (sesychání, nepřesnost výroby); automaticky = 1 mm bez zajištění, 0 mm u spoje staženého vruty / šroubem / třmenem"},
-  ...(sHAn?[{k:"hAn", sym:"h<sub>A,n</sub>", unit:"mm", def:160, step:10, label:"rozměr prvku A (sloupu) kolmo k líci s osazením – pro účinnou hloubku h<sub>ef</sub> (8.11)"}]:[]),
+  ...(sHAn?[{k:"hAn", sym:"h<sub>A,n</sub>", unit:"mm", def:140, step:10, label:"rozměr prvku A (sloupu) kolmo k líci s osazením – pro účinnou hloubku h<sub>ef</sub> (8.11)"}]:[]),
   {k:"Lp", sym:"L<sub>prut</sub>", unit:"mm", def:0, step:100, label:"délka prutu (pásku, krokve) mezi styčníky – pro náhradní modul E<sub>ef</sub>; 0 = nepočítat"},
   {k:"nsp", sym:"n<sub>spoj</sub>", unit:"", def:"2", opts:["1","2"], label:"počet stejných poddajných spojů na prutu (pro E<sub>ef</sub>; pásek mezi sloupem a vaznicí = 2)"},
 ]}; }
@@ -3004,7 +3004,7 @@ const cepVrutyKat = vyr => VRUTY.filter(x=>x.dd && (vyr==="Rothoblaas" ? (x.vyro
    pro každou délku se hledá nejlepší t1, automaticky nejkratší vyhovující vrut (Robert 30. 11.) */
 function cepTahAuto(i, r, M, MA, fca, sb, cb){
   const vyr = CEP_VRUT_VYR.includes(i.vyrobce) ? i.vyrobce : "Würth", kats=cepVrutyKat(vyr);
-  const t1max = Math.min(i.hB/Math.max(cb,1e-3), 600), hAn=i.hAn||160, t2max=hAn-10;
+  const t1max = Math.min(i.hB/Math.max(cb,1e-3), 600), hAn=i.hAn||140, t2max=hAn-10;
   const zkus = (k, jenGeom=true)=>{ const d=k.d, a=Math.max(4*d, k.L-t2max), b=Math.min(t1max, k.L-4*d); let best=null, any=null;
     const tt=[]; if (a<=b+1e-9){ for (let t=a; t<b; t+=5) tt.push(t); tt.push(b); }
     for (const t1 of tt){ const V=cepTah({...i, vyrobce:vyr, vrutkat:k.label, d:k.d, Lh:k.L, t1v:t1}, r, M, MA, fca, sb, cb);
@@ -3126,12 +3126,12 @@ function cepTah(i, r, M, MA, fca, sb, cb){
 
 function cepTuhost(i, r, M, MA){
   if (!(r.Ac>0)) return null;
-  const hefA=Math.min(0.4*(i.hAn||160),140), hefB=i.Lp>0?Math.min(0.4*i.Lp,140):140;
+  const hefA=Math.min(0.4*(i.hAn||140),140), hefB=i.Lp>0?Math.min(0.4*i.Lp,140):140;
   const lA=i.hB/Math.sin(r.bet*Math.PI/180), t15=Math.tan(15*Math.PI/180);
   const kefA=((i.bB+2*hefA*t15)/i.bB)*((lA+2*hefA)/lA);
   const P={nazev:"Osazení prvku B na líci prvku A", A:r.Ac, th:90-r.bet, tecna:"čep", cl:[
     {nazev:"prvek A (sloup) – kolmo k vláknům", zk:"A", E0:MA.E0, E90:MA.E90, a:90, hef:hefA, kef:kefA,
-      hefTxt:`h<sub>ef</sub> = min(0,4 h<sub>A,n</sub>; 140) = min(0,4 · ${F.n(i.hAn||160,0)}; 140) = ${F.n(hefA,0)} mm (8.11)`,
+      hefTxt:`h<sub>ef</sub> = min(0,4 h<sub>A,n</sub>; 140) = min(0,4 · ${F.n(i.hAn||140,0)}; 140) = ${F.n(hefA,0)} mm (8.11)`,
       aefTxt:`(b<sub>B</sub> + 2 h<sub>ef</sub> tan 15°)(h<sub>B</sub>/sin β + 2 h<sub>ef</sub> tan 45°) · A/(b<sub>B</sub> h<sub>B</sub>/sin β)`},
     {nazev:`prvek B (${r.pas?"pásek":"čepovaný prvek"}) – ${90-r.bet<0.5?"podél vláken":`${F.n(90-r.bet,1)}° k vláknům`}`, zk:"B", E0:M.E0, E90:M.E90, a:90-r.bet, hef:hefB, kef:1,
       hefTxt:i.Lp>0?`h<sub>ef</sub> = min(0,4 L<sub>prut</sub>; 140) = ${F.n(hefB,0)} mm`:"h<sub>ef</sub> = 140 mm (dlouhý prut, (8.11))"},
@@ -4472,6 +4472,9 @@ function buildForm(){
         }
         if (["vyrobce","vrutkat"].includes(p.k) && state.vals.lg!==undefined){ state.vals.lg=0; state.vals.lgAuto=true; }
         if (p.k==="lg") state.vals.lgAuto=false;  /* jiný vrut → délka závitu znovu z databáze */
+        /* čep a dlab: při přepnutí na šikmý pásek výchozí průřez pásku 120/120 a čep 40 × 60 (Robert 30. 11.) */
+        if (p.k==="usp" && state.vals.hAn!==undefined && cepUsp(state.vals.usp)>=2 && Number(state.vals.hB)===200 && Number(state.vals.bB)===120){
+          Object.assign(state.vals,{hB:120, bB:120, bten:40, ht:60}); ["hB","bB","bten","ht"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; }); }
         if (["vyrobce","vrutkat","td"].includes(p.k) && vrutZKatalogu(state.vals)) ["d","d1","fu","t1","Lh","lg"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; });
       }
       if (state.vals.katalog!==undefined){
