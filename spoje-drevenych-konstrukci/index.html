@@ -3164,7 +3164,7 @@ function cepTuhost(i, r, M, MA){
 function tesCep2Vykres(i, r){
   const C=TES.C, ED=TES.svg.ed, b=G2.rad(r.bet), u=[Math.cos(b), -Math.sin(b)], n=[Math.sin(b), Math.cos(b)];
   const hB=i.hB, ht=i.ht, lt=i.lten, bm=Math.max(i.bmrt, lt), pas=r.u>=2;
-  const HA=Math.max(hB*1.3, 160), LB0=pas?Math.max(1.8*hB, 260):Math.max(2.2*hB, 320);
+  const HA=pas ? (i.hAn||140) : Math.max(hB*1.3, 160), LB0=pas?Math.max(1.8*hB, 260):Math.max(2.2*hB, 320);
   const LB = r.V ? Math.max(LB0, -hB*Math.cos(G2.rad(r.bet))/(2*Math.sin(G2.rad(r.bet))) + r.V.t1/Math.sin(G2.rad(r.bet)) + 1.2*hB) : LB0;
   /* lokální souřadnice: líc A je osa x (y = 0), A pod ní, osa B prochází počátkem ve směru u */
   const add=(A,v,t)=>[A[0]+v[0]*t, A[1]+v[1]*t];
@@ -3203,6 +3203,7 @@ function tesCep2Vykres(i, r){
   { const C1=add([0,0],u,LB), A=add(C1,n,hB/2), B=add(C1,n,-hB/2); s+=dimL(A,B,fs*1.6,`h${sub("B")} = ${F.n(hB,0)}`,ED("hB",hB)); }
   { const A=add(T1,u,-lt), B=add(T2,u,-lt); s+=dimL(A,B,(bm-lt)+fs*2.5,`h${sub("t")} = ${F.n(ht,0)}`,ED("ht",ht)); }
   { const A=T1, B=add(T1,u,-lt); s+=dimL(A,B,(hB-ht)/2+fs*2.5,`l${sub("ten")} = ${F.n(lt,0)}`,ED("lten",lt)); }
+  if (pas){ const A=[XA1,0], B=[XA1,HA]; s+=dimL(A,B,fs*2.2,`h${sub("A,n")} = ${F.n(HA,0)}`,ED("hAn",HA)); }
   { const A=T1, B=add(T1,u,-bm); s+=dimL(A,B,(hB-ht)/2+fs*6.5,`b${sub("mrt")} = ${F.n(i.bmrt,0)}`,ED("bmrt",i.bmrt)); }
   if (r.V){ /* 2 vruty vedle sebe, osa kolmo k líci sloupu */
     const t1=r.V.t1, t2=r.V.t2, xm=E1[0] + t1*Math.cos(b)/Math.sin(b);
@@ -3247,6 +3248,8 @@ POSUDKY.push({
       {k:"smerV", sym:"směr F<sub>V</sub>", unit:"", def:CEP_SMER[0], opts:CEP_SMER, label:"směr posouvající síly vůči vláknům prvku A – jen sloup / rozpěra (např. sloup do vazného trámu v rovině vazby = podél vláken)"},
       {k:"hB", sym:"h<sub>B</sub>", unit:"mm", def:200, label:"průřez prvku B (pásku) – výška h<sub>B</sub>: rozměr průřezu v rovině spoje, kolmo k ose prvku (u nosníku nejvýše 300 mm)"},
       {k:"bB", sym:"b<sub>B</sub>", unit:"mm", def:120, label:"průřez prvku B (pásku) – šířka b<sub>B</sub>: rozměr průřezu kolmo k rovině spoje (pásek 120/120 → h<sub>B</sub> = b<sub>B</sub> = 120)"},
+      {k:"hAn", sym:"h<sub>A,n</sub>", unit:"mm", def:140, step:10, label:"průřez prvku A (sloupu) – rozměr kolmo k líci s dlabem (v rovině spoje); omezuje vnik vrutů a určuje h<sub>ef</sub> (8.11) pro tuhost"},
+      {k:"bA", sym:"b<sub>A</sub>", unit:"mm", def:140, step:10, label:"průřez prvku A (sloupu) – šířka kolmo k rovině spoje (sloup 140/140 → h<sub>A,n</sub> = b<sub>A</sub> = 140)"},
       {k:"hA", sym:"h<sub>A</sub>", unit:"mm", def:280, label:"výška prvku A s dlabem ve směru síly (pro štípání; 0 = neposuzovat)"},
       {k:"heA", sym:"h<sub>e,A</sub>", unit:"mm", def:140, label:"vzdálenost zatížené (spodní) plochy dlabu od zatíženého okraje prvku A, obr. 11.42"},
     ]},
@@ -3279,7 +3282,7 @@ POSUDKY.push({
       {k:"t1v", sym:"t<sub>1</sub>", unit:"mm", def:80, step:5, label:"délka vrutu v pásku od hlavy k líci sloupu (vrut kolmo k líci sloupu); t<sub>2</sub> = L − t<sub>1</sub> je vnik do sloupu"},
       {k:"ev", sym:"e", unit:"mm", def:0, step:1, label:"vzdálenost osy vrutu od boku pásku (2 vruty vedle sebe v šířce b<sub>B</sub>); 0 = b<sub>B</sub>/4"},
     ]},
-    tuhVstupy(true),
+    tuhVstupy(false),
   ],
   poznamky:[
     "Podle 11.11.2 se pravidla použijí pro podpory výšky do 300 mm. Síla x od působiště reakce k rohu zářezu se uvažuje x = l<sub>ten</sub>/2 (reakce uprostřed délky čepu) a musí platit x ≤ 0,4 h<sub>B</sub>.",
@@ -3357,6 +3360,7 @@ POSUDKY.push({
     K.push({txt:"l<sub>ten</sub> ≤ b<sub>mrt</sub>", val:`${n0(i.lten)} ≤ ${n0(i.bmrt)} mm`, ok:i.lten<=i.bmrt+1e-9});
     K.push({txt:"x = l<sub>ten</sub>/2 ≤ 0,4 h<sub>B</sub>", val:`${n0(r.x)} ≤ ${n0(0.4*i.hB)} mm`, ok:r.x<=0.4*i.hB+1e-9});
     K.push({txt:"b<sub>ten</sub> ≤ b<sub>B</sub>", val:`${n0(i.bten)} ≤ ${n0(i.bB)} mm`, ok:i.bten<=i.bB+1e-9});
+    K.push({txt:"b<sub>B</sub> ≤ b<sub>A</sub> (pásek nepřesahuje šířku sloupu)", val:`${n0(i.bB)} ≤ ${n0(i.bA||140)} mm`, ok:i.bB<=(i.bA||140)+1e-9});
     if (r.FN<0) K.push({txt:"tlak v osazení (tah čep bez zajištění nepřenese)", val:`F<sub>N,Ed</sub> = ${F.kN(r.FN)} kN (tah)`, ok:false});
     }
     r.K=K; r.geomOk=K.every(k=>k.ok);
@@ -3377,6 +3381,7 @@ POSUDKY.push({
        : `<p class="note-p">F<sub>n</sub> = F<sub>N,Ed</sub> = ${F.kN(r.Fn)} kN přenáší osazení prvku B na líci A, F<sub>t</sub> = F<sub>V,Ed</sub> = ${F.kN(r.Ft)} kN přenáší čep${r.nos?" podle 11.11.2":` (${r.podel?"podél":"kolmo k"} vláknům A)`}.</p>`)},
     {id:"geom", nazev:"Geometrie prvků a spoje", tisk:true, html:({i,r})=>F.tbl([
       ["h<sub>B</sub>",F.n(i.hB,0),"mm","výška čepovaného prvku B",1],["b<sub>B</sub>",F.n(i.bB,0),"mm","šířka prvku B",1],
+       ...(r.u>=2?[["h<sub>A,n</sub> / b<sub>A</sub>",`${F.n(i.hAn||140,0)} / ${F.n(i.bA||140,0)}`,"mm","průřez prvku A (sloupu): kolmo k líci s dlabem / šířka",1]]:[]),
       ...(r.nos?[["h<sub>B1</sub>",F.n(i.hB1,0),"mm","výška pod čepem",1]]:[]),["h<sub>t</sub>",F.n(i.ht,0),"mm","výška čepu",1],
       ...(r.nos?[["h<sub>B2</sub>",F.n(r.hB2,0),"mm","výška nad čepem = h<sub>B</sub> − h<sub>B1</sub> − h<sub>t</sub>"],
       ["h<sub>e,B</sub>",F.n(r.heB,0),"mm","od zatížené plochy čepu k hornímu okraji B = h<sub>t</sub> + h<sub>B2</sub>"]]:[]),
