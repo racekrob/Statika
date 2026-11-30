@@ -3165,6 +3165,27 @@ function cepTuhost(i, r, M, MA){
     sroub={K:2*K1v, th:90-r.bet, html:hh}; }
   return tesTuhost({plochy:[P], u0:U.u0, u0Txt:U.txt, FN:Math.max(r.FN,0), kdef, tp:i.tp, sroub, L:i.Lp||0, Abar:i.bB*i.hB, E0bar:M.E0, nsp:parseInt(i.nsp||"2")});
 }
+function tesCepLic(i, r){
+  const C=TES.C, ED=TES.svg.ed, sb=Math.sin(G2.rad(r.bet)), bA=Math.max(i.bA||140, i.bB), bB=i.bB, lc=i.hB/sb, xc=-(i.eT||0), ht=i.ht, bt=i.bten;
+  const H=lc+1.2*i.hB, fs=H/26, sw=fs/7, y=x=>-x;   /* svisle podél sloupu, nahoru = +x jako v bočním pohledu */
+  const vb=[-bA/2-fs*5, -H/2-fs*2, bA+fs*10, H+fs*5];
+  let o=`<svg viewBox="${vb.join(" ")}" style="width:100%;max-height:440px" font-family="Inter,Arial,sans-serif">`;
+  o+=`<rect x="${-bA/2}" y="${-H/2}" width="${bA}" height="${H}" fill="${C.wood2}" stroke="${C.woodS}" stroke-width="${sw}"/>`;
+  o+=`<rect x="${-bB/2}" y="${y(lc/2)}" width="${bB}" height="${lc}" fill="${C.wood}" fill-opacity="0.45" stroke="${C.woodS}" stroke-width="${sw*0.8}" stroke-dasharray="${fs*0.6},${fs*0.35}"/>`;
+  const rr=Math.min(bt,ht)/2;
+  o+=`<rect x="${-bt/2}" y="${y(xc+ht/2)}" width="${bt}" height="${ht}" rx="${rr}" ry="${rr}" fill="#fff" fill-opacity="0.6" stroke="${C.woodS}" stroke-width="${sw*1.2}"/>`;
+  if (r.V){ const ym=y(r.V.xm), e=r.V.e, k=fs*0.5;
+    [-bB/2+e, bB/2-e].forEach(x=>{ o+=`<circle cx="${x}" cy="${ym}" r="${r.V.d/2}" fill="#9aa0a6" stroke="#4a4f55" stroke-width="${sw*0.6}"/><path d="M${x-k},${ym} H${x+k} M${x},${ym-k} V${ym+k}" stroke="#4a4f55" stroke-width="${sw*0.5}"/>`; }); }
+  const dim=(x1,y1,x2,y2,lab,e,svis)=>{ const t=fs*0.4; return `<g stroke="${C.dim}" stroke-width="${fs/9}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`+(svis?`<line x1="${x1-t}" y1="${y1}" x2="${x1+t}" y2="${y1}"/><line x1="${x2-t}" y1="${y2}" x2="${x2+t}" y2="${y2}"/>`:`<line x1="${x1}" y1="${y1-t}" x2="${x1}" y2="${y1+t}"/><line x1="${x2}" y1="${y2-t}" x2="${x2}" y2="${y2+t}"/>`)+`</g>`+
+    `<text x="${svis?x1+fs*0.5:(x1+x2)/2}" y="${svis?(y1+y2)/2+fs*0.3:y1-fs*0.4}" font-size="${fs*0.9}" fill="${C.dim}" text-anchor="${svis?"start":"middle"}"${e}>${lab}</text>`; };
+  const sub=t=>`<tspan font-size="${fs*0.7}" dy="${fs*0.3}">${t}</tspan>`;
+  o+=dim(-bt/2, y(xc+ht/2)-fs*1.2, bt/2, y(xc+ht/2)-fs*1.2, `b${sub("ten")} = ${F.n(bt,0)}`, ED("bten",bt));
+  o+=dim(bA/2+fs*1.2, y(xc+ht/2), bA/2+fs*1.2, y(xc-ht/2), `h${sub("t")} = ${F.n(ht,0)}`, ED("ht",ht), true);
+  o+=dim(-bB/2, y(lc/2)-fs*1.0, bB/2, y(lc/2)-fs*1.0, `b${sub("B")} = ${F.n(bB,0)}`, ED("bB",bB));
+  o+=dim(-bA/2, H/2+fs*1.6, bA/2, H/2+fs*1.6, `b${sub("A")} = ${F.n(i.bA||140,0)}`, ED("bA",i.bA||140));
+  o+=`<text x="${-bA/2+fs*0.5}" y="${-H/2+fs*1.3}" font-size="${fs}" fill="${C.woodS}">líc sloupu</text>`;
+  return o+`</svg>`;
+}
 /* čep v ose prvku B: sloup / rozpěra kolmo k A, šikmý pásek do sloupu (Robert 29. 11.) */
 function tesCep2Vykres(i, r){
   const C=TES.C, ED=TES.svg.ed, b=G2.rad(r.bet), u=[Math.cos(b), -Math.sin(b)], n=[Math.sin(b), Math.cos(b)];
@@ -3511,7 +3532,7 @@ POSUDKY.push({
       (r.stip&&!r.stip.zanedb?`<tr><td>štípání prvku A (11.6)</td><td class="v">${F.n(r.stip.eta*100,0)} %</td></tr>`:"")+
       (r.V?`<tr><td colspan="2"><b>kombinace s tahem</b></td></tr>`+(r.V.Fn>0?`<tr><td>osazení</td><td class="v">${F.n(Math.max(r.V.etaNA,r.V.etaNB)*100,0)} %</td></tr>`:"")+`<tr><td>2 vruty – osová síla F<sub>ax,Ed</sub> = ${F.kN(r.V.FaxEd)} kN, F<sub>ax,Rd</sub> = ${F.kN(r.V.FaxRd)} kN (11.20)</td><td class="v">${F.n(r.V.etaAx0*100,0)} %</td></tr><tr><td>2 vruty – boční síla F<sub>t</sub> = ${F.kN(r.V.FvEd)} kN, F<sub>v,Rd</sub> = ${F.kN(r.V.FvRd)} kN (11.14)</td><td class="v">${F.n(r.V.etaV0*100,0)} %</td></tr><tr><td>2 vruty – interakce (11.22), p = ${F.n(r.V.p,1)}</td><td class="v">${F.n(r.V.etaAx*100,0)} %</td></tr>`:"")+`</tbody></table>`+
       `<p style="margin:8px 0 0">Rozměry čepu: ${r.geomOk?"vyhovují":"<b>NEVYHOVUJÍ</b> – viz kontrola rozměrů"}. Celkové využití ${F.n(r.eta*100,0)} % ${F.pass(r.ok)}</p>`},
-    {id:"nahled", nazev:"Náhled spoje", tisk:true, vysledek:true, html:({i,r})=>(r.nos?tesCepVykres(i,r):tesCep2Vykres(i,r))+`<p class="note-p">Schematický boční pohled${r.nos?" podle obr. 11.42":` – ${i.usp}; čep a dlab skryté (čárkovaně)`}, kóty v mm.</p>`},
+    {id:"nahled", nazev:"Náhled spoje", tisk:true, vysledek:true, html:({i,r})=>(r.nos?tesCepVykres(i,r):(r.pas?`<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:3;min-width:0">${tesCep2Vykres(i,r)}</div><div style="flex:1.3;min-width:0">${tesCepLic(i,r)}<p class="note-p" style="text-align:center;margin-top:2px">pohled na líc sloupu s oválným dlabem</p></div></div>`:tesCep2Vykres(i,r)))+`<p class="note-p">Schematický boční pohled${r.nos?" podle obr. 11.42":` – ${i.usp}; čep a dlab skryté (čárkovaně)`}, kóty v mm.</p>`},
   ],
 });
 
