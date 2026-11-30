@@ -3007,6 +3007,7 @@ function cepTahAuto(i, r, M, MA, fca, sb, cb){
   const t1max = Math.min(i.hB/Math.max(cb,1e-3), 600), hAn=i.hAn||140, t2max=hAn-10;
   const zkus = (k, jenGeom=true)=>{ const d=k.d, a=Math.max(4*d, k.L-t2max), b=Math.min(t1max, k.L-4*d); let best=null, any=null;
     const tt=[]; if (a<=b+1e-9){ for (let t=a; t<b; t+=5) tt.push(t); tt.push(b); }
+    if (i.xv>0){ tt.length=0; tt.push(i.xv*sb/Math.max(cb,1e-3)); }
     for (const t1 of tt){ const V=cepTah({...i, vyrobce:k.vyrobce, vrutkat:k.label, d:k.d, Lh:k.L, t1v:t1}, r, M, MA, fca, sb, cb);
       V.geomOk = V.K.every(q=>q.ok);
       if (V.geomOk && (!best || V.etaAx<best.etaAx-1e-9)) best=V;
@@ -3018,7 +3019,7 @@ function cepTahAuto(i, r, M, MA, fca, sb, cb){
     if (!V && !max){ const vyr2=CEP_VRUT_VYR.find(x=>x!==vyr), kats2=cepVrutyKat(vyr2);
       for (const k of kats2){ const W=zkus(k); if (!W) continue; W.jinyVyr=vyr2; if (!max || W.etaAx<max.etaAx) max=W; if (W.etaAx<=1+1e-9){ V=W; break; } }
       if (max) max.jinyTxt=`vruty ${vyr} nelze umístit podle tab. 11.22 – použit ${max.kat?max.kat.label:vyr2} (${vyr2})`; }
-    if (!V && !max){ for (const k of kats){ const W=zkus(k,false); if (W && (!max || W.K.filter(q=>q.ok).length>max.K.filter(q=>q.ok).length)) max=W; } V=max; V && (V.geomTxt="vruty nelze umístit podle tab. 11.22 – viz kontrola rozměrů"); }
+    if (!V && !max){ for (const k of kats){ const W=zkus(k,false); const nk=X=>X.K.filter(q=>q.ok).length; if (W && (!max || nk(W)>nk(max) || (nk(W)===nk(max) && W.etaAx<max.etaAx))) max=W; } V=max; V && (V.geomTxt="vruty nelze umístit podle tab. 11.22 – viz kontrola rozměrů"); }
     V = V || max; }
   else { sel = kats.find(x=>x.label===i.vrutkat) || kats[Math.floor(kats.length/2)];
     V = zkus(sel,false) || cepTah({...i, vyrobce:vyr, vrutkat:sel.label, d:sel.d, Lh:sel.L, t1v:Math.min(t1max, sel.L-4*sel.d)}, r, M, MA, fca, sb, cb); }
@@ -3179,11 +3180,12 @@ function tesCepLic(i, r){
   const dim=(x1,y1,x2,y2,lab,e,svis)=>{ const t=fs*0.4; return `<g stroke="${C.dim}" stroke-width="${fs/9}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`+(svis?`<line x1="${x1-t}" y1="${y1}" x2="${x1+t}" y2="${y1}"/><line x1="${x2-t}" y1="${y2}" x2="${x2+t}" y2="${y2}"/>`:`<line x1="${x1}" y1="${y1-t}" x2="${x1}" y2="${y1+t}"/><line x1="${x2}" y1="${y2-t}" x2="${x2}" y2="${y2+t}"/>`)+`</g>`+
     `<text x="${svis?x1+fs*0.5:(x1+x2)/2}" y="${svis?(y1+y2)/2+fs*0.3:y1-fs*0.4}" font-size="${fs*0.9}" fill="${C.dim}" text-anchor="${svis?"start":"middle"}"${e}>${lab}</text>`; };
   const sub=t=>`<tspan font-size="${fs*0.7}" dy="${fs*0.3}">${t}</tspan>`;
-  o+=dim(-bt/2, y(xc+ht/2)-fs*1.2, bt/2, y(xc+ht/2)-fs*1.2, `b${sub("ten")} = ${F.n(bt,0)}`, ED("bten",bt));
+  o+=dim(-bt/2, y(xc-ht/2)+fs*1.6, bt/2, y(xc-ht/2)+fs*1.6, `b${sub("ten")} = ${F.n(bt,0)}`, ED("bten",bt));
   o+=dim(bA/2+fs*1.2, y(xc+ht/2), bA/2+fs*1.2, y(xc-ht/2), `h${sub("t")} = ${F.n(ht,0)}`, ED("ht",ht), true);
   o+=dim(-bB/2, y(lc/2)-fs*1.0, bB/2, y(lc/2)-fs*1.0, `b${sub("B")} = ${F.n(bB,0)}`, ED("bB",bB));
   o+=dim(-bA/2, H/2+fs*1.6, bA/2, H/2+fs*1.6, `b${sub("A")} = ${F.n(i.bA||140,0)}`, ED("bA",i.bA||140));
   o+=`<text x="${-bA/2+fs*0.5}" y="${-H/2+fs*1.3}" font-size="${fs}" fill="${C.woodS}">líc sloupu</text>`;
+  if (r.V){ const ym=y(r.V.xm), xl=-bA/2-fs*1.2, t=fs*0.4; o+=`<g stroke="${C.dim}" stroke-width="${fs/9}"><line x1="${xl}" y1="${y(-lc/2)}" x2="${xl}" y2="${ym}"/><line x1="${xl-t}" y1="${y(-lc/2)}" x2="${xl+t}" y2="${y(-lc/2)}"/><line x1="${xl-t}" y1="${ym}" x2="${xl+t}" y2="${ym}"/></g><text x="${xl-fs*0.4}" y="${(y(-lc/2)+ym)/2+fs*0.3}" font-size="${fs*0.9}" fill="${C.dim}" text-anchor="end"${ED("xv",Math.round(r.V.xm+lc/2))}>a${sub("v")} = ${F.n(r.V.xm+lc/2,0)}</text>`; }
   return o+`</svg>`;
 }
 /* čep v ose prvku B: sloup / rozpěra kolmo k A, šikmý pásek do sloupu (Robert 29. 11.) */
@@ -3241,6 +3243,7 @@ function tesCep2Vykres(i, r){
   { const A=T1, B=add(T1,u,-bm); s+=dimL(A,B,(hB-ht)/2+fs*6.5,`b${sub("mrt")} = ${F.n(i.bmrt,0)}`,ED("bmrt",i.bmrt)); } }
   if (r.V){ /* 2 vruty vedle sebe, osa kolmo k líci sloupu */
     const t1=r.V.t1, t2=r.V.t2, xm=E1[0] + t1*Math.cos(b)/Math.sin(b);
+    s+=dimL([E1[0],HA+fs*2],[xm,HA+fs*2],0,`a${sub("v")} = ${F.n(xm-E1[0],0)}`,ED("xv",Math.round(xm-E1[0])));
     const a=T([xm,-t1]), c=T([xm,t2]);
     s+=vrutSvg({kat:r.V.kat, d:r.V.d, L:r.V.L, b:r.V.bz, druh:"dd", x:a[0], y:a[1], ang:Math.atan2(c[1]-a[1], c[0]-a[0])*180/Math.PI, sw:fs*0.05});
     const tx=T([xm+fs*2.4,-t1]); s+=`<text x="${tx[0]}" y="${tx[1]}" font-size="${fs*0.9}" fill="#4a4f55">2 vruty ${r.V.kat?r.V.kat.label:`${F.n(r.V.d,0)} × ${F.n(r.V.L,0)}`}</text>`;
@@ -3315,7 +3318,8 @@ POSUDKY.push({
       {k:"kscrew", sym:"k<sub>screw</sub>", unit:"", def:8.2, step:0.1, label:"součinitel vrutu pro vytažení (tab. 11.2 (4))"},
       {k:"dh", sym:"d<sub>h</sub>", unit:"mm", def:0, step:0.5, label:"průměr hlavy; 0 = podle databáze / odhad podle tvaru hlavy"},
       {k:"t1v", sym:"t<sub>1</sub>", unit:"mm", def:80, step:5, label:"délka vrutu v pásku od hlavy k líci sloupu (vrut kolmo k líci sloupu); t<sub>2</sub> = L − t<sub>1</sub> je vnik do sloupu"},
-      {k:"ev", sym:"e", unit:"mm", def:0, step:1, label:"vzdálenost osy vrutu od boku pásku (2 vruty vedle sebe v šířce b<sub>B</sub>); 0 = b<sub>B</sub>/4"},
+      {k:"ev", sym:"e", unit:"mm", def:0, step:1, label:"v půdorysu: vzdálenost osy vrutu od boku pásku (2 vruty vedle sebe v šířce b<sub>B</sub>); 0 = automaticky podle tab. 11.22"},
+      {k:"xv", sym:"a<sub>v</sub>", unit:"mm", def:0, step:5, label:"po výšce sloupu: vzdálenost osy vrutů na líci sloupu od dolního okraje průniku pásku se sloupem; určuje t<sub>1</sub> = a<sub>v</sub> tan β; 0 = automaticky (největší únosnost)"},
     ]},
     tuhVstupy(false),
   ],
