@@ -3028,7 +3028,7 @@ function cepTahAuto(i, r, M, MA, fca, sb, cb){
   V.K.push({txt:`vrut: hlava na líci pásku, t<sub>1</sub> ≤ h<sub>B</sub>/cos β, vnik t<sub>2</sub> ≤ h<sub>A,n</sub> − 10 mm (L ≤ ${F.n(V.Lmax,0)} mm)`, val:`L = ${F.n(V.L,0)} mm, t<sub>1</sub> = ${F.n(V.t1,0)} ≤ ${F.n(t1max,0)}, t<sub>2</sub> = ${F.n(V.t2,0)} ≤ ${F.n(t2max,0)} mm`, ok:V.t1<=t1max+1e-6 && V.t2<=t2max+1e-6});
   if (auto && V.etaAx>1) V.autoTxt = V.geomTxt || "žádná délka nevyhoví – použit vrut s nejmenším využitím";
   if (V.jinyTxt) V.autoTxt = V.jinyTxt + (V.autoTxt ? "; "+V.autoTxt : "");
-  if (V.a2 < V.T22.a2*V.d-1e-9 && i.bB < 2*V.T22.a4*V.d+V.T22.a2*V.d) V.autoTxt = `pásek b<sub>B</sub> = ${F.n(i.bB,0)} mm je užší než 2 · ${V.T22.a4}d + ${V.T22.a2}d = ${F.n((2*V.T22.a4+V.T22.a2)*V.d,0)} mm – 2 vruty Ø${F.n(V.d,0)} se nevejdou`+(vyr==="Würth"?", zvolte Rothoblaas VGZ Ø7":"");
+  if (V.a2 < V.T22.a2*V.d-1e-9 && i.bB < 2*V.T22.a4*V.d+V.T22.a2*V.d) V.autoTxt = `pásek b<sub>B</sub> = ${F.n(i.bB,0)} mm je užší než 2 · ${V.T22.a4}d + ${V.T22.a2}d = ${F.n((2*V.T22.a4+V.T22.a2)*V.d,0)} mm – ${V.n} vruty Ø${F.n(V.d,0)} se nevejdou`+(vyr==="Würth"?", zvolte Rothoblaas VGZ Ø7":"");
   return V;
 }
 function tesCepVykres(i, r){
@@ -3077,7 +3077,7 @@ function cepTah(i, r, M, MA, fca, sb, cb){
   /* vruty */
   vrutZKatalogu(i); const kat=vrutKat(i); V.kat=kat;
   const etaV = (i.vlastn!=="dle normy" && kat && kat.etaVal) ? kat.etaVal : null; V.etaV=etaV;
-  const d=i.d, L=i.Lh; V.d=d; V.L=L; V.n=2; V.nef=2;
+  const d=i.d, L=i.Lh; V.d=d; V.L=L; V.n=Math.min(Math.max(parseInt(i.nv||"2")||2,1),3); V.nef=V.n;
   V.t1 = Math.min(Math.max(i.t1v||0,0), L); V.t2 = L - V.t1;
   V.epsA = 90; V.epsB = 90 - r.bet;
   V.d1 = i.d1>0 ? i.d1 : G2.d1ratio(d)*d; V.fu = parseFloat(i.fu);
@@ -3118,8 +3118,11 @@ function cepTah(i, r, M, MA, fca, sb, cb){
   V.etaTA = V.etaTB = V.etaTV = 0;
   /* rozmístění tab. 11.22 */
   const T22 = V.d1<=6 ? {a1:7,a2:5,a3:10,a4:4,txt:"nepředvrtané vruty, d<sub>1</sub> ≤ 6 mm"} : {a1:5,a2:2.5,a3:10,a4:2,txt:"předvrtané vruty, d<sub>1</sub> &gt; 6 mm"}; V.T22=T22;
-  V.e = i.ev>0 ? i.ev : Math.max(T22.a4*d, Math.min(i.bB/4, (i.bB-T22.a2*d)/2)); V.a2 = i.bB - 2*V.e;
-  V.cPl = (i.bB - i.bten)/2 - V.e; V.vedle = V.cPl >= T22.a4*d - 1e-9;   /* v půdorysu vedle dlabu */
+  if (V.n===1){ V.e = i.bB/2; V.a2 = Infinity; }
+  else if (V.n===2){ V.e = i.ev>0 ? i.ev : Math.max(T22.a4*d, Math.min(i.bB/4, (i.bB-T22.a2*d)/2)); V.a2 = i.bB - 2*V.e; }
+  else { V.e = i.ev>0 ? i.ev : Math.max(T22.a4*d, Math.min(i.bB/6, (i.bB-2*T22.a2*d)/2)); V.a2 = (i.bB - 2*V.e)/2; }
+  V.ys = V.n===1 ? [0] : (V.n===2 ? [-i.bB/2+V.e, i.bB/2-V.e] : [-i.bB/2+V.e, 0, i.bB/2-V.e]);   /* polohy v půdorysu od osy pásku */
+  V.cPl = (i.bB - i.bten)/2 - V.e; V.vedle = V.n===2 && V.cPl >= T22.a4*d - 1e-9;   /* v půdorysu vedle dlabu */
   const sbt=Math.max(sb,1e-6), cbt=Math.max(cb,1e-6);
   V.xm = -i.hB/(2*sbt) + V.t1*cbt/sbt; V.xT2 = i.ht/2 - (i.eT||0);              /* osa vrutu na líci sloupu, konec čepu (od osy pásku) */
   V.a3B = V.t1/(2*sbt); V.a4B = Math.min(V.t1/2*cbt, i.hB - V.t1/2*cbt);   /* těžiště závitu v pásku: od čela podél vláken, od líců */
@@ -3127,8 +3130,8 @@ function cepTah(i, r, M, MA, fca, sb, cb){
   V.skrzCep = false; V.dF = i.hB - V.t1*cbt;   /* osa vrutu v líci sloupu – kolmá vzdálenost od protější hrany pásku */
   const n0=x=>F.n(x,0), dd=k=>F.n(k*d,0), tk=k=>(k===2.5?"2,5":k)+"d";
   V.K = [
-    {txt:`vrut: vzdálenost od boku pásku e ≥ a<sub>4,ct</sub> = ${tk(T22.a4)} (tab. 11.22)`, val:`${n0(V.e)} ≥ ${dd(T22.a4)} mm`, ok:V.e>=T22.a4*d-1e-9},
-    {txt:`vruty: rozteč b<sub>B</sub> − 2e ≥ a<sub>2,ct</sub> = ${tk(T22.a2)}`, val:`${n0(V.a2)} ≥ ${dd(T22.a2)} mm`, ok:V.a2>=T22.a2*d-1e-9},
+    {txt:`vrut: vzdálenost ${V.n===1?"(v ose pásku) ":""}od boku pásku e ≥ a<sub>4,ct</sub> = ${tk(T22.a4)} (tab. 11.22)`, val:`${n0(V.e)} ≥ ${dd(T22.a4)} mm`, ok:V.e>=T22.a4*d-1e-9},
+    ...(V.n>1?[{txt:`vruty: rozteč ${V.n===2?"b<sub>B</sub> − 2e":"(b<sub>B</sub> − 2e)/2"} ≥ a<sub>2,ct</sub> = ${tk(T22.a2)}`, val:`${n0(V.a2)} ≥ ${dd(T22.a2)} mm`, ok:V.a2>=T22.a2*d-1e-9}]:[]),
     {txt:`vrut v pásku: těžiště závitu od čela pásku podél vláken t<sub>1</sub>/(2 sin β) ≥ a<sub>3,ct</sub> = ${tk(T22.a3)}`, val:`${n0(V.a3B)} ≥ ${dd(T22.a3)} mm`, ok:V.a3B>=T22.a3*d-1e-9},
     {txt:`vrut v pásku: těžiště závitu od líců pásku ≥ a<sub>4,ct</sub> = ${tk(T22.a4)}`, val:`${n0(V.a4B)} ≥ ${dd(T22.a4)} mm`, ok:V.a4B>=T22.a4*d-1e-9},
     {txt:`vrut: osa v líci sloupu (výstup z pásku) od hrany pásku h<sub>B</sub> − t<sub>1</sub> cos β ≥ a<sub>4,ct</sub> = ${tk(T22.a4)}`, val:`${n0(V.dF)} ≥ ${dd(T22.a4)} mm`, ok:V.dF>=T22.a4*d-1e-9},
@@ -3162,8 +3165,8 @@ function cepTuhost(i, r, M, MA){
     let hh = F.eq("K<sub>w,A</sub>","2 d<sup>0,6</sup> l<sub>w</sub><sup>0,6</sup> ρ<sub>mean,A</sub><sup>0,9</sup>",`2 · ${F.v(d,1)}<sup>0,6</sup> · ${F.v(lw2,0)}<sup>0,6</sup> · ${F.v(MA.rhom,0)}<sup>0,9</sup>`,`${tuhMN(Kw2)} MN/m`)+`<div class="choice" style="margin-top:-2px">závit ve sloupu, l<sub>w</sub> = min(l<sub>thr</sub>; 20d) (tab. 11.13 (1))</div>`;
     hh += plny ? F.eq("K<sub>w,B</sub>","2 d<sup>0,6</sup> l<sub>w,1</sub><sup>0,6</sup> ρ<sub>mean,B</sub><sup>0,9</sup>",`2 · ${F.v(d,1)}<sup>0,6</sup> · ${F.v(lw1,0)}<sup>0,6</sup> · ${F.v(M.rhom,0)}<sup>0,9</sup>`,`${tuhMN(K1)} MN/m`)+`<div class="choice" style="margin-top:-2px">plný závit – vytažení z pásku (tab. 11.13 (1))</div>`
       : F.eq("K<sub>head</sub>",F.fr("F<sub>pull,k</sub>","15 mm"),F.fr(F.vk(V.Fpull),"15"),`${tuhMN(K1)} MN/m`)+`<div class="choice" style="margin-top:-2px">protlačení hlavy v pásku (tab. 11.13 (2))</div>`;
-    hh += F.eq("K<sub>vruty</sub>",`n ${F.fr("1",`1/K<sub>w,A</sub> + 1/K<sub>${plny?"w,B":"head"}</sub>`)}`,`2 · ${tuhMN(K1v)}`,`${tuhMN(2*K1v)} MN/m`)+`<div class="choice" style="margin-top:-2px">(11.28), n = 2 vruty</div>`;
-    sroub={K:2*K1v, th:90-r.bet, html:hh}; }
+    hh += F.eq("K<sub>vruty</sub>",`n ${F.fr("1",`1/K<sub>w,A</sub> + 1/K<sub>${plny?"w,B":"head"}</sub>`)}`,`${V.n} · ${tuhMN(K1v)}`,`${tuhMN(V.n*K1v)} MN/m`)+`<div class="choice" style="margin-top:-2px">(11.28), n = ${V.n} ${V.n===1?"vrut":"vruty"}</div>`;
+    sroub={K:V.n*K1v, th:90-r.bet, html:hh}; }
   return tesTuhost({plochy:[P], u0:U.u0, u0Txt:U.txt, FN:Math.max(r.FN,0), kdef, tp:i.tp, sroub, L:i.Lp||0, Abar:i.bB*i.hB, E0bar:M.E0, nsp:parseInt(i.nsp||"2")});
 }
 function tesCepLic(i, r){
@@ -3176,7 +3179,7 @@ function tesCepLic(i, r){
   const rr=Math.min(bt,ht)/2;
   o+=`<rect x="${-bt/2}" y="${y(xc+ht/2)}" width="${bt}" height="${ht}" rx="${rr}" ry="${rr}" fill="#fff" fill-opacity="0.6" stroke="${C.woodS}" stroke-width="${sw*1.2}"/>`;
   if (r.V){ const ym=y(r.V.xm), e=r.V.e, k=fs*0.5;
-    [-bB/2+e, bB/2-e].forEach(x=>{ o+=`<circle cx="${x}" cy="${ym}" r="${r.V.d/2}" fill="#9aa0a6" stroke="#4a4f55" stroke-width="${sw*0.6}"/><path d="M${x-k},${ym} H${x+k} M${x},${ym-k} V${ym+k}" stroke="#4a4f55" stroke-width="${sw*0.5}"/>`; }); }
+    r.V.ys.forEach(x=>{ o+=`<circle cx="${x}" cy="${ym}" r="${r.V.d/2}" fill="#9aa0a6" stroke="#4a4f55" stroke-width="${sw*0.6}"/><path d="M${x-k},${ym} H${x+k} M${x},${ym-k} V${ym+k}" stroke="#4a4f55" stroke-width="${sw*0.5}"/>`; }); }
   const dim=(x1,y1,x2,y2,lab,e,svis)=>{ const t=fs*0.4; return `<g stroke="${C.dim}" stroke-width="${fs/9}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`+(svis?`<line x1="${x1-t}" y1="${y1}" x2="${x1+t}" y2="${y1}"/><line x1="${x2-t}" y1="${y2}" x2="${x2+t}" y2="${y2}"/>`:`<line x1="${x1}" y1="${y1-t}" x2="${x1}" y2="${y1+t}"/><line x1="${x2}" y1="${y2-t}" x2="${x2}" y2="${y2+t}"/>`)+`</g>`+
     `<text x="${svis?x1+fs*0.5:(x1+x2)/2}" y="${svis?(y1+y2)/2+fs*0.3:y1-fs*0.4}" font-size="${fs*0.9}" fill="${C.dim}" text-anchor="${svis?"start":"middle"}"${e}>${lab}</text>`; };
   const sub=t=>`<tspan font-size="${fs*0.7}" dy="${fs*0.3}">${t}</tspan>`;
@@ -3246,7 +3249,7 @@ function tesCep2Vykres(i, r){
     s+=dimL([E1[0],HA+fs*2],[xm,HA+fs*2],0,`a${sub("v")} = ${F.n(xm-E1[0],0)}`,ED("xv",Math.round(xm-E1[0])));
     const a=T([xm,-t1]), c=T([xm,t2]);
     s+=vrutSvg({kat:r.V.kat, d:r.V.d, L:r.V.L, b:r.V.bz, druh:"dd", x:a[0], y:a[1], ang:Math.atan2(c[1]-a[1], c[0]-a[0])*180/Math.PI, sw:fs*0.05});
-    const tx=T([xm+fs*2.4,-t1]); s+=`<text x="${tx[0]}" y="${tx[1]}" font-size="${fs*0.9}" fill="#4a4f55">2 vruty ${r.V.kat?r.V.kat.label:`${F.n(r.V.d,0)} × ${F.n(r.V.L,0)}`}</text>`;
+    const tx=T([xm+fs*2.4,-t1]); s+=`<text x="${tx[0]}" y="${tx[1]}" font-size="${fs*0.9}" fill="#4a4f55">${r.V.n===1?"1 vrut":r.V.n+" vruty"} ${r.V.kat?r.V.kat.label:`${F.n(r.V.d,0)} × ${F.n(r.V.L,0)}`}</text>`;
     if ((i.FNt||0)>0){ const M1=add([0,0],u,LB*0.6), A1=T(add(add(M1,n,hB/2+fs*1.5),u,0)), B1=T(add(add(M1,n,hB/2+fs*1.5),u,fs*6));
       s+=sip(A1,B1)+`<text x="${A1[0]+fs*0.8}" y="${A1[1]+fs*0.4}" font-size="${fs}" fill="${C.force}">F${sub("N,t,Ed")}</text>`; }
   }
@@ -3305,20 +3308,21 @@ POSUDKY.push({
       {k:"lten", sym:"l<sub>ten</sub>", unit:"mm", def:60, label:"délka čepu (u nosníku 15–60 mm); u pásku kolmo k líci sloupu"},
       {k:"bmrt", sym:"b<sub>mrt</sub>", unit:"mm", def:70, label:"hloubka dlabu (≥ l<sub>ten</sub>); u pásku kolmo k líci sloupu"},
     ]},
-    {skupina:"Zajištění proti tahu – 2 vruty", jen:i=>cepUsp(i.usp)===3, polozky:[
+    {skupina:"Zajištění proti tahu – vruty", jen:i=>cepUsp(i.usp)===3, polozky:[
       {k:"vyrobce", sym:"výrobce", unit:"", def:"Würth", opts:CEP_VRUT_VYR, label:"celozávitové vruty: Würth ASSYplus VG 4 CSMP Ø6 / Ø8 nebo Rothoblaas VGZ Ø7 (jiné se pro zajištění pásku nenabízejí)"},
+      {k:"nv", sym:"n", unit:"", def:"2", opts:["1","2","3"], label:"počet vrutů vedle sebe v šířce pásku b<sub>B</sub> (1 = v ose pásku, 3 = krajní + prostřední)"},
       {k:"Lauto", sym:"délka", unit:"", def:CEP_LAUTO[0], opts:CEP_LAUTO, label:"automaticky = nejkratší vrut, který vyhoví; délka je shora omezena šikmou tloušťkou pásku h<sub>B</sub>/cos β a rozměrem sloupu h<sub>A,n</sub>"},
       {k:"vrutkat", sym:"vrut", unit:"", def:"ASSYplus VG 4 CSMP 8,0 × 200", opts:v=>cepVrutyKat(v.vyrobce).map(x=>x.label), label:"rozměr d × L (při automatické délce vybere program); doplní d a L"},
       {k:"d", sym:"d", unit:"mm", def:8, step:0.5, label:"vnější průměr závitu"},
       {k:"Lh", sym:"L", unit:"mm", def:160, step:10, label:"délka vrutu (bez hlavy)"},
-      {k:"lg", sym:"l<sub>g</sub>", unit:"mm", def:0, step:5, label:"délka závitu; u vrutu výrobce z databáze (není-li uvedena, podle Rothoblaas HBS), zadat jen u „neuveden“"},
+      {k:"lg", sym:"l<sub>g</sub>", unit:"mm", def:0, step:5, label:"délka závitu – u celozávitového vrutu délka vrutu bez hlavy a hrotu, převzatá z katalogu výrobce (VG 4 CSMP: L − 13 až 35 mm, VGZ: L − 10 mm); nezadává se"},
       {k:"d1", sym:"d<sub>1</sub>", unit:"mm", def:0, step:0.1, label:"průměr jádra; 0 = dle tab. 11.7"},
       {k:"fu", sym:"f<sub>u,k</sub>", unit:"MPa", def:"920 – kalená uhlíková ocel", opts:["450 – nekalená uhlíková ocel","920 – kalená uhlíková ocel","540 – austenitická nerez","1240 – martenzitická nerez"], label:"pevnost oceli vrutu (tab. 11.3)"},
       {k:"vlastn", sym:"vlastnosti", unit:"", def:"dle ETA výrobce", opts:["dle ETA výrobce","dle normy"], label:"f<sub>ax,k</sub>, f<sub>tens,k</sub>, f<sub>head,k</sub>: z ETA zvoleného vrutu (jsou-li k dispozici), jinak vzorce normy"},
       {k:"kscrew", sym:"k<sub>screw</sub>", unit:"", def:8.2, step:0.1, label:"součinitel vrutu pro vytažení (tab. 11.2 (4))"},
       {k:"dh", sym:"d<sub>h</sub>", unit:"mm", def:0, step:0.5, label:"průměr hlavy; 0 = podle databáze / odhad podle tvaru hlavy"},
       {k:"t1v", sym:"t<sub>1</sub>", unit:"mm", def:80, step:5, label:"délka vrutu v pásku od hlavy k líci sloupu (vrut kolmo k líci sloupu); t<sub>2</sub> = L − t<sub>1</sub> je vnik do sloupu"},
-      {k:"ev", sym:"e", unit:"mm", def:0, step:1, label:"v půdorysu: vzdálenost osy vrutu od boku pásku (2 vruty vedle sebe v šířce b<sub>B</sub>); 0 = automaticky podle tab. 11.22"},
+      {k:"ev", sym:"e", unit:"mm", def:0, step:1, label:"v půdorysu: vzdálenost osy krajního vrutu od boku pásku (u 1 vrutu nepoužito); 0 = automaticky podle tab. 11.22"},
       {k:"xv", sym:"a<sub>v</sub>", unit:"mm", def:0, step:5, label:"po výšce sloupu: vzdálenost osy vrutů na líci sloupu od dolního okraje průniku pásku se sloupem; určuje t<sub>1</sub> = a<sub>v</sub> tan β; 0 = automaticky (největší únosnost)"},
     ]},
     tuhVstupy(false),
@@ -3332,7 +3336,7 @@ POSUDKY.push({
     "Osová síla F<sub>N,Ed</sub> (tlak) se přenáší osazením prvku B na líc prvku A; čelo čepu se neuvažuje (vůle v dlabu). Plocha osazení A<sub>c</sub> = (b<sub>B</sub> h<sub>B</sub> − b<sub>ten</sub> h<sub>t</sub>)/sin β. Prvek A: tlak kolmo k vláknům k<sub>c,90</sub> f<sub>c,90,d</sub> (8.5); prvek B: tlak pod úhlem 90° − β k vláknům f<sub>c,α,d</sub> (8.19) s k<sub>mat</sub> = k<sub>c,90</sub> = 1. Tah se čepem bez kolíku nebo vrutů nepřenáší.",
     "Sloup / rozpěra a šikmý pásek (mimo rozsah 11.11.2): síly se rozloží do normály k líci A (F<sub>n</sub> – osazení) a do roviny líce (F<sub>t</sub> – čep). Čep: otlačení boku čepu a stěny dlabu na ploše b<sub>ten</sub> l<sub>ten</sub> (A: podél vláken f<sub>c,0,d</sub>, napříč k<sub>c,90</sub> f<sub>c,90,d</sub>; B: f<sub>c,α,d</sub> pod úhlem β) a smyk v kořeni čepu τ = 1,5 F<sub>t</sub> sin β/(b<sub>ten</sub> h<sub>t</sub>) ≤ k<sub>v</sub> f<sub>v,d</sub>. Tření v osazení se neuvažuje. Všechny únosnosti spoje s γ<sub>R</sub> = 1,30 (tab. 4.4).",
     "Šikmý pásek: F<sub>n</sub> = F<sub>N,Ed</sub> sin β + F<sub>V,Ed</sub> cos β, F<sub>t</sub> = |F<sub>N,Ed</sub> cos β − F<sub>V,Ed</sub> sin β|; F<sub>V,Ed</sub> kladná, když přitlačuje pásek k líci sloupu.",
-    "Pásek „tlak a tah“: posuzují se dvě kombinace. V kombinaci s tahem (F<sub>N,Ed</sub> = −F<sub>N,t,Ed</sub>, vlastní k<sub>mod</sub>) přenáší složku F<sub>n</sub> odtrhující pásek od sloupu 2 vruty vedle sebe, osa kolmo k líci sloupu (ε = 90° ve sloupu, ε = 90° − β v pásku), jen osově: F<sub>ax,Ed</sub> ≤ n<sub>ef</sub> F<sub>ax,d</sub> (11.20), n<sub>ef</sub> = n = 2 (11.3.4, do 10 vrutů dřevo – dřevo). Složku F<sub>t</sub> v rovině líce přenášejí v této kombinaci vruty bočně (11.14, jednostřižně pásek – sloup, bez lanového efektu) a posoudí se interakce (11.22) s exponentem p podle tab. 11.11; čep se v kombinaci s tahem nezatěžuje (Robert 30. 11.).",
+    "Pásek „tlak a tah“: posuzují se dvě kombinace. V kombinaci s tahem (F<sub>N,Ed</sub> = −F<sub>N,t,Ed</sub>, vlastní k<sub>mod</sub>) přenáší složku F<sub>n</sub> odtrhující pásek od sloupu 1 až 3 vruty vedle sebe, osa kolmo k líci sloupu (ε = 90° ve sloupu, ε = 90° − β v pásku), jen osově: F<sub>ax,Ed</sub> ≤ n<sub>ef</sub> F<sub>ax,d</sub> (11.20), n<sub>ef</sub> = n (11.3.4, do 10 vrutů dřevo – dřevo; 1 až 3 vruty vedle sebe kolmo ke směru síly). Složku F<sub>t</sub> v rovině líce přenášejí v této kombinaci vruty bočně (11.14, jednostřižně pásek – sloup, bez lanového efektu) a posoudí se interakce (11.22) s exponentem p podle tab. 11.11; čep se v kombinaci s tahem nezatěžuje (Robert 30. 11.).",
     "Osová únosnost vrutu F<sub>ax,d</sub> = min(k<sub>mod</sub>/γ<sub>R</sub> · min(F<sub>ax,hlava,k</sub>; F<sub>w,k</sub>); F<sub>t,k</sub>/γ<sub>M2</sub>) (11.1), γ<sub>R</sub> = 1,30, γ<sub>M2</sub> = 1,25. Na straně hlavy protlačení hlavy v pásku (u plného závitu max s vytažením závitu z pásku), na straně hrotu vytažení závitu ze sloupu na délce min(l<sub>g</sub>; t<sub>2</sub>). Hodnoty f<sub>ax,k</sub>, f<sub>head,k</sub>, f<sub>tens,k</sub> z ETA stejně jako u vrutových spojů dřevo × dřevo.",
     "Rozmístění vrutů podle tab. 11.22 (osově namáhané vruty, vzdálenosti těžiště závitové části l<sub>w</sub> v každém prvku): nepředvrtané vruty s d<sub>1</sub> ≤ 6 mm (Würth VG 4 Ø8, Rothoblaas VGZ Ø7) a<sub>2,ct</sub> = 5d, a<sub>3,ct</sub> = 10d, a<sub>4,ct</sub> = 4d. Čelo pásku i konec dlabu ve sloupu se berou jako konec prvku (a<sub>3,ct</sub>). Vruty v rovině čepu se umísťují za konec čepu (blíže k vnějšímu rohu pásku), vruty mimo šířku dlabu (o a<sub>4,ct</sub>) mohou být kdekoli na ploše osazení. Hlava na vnějším líci pásku, hrot nejvýše h<sub>A,n</sub> − 10 mm od líce sloupu.",
   ],
@@ -3477,7 +3481,7 @@ POSUDKY.push({
       h += `<div class="eq"><span>prvek A (kolmo k vláknům): σ<sub>c,d</sub> = ${F.n(r.sN,2)} MPa ${r.etaNA<=1?"≤":"&gt;"} k<sub>c,90</sub> f<sub>c,90,d</sub> = ${F.n(r.kc90A,2)} · ${F.n(r.fA.fc90,2)} = ${F.n(r.fNA,2)} MPa</span><span class="res">${F.n(r.etaNA*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(8.5)</div>`;
       h += `<div class="eq"><span>prvek B (${r.aNB<0.5?"podél vláken":`pod úhlem ${F.n(r.aNB,1)}° k vláknům`}): σ<sub>c,d</sub> = ${F.n(r.sN,2)} MPa ${r.etaNB<=1?"≤":"&gt;"} f<sub>c,${F.n(r.aNB,0)},d</sub> = ${F.n(r.fNB,2)} MPa</span><span class="res">${F.n(r.etaNB*100,0)} %</span></div><div class="choice" style="margin-top:-2px">${r.aNB<0.5?"(8.1.5)":"(8.19), k<sub>mat</sub> = k<sub>c,90</sub> = 1"}</div>`;
       return h; }},
-    {id:"tahkomb", nazev:"Kombinace s tahem – zajištění 2 vruty", tisk:true, vysledek:true, html:({i,r})=>{ const V=r.V; if (!V) return null;
+    {id:"tahkomb", nazev:"Kombinace s tahem – zajištění vruty", tisk:true, vysledek:true, html:({i,r})=>{ const V=r.V; if (!V) return null;
       let h = F.tbl([["F<sub>N,t,Ed</sub>",F.n(i.FNt||0,2),"kN","tah v ose pásku",1],["F<sub>V,t,Ed</sub>",F.n(i.FVt||0,2),"kN","posouvající síla v téže kombinaci",1],["k<sub>mod</sub>",F.n(V.kmod,2),"",`třída použití ${i.tp}, ${i.ztzT} (tab. 5.4)`]]);
       h += F.eq("F<sub>n</sub>","−F<sub>N,t,Ed</sub> sin β + F<sub>V,t,Ed</sub> cos β",`−${F.v(i.FNt||0,2)} · sin ${F.n(r.bet,1)}° + ${F.v(i.FVt||0,2)} · cos ${F.n(r.bet,1)}°`,`${F.kN(V.Fn)} kN`)+`<div class="choice" style="margin-top:-2px">${V.Fn<0?"záporná = odtrhuje pásek od sloupu – přenášejí vruty":"tlak v osazení"}</div>`;
       h += F.eq("F<sub>t</sub>","|−F<sub>N,t,Ed</sub> cos β − F<sub>V,t,Ed</sub> sin β|",`|−${F.v(i.FNt||0,2)} · cos ${F.n(r.bet,1)}° − ${F.v(i.FVt||0,2)} · sin ${F.n(r.bet,1)}°|`,`${F.kN(V.Ft)} kN`)+`<div class="choice" style="margin-top:-2px">v rovině líce – přenáší čep</div>`;
@@ -3486,7 +3490,7 @@ POSUDKY.push({
       if (V.Fn>0) h += `<p class="note-p" style="margin-top:8px"><b>Osazení</b></p>`+rad("prvek A",`σ<sub>c,d</sub> = ${F.n(V.sN,2)} MPa`,`k<sub>c,90</sub> f<sub>c,90,d</sub> = ${F.n(V.fNA,2)} MPa`,V.etaNA)+rad("prvek B",`σ<sub>c,d</sub> = ${F.n(V.sN,2)} MPa`,`f<sub>c,${F.n(r.aNB,0)},d</sub> = ${F.n(V.fNB,2)} MPa`,V.etaNB);
       const k=V.kat, et=V.etaV;
       h += `<p class="note-p" style="margin-top:8px"><b>Vruty – osová únosnost</b></p>`+F.tbl([
-        ["vrut",k?`${k.vyrobce==="neuveden"?"obecný":k.vyrobce} ${k.label}`:`${F.n(V.d,1)} × ${F.n(V.L,0)}`,"",`2 vruty vedle sebe, osa kolmo k líci sloupu${et?", hodnoty z ETA":", vzorce normy"}`,1],
+        ["vrut",k?`${k.vyrobce==="neuveden"?"obecný":k.vyrobce} ${k.label}`:`${F.n(V.d,1)} × ${F.n(V.L,0)}`,"",`${V.n} ${V.n===1?"vrut v ose pásku":(V.n===2?"vruty vedle sebe":"vruty vedle sebe")}, osa kolmo k líci sloupu${et?", hodnoty z ETA":", vzorce normy"}`,1],
         ["l<sub>g</sub>",F.n(V.bz,0),"mm",V.bzPredp?`délka závitu podle Rothoblaas HBS ${F.n(V.bzHBS.d,1)} × ${V.bzHBS.L} (není uvedena)`:"délka závitu"],
         ["t<sub>1</sub> / t<sub>2</sub>",`${F.n(V.t1,0)} / ${F.n(V.t2,0)}`,"mm",`délka v pásku (hlava na vnějším líci, t<sub>1,max</sub> = h<sub>B</sub>/cos β = ${F.n(V.t1max,0)} mm) / vnik do sloupu (≤ h<sub>A,n</sub> − 10 = ${F.n(V.t2max,0)} mm)`],
         ...(V.auto?[["L",F.n(V.L,0),"mm",V.autoTxt?`<b style="color:#a3221b">${V.autoTxt}</b>`:"nejkratší vyhovující délka (automaticky), t<sub>1</sub> voleno pro nejmenší využití"]]:[]),
@@ -3500,7 +3504,7 @@ POSUDKY.push({
       h += `<div class="choice" style="margin-top:-2px">vytažení závitu ze sloupu, l<sub>ef</sub> = min(l<sub>g</sub>; t<sub>2</sub>) − d</div>`;
       h += F.eq("F<sub>t,k</sub>",et?"f<sub>tens,k</sub> (ETA)":"0,9 A<sub>s</sub> f<sub>u,k</sub>",`${F.kN(V.Fts)} kN`);
       h += F.eq("F<sub>ax,d</sub>","min(k<sub>mod</sub>/γ<sub>R</sub> · min(F<sub>ax,hlava,k</sub>; F<sub>w,k</sub>); F<sub>t,k</sub>/γ<sub>M2</sub>)",`min(${F.v(V.kmod,2)}/1,30 · ${F.vk(Math.min(V.Fhl,V.Fw))}; ${F.vk(V.Fts)}/1,25)`,`${F.kN(V.Faxd)} kN`);
-      h += `<div class="eq"><span>F<sub>ax,Ed</sub> = ${F.kN(V.FaxEd)} kN ${V.etaAx<=1?"≤":"&gt;"} n<sub>ef</sub> F<sub>ax,d</sub> = 2 · ${F.kN(V.Faxd)} = ${F.kN(V.FaxRd)} kN</span><span class="res">${F.n(V.etaAx0*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(11.20), n<sub>ef</sub> = n (11.3.4)</div>`;
+      h += `<div class="eq"><span>F<sub>ax,Ed</sub> = ${F.kN(V.FaxEd)} kN ${V.etaAx<=1?"≤":"&gt;"} n<sub>ef</sub> F<sub>ax,d</sub> = ${V.n} · ${F.kN(V.Faxd)} = ${F.kN(V.FaxRd)} kN</span><span class="res">${F.n(V.etaAx0*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(11.20), n<sub>ef</sub> = n (11.3.4)</div>`;
       h += `<p class="note-p" style="margin-top:8px"><b>Vruty – boční únosnost (tečná složka F<sub>t</sub>)</b></p>`+F.tbl([
         ["f<sub>h,B,k</sub>",F.n(V.fh1,2),"MPa",`pásek, ε<sub>B</sub> = ${F.n(V.epsB,1)}° (tab. 11.6 (20), nepředvrtáno)`],
         ["f<sub>h,A,k</sub>",F.n(V.fh2,2),"MPa",`sloup, ε<sub>A</sub> = ${F.n(V.epsA,1)}°`],
@@ -3509,7 +3513,7 @@ POSUDKY.push({
       ]);
       h += F.eq("F<sub>D,k</sub>",`min(a … f) (11.14), rozhoduje způsob (${V.J.mode})`,`${F.kN(V.J.FD)} kN`)+`<div class="choice" style="margin-top:-2px">jednostřižný spoj dřevo – dřevo, bez lanového efektu (osová únosnost je využita osovou silou)</div>`;
       h += F.eq("F<sub>v,d</sub>","k<sub>mod</sub> F<sub>D,k</sub>/γ<sub>R</sub>",`${F.v(V.kmod,2)} · ${F.vk(V.J.FD)}/1,30`,`${F.kN(V.Fvd)} kN`);
-      h += `<div class="eq"><span>F<sub>v,Ed</sub> = F<sub>t</sub> = ${F.kN(V.FvEd)} kN, n<sub>ef</sub> F<sub>v,d</sub> = 2 · ${F.kN(V.Fvd)} = ${F.kN(V.FvRd)} kN</span><span class="res">${F.n(V.etaV0*100,0)} %</span></div>`;
+      h += `<div class="eq"><span>F<sub>v,Ed</sub> = F<sub>t</sub> = ${F.kN(V.FvEd)} kN, n<sub>ef</sub> F<sub>v,d</sub> = ${V.n} · ${F.kN(V.Fvd)} = ${F.kN(V.FvRd)} kN</span><span class="res">${F.n(V.etaV0*100,0)} %</span></div>`;
       h += `<p class="note-p" style="margin-top:8px"><b>Interakce osové a boční síly</b> (11.3.7, (11.22)), p = ${F.n(V.p,1)} (tab. 11.11, způsob ${V.J.mode})</p>`;
       h += `<div class="eq"><span>(F<sub>ax,Ed</sub>/F<sub>ax,Rd</sub>)<sup>p</sup> + (F<sub>v,Ed</sub>/F<sub>v,Rd</sub>)<sup>p</sup> = ${F.n(V.etaAx0,3)}<sup>${F.n(V.p,1)}</sup> + ${F.n(V.etaV0,3)}<sup>${F.n(V.p,1)}</sup> = ${F.n(V.etaAx,3)} ${V.etaAx<=1?"≤":"&gt;"} 1</span><span class="res">${F.n(V.etaAx*100,0)} %</span></div>`;
       { const T=V.T22, dd=k=>F.n(k*V.d,0);
@@ -3534,7 +3538,7 @@ POSUDKY.push({
         :`<tr><td>čep – otlačení prvku A</td><td class="v">${F.n(r.etaTA*100,0)} %</td></tr><tr><td>čep – otlačení prvku B</td><td class="v">${F.n(r.etaTB*100,0)} %</td></tr><tr><td>čep – smyk v kořeni</td><td class="v">${F.n(r.etaTV*100,0)} %</td></tr>`)+
       (r.Fn>0?`<tr><td>osazení – tlak kolmo k vláknům A (8.5)</td><td class="v">${F.n(r.etaNA*100,0)} %</td></tr><tr><td>osazení – tlak v prvku B</td><td class="v">${F.n(r.etaNB*100,0)} %</td></tr>`:"")+
       (r.stip&&!r.stip.zanedb?`<tr><td>štípání prvku A (11.6)</td><td class="v">${F.n(r.stip.eta*100,0)} %</td></tr>`:"")+
-      (r.V?`<tr><td colspan="2"><b>kombinace s tahem</b></td></tr>`+(r.V.Fn>0?`<tr><td>osazení</td><td class="v">${F.n(Math.max(r.V.etaNA,r.V.etaNB)*100,0)} %</td></tr>`:"")+`<tr><td>2 vruty – osová síla F<sub>ax,Ed</sub> = ${F.kN(r.V.FaxEd)} kN, F<sub>ax,Rd</sub> = ${F.kN(r.V.FaxRd)} kN (11.20)</td><td class="v">${F.n(r.V.etaAx0*100,0)} %</td></tr><tr><td>2 vruty – boční síla F<sub>t</sub> = ${F.kN(r.V.FvEd)} kN, F<sub>v,Rd</sub> = ${F.kN(r.V.FvRd)} kN (11.14)</td><td class="v">${F.n(r.V.etaV0*100,0)} %</td></tr><tr><td>2 vruty – interakce (11.22), p = ${F.n(r.V.p,1)}</td><td class="v">${F.n(r.V.etaAx*100,0)} %</td></tr>`:"")+`</tbody></table>`+
+      (r.V?`<tr><td colspan="2"><b>kombinace s tahem</b></td></tr>`+(r.V.Fn>0?`<tr><td>osazení</td><td class="v">${F.n(Math.max(r.V.etaNA,r.V.etaNB)*100,0)} %</td></tr>`:"")+`<tr><td>${r.V.n} × vrut – osová síla F<sub>ax,Ed</sub> = ${F.kN(r.V.FaxEd)} kN, F<sub>ax,Rd</sub> = ${F.kN(r.V.FaxRd)} kN (11.20)</td><td class="v">${F.n(r.V.etaAx0*100,0)} %</td></tr><tr><td>${r.V.n} × vrut – boční síla F<sub>t</sub> = ${F.kN(r.V.FvEd)} kN, F<sub>v,Rd</sub> = ${F.kN(r.V.FvRd)} kN (11.14)</td><td class="v">${F.n(r.V.etaV0*100,0)} %</td></tr><tr><td>vruty – interakce (11.22), p = ${F.n(r.V.p,1)}</td><td class="v">${F.n(r.V.etaAx*100,0)} %</td></tr>`:"")+`</tbody></table>`+
       `<p style="margin:8px 0 0">Rozměry čepu: ${r.geomOk?"vyhovují":"<b>NEVYHOVUJÍ</b> – viz kontrola rozměrů"}. Celkové využití ${F.n(r.eta*100,0)} % ${F.pass(r.ok)}</p>`},
     {id:"nahled", nazev:"Náhled spoje", tisk:true, vysledek:true, html:({i,r})=>(r.nos?tesCepVykres(i,r):(r.pas?`<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:3;min-width:0">${tesCep2Vykres(i,r)}</div><div style="flex:1.3;min-width:0">${tesCepLic(i,r)}<p class="note-p" style="text-align:center;margin-top:2px">pohled na líc sloupu s oválným dlabem</p></div></div>`:tesCep2Vykres(i,r)))+`<p class="note-p">Schematický boční pohled${r.nos?" podle obr. 11.42":` – ${i.usp}; čep a dlab skryté (čárkovaně)`}, kóty v mm.</p>`},
   ],
