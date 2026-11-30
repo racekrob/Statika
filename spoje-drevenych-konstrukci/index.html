@@ -2921,7 +2921,7 @@ const TUH_VULE = ["automaticky","0","0,5","1","1,5","2"];
 const TUH_KDEF = {"1":0.6,"2":0.8,"3":2.0};
 function tuhVstupy(sHAn){ return {skupina:"Tuhost spoje – osová pružina pro statický model", polozky:[
   {k:"vule", sym:"u<sub>0</sub>", unit:"mm", def:"automaticky", opts:TUH_VULE, label:"počáteční vůle v kontaktu kolmo k ploše (sesychání, nepřesnost výroby); automaticky = 1 mm bez zajištění, 0 mm u spoje staženého vruty / šroubem / třmenem"},
-  ...(sHAn?[{k:"hAn", sym:"h<sub>A,n</sub>", unit:"mm", def:200, step:10, label:"rozměr prvku A (sloupu) kolmo k líci s osazením – pro účinnou hloubku h<sub>ef</sub> (8.11)"}]:[]),
+  ...(sHAn?[{k:"hAn", sym:"h<sub>A,n</sub>", unit:"mm", def:160, step:10, label:"rozměr prvku A (sloupu) kolmo k líci s osazením – pro účinnou hloubku h<sub>ef</sub> (8.11)"}]:[]),
   {k:"Lp", sym:"L<sub>prut</sub>", unit:"mm", def:0, step:100, label:"délka prutu (pásku, krokve) mezi styčníky – pro náhradní modul E<sub>ef</sub>; 0 = nepočítat"},
   {k:"nsp", sym:"n<sub>spoj</sub>", unit:"", def:"2", opts:["1","2"], label:"počet stejných poddajných spojů na prutu (pro E<sub>ef</sub>; pásek mezi sloupem a vaznicí = 2)"},
 ]}; }
@@ -3004,7 +3004,7 @@ const cepVrutyKat = vyr => VRUTY.filter(x=>x.dd && (vyr==="Rothoblaas" ? (x.vyro
    pro každou délku se hledá nejlepší t1, automaticky nejkratší vyhovující vrut (Robert 30. 11.) */
 function cepTahAuto(i, r, M, MA, fca, sb, cb){
   const vyr = CEP_VRUT_VYR.includes(i.vyrobce) ? i.vyrobce : "Würth", kats=cepVrutyKat(vyr);
-  const t1max = Math.min(i.hB/Math.max(cb,1e-3), 600), hAn=i.hAn||200, t2max=hAn-10;
+  const t1max = Math.min(i.hB/Math.max(cb,1e-3), 600), hAn=i.hAn||160, t2max=hAn-10;
   const zkus = (k, jenGeom=true)=>{ const d=k.d, a=Math.max(4*d, k.L-t2max), b=Math.min(t1max, k.L-4*d); let best=null, any=null;
     const tt=[]; if (a<=b+1e-9){ for (let t=a; t<b; t+=5) tt.push(t); tt.push(b); }
     for (const t1 of tt){ const V=cepTah({...i, vyrobce:vyr, vrutkat:k.label, d:k.d, Lh:k.L, t1v:t1}, r, M, MA, fca, sb, cb);
@@ -3023,6 +3023,7 @@ function cepTahAuto(i, r, M, MA, fca, sb, cb){
   V.auto=auto; V.t1max=t1max; V.t2max=t2max; V.Lmax=t1max+t2max; V.vyr=vyr;
   V.K.push({txt:`vrut: hlava na líci pásku, t<sub>1</sub> ≤ h<sub>B</sub>/cos β, vnik t<sub>2</sub> ≤ h<sub>A,n</sub> − 10 mm (L ≤ ${F.n(V.Lmax,0)} mm)`, val:`L = ${F.n(V.L,0)} mm, t<sub>1</sub> = ${F.n(V.t1,0)} ≤ ${F.n(t1max,0)}, t<sub>2</sub> = ${F.n(V.t2,0)} ≤ ${F.n(t2max,0)} mm`, ok:V.t1<=t1max+1e-6 && V.t2<=t2max+1e-6});
   if (auto && V.etaAx>1) V.autoTxt = V.geomTxt || "žádná délka nevyhoví – použit vrut s největší únosností";
+  if (V.a2 < V.T22.a2*V.d-1e-9 && i.bB < 2*V.T22.a4*V.d+V.T22.a2*V.d) V.autoTxt = `pásek b<sub>B</sub> = ${F.n(i.bB,0)} mm je užší než 2 · ${V.T22.a4}d + ${V.T22.a2}d = ${F.n((2*V.T22.a4+V.T22.a2)*V.d,0)} mm – 2 vruty Ø${F.n(V.d,0)} se nevejdou`+(vyr==="Würth"?", zvolte Rothoblaas VGZ Ø7":"");
   return V;
 }
 function tesCepVykres(i, r){
@@ -3125,12 +3126,12 @@ function cepTah(i, r, M, MA, fca, sb, cb){
 
 function cepTuhost(i, r, M, MA){
   if (!(r.Ac>0)) return null;
-  const hefA=Math.min(0.4*(i.hAn||200),140), hefB=i.Lp>0?Math.min(0.4*i.Lp,140):140;
+  const hefA=Math.min(0.4*(i.hAn||160),140), hefB=i.Lp>0?Math.min(0.4*i.Lp,140):140;
   const lA=i.hB/Math.sin(r.bet*Math.PI/180), t15=Math.tan(15*Math.PI/180);
   const kefA=((i.bB+2*hefA*t15)/i.bB)*((lA+2*hefA)/lA);
   const P={nazev:"Osazení prvku B na líci prvku A", A:r.Ac, th:90-r.bet, tecna:"čep", cl:[
     {nazev:"prvek A (sloup) – kolmo k vláknům", zk:"A", E0:MA.E0, E90:MA.E90, a:90, hef:hefA, kef:kefA,
-      hefTxt:`h<sub>ef</sub> = min(0,4 h<sub>A,n</sub>; 140) = min(0,4 · ${F.n(i.hAn||200,0)}; 140) = ${F.n(hefA,0)} mm (8.11)`,
+      hefTxt:`h<sub>ef</sub> = min(0,4 h<sub>A,n</sub>; 140) = min(0,4 · ${F.n(i.hAn||160,0)}; 140) = ${F.n(hefA,0)} mm (8.11)`,
       aefTxt:`(b<sub>B</sub> + 2 h<sub>ef</sub> tan 15°)(h<sub>B</sub>/sin β + 2 h<sub>ef</sub> tan 45°) · A/(b<sub>B</sub> h<sub>B</sub>/sin β)`},
     {nazev:`prvek B (${r.pas?"pásek":"čepovaný prvek"}) – ${90-r.bet<0.5?"podél vláken":`${F.n(90-r.bet,1)}° k vláknům`}`, zk:"B", E0:M.E0, E90:M.E90, a:90-r.bet, hef:hefB, kef:1,
       hefTxt:i.Lp>0?`h<sub>ef</sub> = min(0,4 L<sub>prut</sub>; 140) = ${F.n(hefB,0)} mm`:"h<sub>ef</sub> = 140 mm (dlouhý prut, (8.11))"},
