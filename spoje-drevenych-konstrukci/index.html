@@ -3007,7 +3007,7 @@ function cepTahAuto(i, r, M, MA, fca, sb, cb){
   const t1max = Math.min(i.hB/Math.max(cb,1e-3), 600), hAn=i.hAn||140, t2max=hAn-10;
   const zkus = (k, jenGeom=true)=>{ const d=k.d, a=Math.max(4*d, k.L-t2max), b=Math.min(t1max, k.L-4*d); let best=null, any=null;
     const tt=[]; if (a<=b+1e-9){ for (let t=a; t<b; t+=5) tt.push(t); tt.push(b); }
-    for (const t1 of tt){ const V=cepTah({...i, vyrobce:vyr, vrutkat:k.label, d:k.d, Lh:k.L, t1v:t1}, r, M, MA, fca, sb, cb);
+    for (const t1 of tt){ const V=cepTah({...i, vyrobce:k.vyrobce, vrutkat:k.label, d:k.d, Lh:k.L, t1v:t1}, r, M, MA, fca, sb, cb);
       V.geomOk = V.K.every(q=>q.ok);
       if (V.geomOk && (!best || V.etaAx<best.etaAx-1e-9)) best=V;
       if (!any || (V.K.filter(q=>q.ok).length>any.K.filter(q=>q.ok).length) || (V.K.filter(q=>q.ok).length===any.K.filter(q=>q.ok).length && V.etaAx<any.etaAx)) any=V; }
@@ -3015,6 +3015,9 @@ function cepTahAuto(i, r, M, MA, fca, sb, cb){
   const auto = i.Lauto!==CEP_LAUTO[1]; let V=null, sel=null;
   if (auto){ let max=null;
     for (const k of kats){ const W=zkus(k); if (!W) continue; if (!max || W.etaAx<max.etaAx) max=W; if (W.etaAx<=1+1e-9){ V=W; break; } }
+    if (!V && !max){ const vyr2=CEP_VRUT_VYR.find(x=>x!==vyr), kats2=cepVrutyKat(vyr2);
+      for (const k of kats2){ const W=zkus(k); if (!W) continue; W.jinyVyr=vyr2; if (!max || W.etaAx<max.etaAx) max=W; if (W.etaAx<=1+1e-9){ V=W; break; } }
+      if (max) max.jinyTxt=`vruty ${vyr} nelze umístit podle tab. 11.22 – použit ${max.kat?max.kat.label:vyr2} (${vyr2})`; }
     if (!V && !max){ for (const k of kats){ const W=zkus(k,false); if (W && (!max || W.K.filter(q=>q.ok).length>max.K.filter(q=>q.ok).length)) max=W; } V=max; V && (V.geomTxt="vruty nelze umístit podle tab. 11.22 – viz kontrola rozměrů"); }
     V = V || max; }
   else { sel = kats.find(x=>x.label===i.vrutkat) || kats[Math.floor(kats.length/2)];
@@ -3023,6 +3026,7 @@ function cepTahAuto(i, r, M, MA, fca, sb, cb){
   V.auto=auto; V.t1max=t1max; V.t2max=t2max; V.Lmax=t1max+t2max; V.vyr=vyr;
   V.K.push({txt:`vrut: hlava na líci pásku, t<sub>1</sub> ≤ h<sub>B</sub>/cos β, vnik t<sub>2</sub> ≤ h<sub>A,n</sub> − 10 mm (L ≤ ${F.n(V.Lmax,0)} mm)`, val:`L = ${F.n(V.L,0)} mm, t<sub>1</sub> = ${F.n(V.t1,0)} ≤ ${F.n(t1max,0)}, t<sub>2</sub> = ${F.n(V.t2,0)} ≤ ${F.n(t2max,0)} mm`, ok:V.t1<=t1max+1e-6 && V.t2<=t2max+1e-6});
   if (auto && V.etaAx>1) V.autoTxt = V.geomTxt || "žádná délka nevyhoví – použit vrut s nejmenším využitím";
+  if (V.jinyTxt) V.autoTxt = V.jinyTxt + (V.autoTxt ? "; "+V.autoTxt : "");
   if (V.a2 < V.T22.a2*V.d-1e-9 && i.bB < 2*V.T22.a4*V.d+V.T22.a2*V.d) V.autoTxt = `pásek b<sub>B</sub> = ${F.n(i.bB,0)} mm je užší než 2 · ${V.T22.a4}d + ${V.T22.a2}d = ${F.n((2*V.T22.a4+V.T22.a2)*V.d,0)} mm – 2 vruty Ø${F.n(V.d,0)} se nevejdou`+(vyr==="Würth"?", zvolte Rothoblaas VGZ Ø7":"");
   return V;
 }
@@ -3119,13 +3123,14 @@ function cepTah(i, r, M, MA, fca, sb, cb){
   V.xm = -i.hB/(2*sbt) + V.t1*cbt/sbt; V.xT2 = i.ht/(2*sbt);              /* osa vrutu na líci sloupu, konec čepu (od osy pásku) */
   V.a3B = V.t1/(2*sbt); V.a4B = Math.min(V.t1/2*cbt, i.hB - V.t1/2*cbt);   /* těžiště závitu v pásku: od čela podél vláken, od líců */
   V.a3A = V.vedle ? null : V.xm - V.xT2 + V.t2/2*cbt/sbt;                   /* těžiště závitu ve sloupu od konce dlabu podél vláken */
-  V.skrzCep = false;
+  V.skrzCep = false; V.dF = i.hB - V.t1*cbt;   /* osa vrutu v líci sloupu – kolmá vzdálenost od protější hrany pásku */
   const n0=x=>F.n(x,0), dd=k=>F.n(k*d,0), tk=k=>(k===2.5?"2,5":k)+"d";
   V.K = [
     {txt:`vrut: vzdálenost od boku pásku e ≥ a<sub>4,ct</sub> = ${tk(T22.a4)} (tab. 11.22)`, val:`${n0(V.e)} ≥ ${dd(T22.a4)} mm`, ok:V.e>=T22.a4*d-1e-9},
     {txt:`vruty: rozteč b<sub>B</sub> − 2e ≥ a<sub>2,ct</sub> = ${tk(T22.a2)}`, val:`${n0(V.a2)} ≥ ${dd(T22.a2)} mm`, ok:V.a2>=T22.a2*d-1e-9},
     {txt:`vrut v pásku: těžiště závitu od čela pásku podél vláken t<sub>1</sub>/(2 sin β) ≥ a<sub>3,ct</sub> = ${tk(T22.a3)}`, val:`${n0(V.a3B)} ≥ ${dd(T22.a3)} mm`, ok:V.a3B>=T22.a3*d-1e-9},
     {txt:`vrut v pásku: těžiště závitu od líců pásku ≥ a<sub>4,ct</sub> = ${tk(T22.a4)}`, val:`${n0(V.a4B)} ≥ ${dd(T22.a4)} mm`, ok:V.a4B>=T22.a4*d-1e-9},
+    {txt:`vrut: osa v líci sloupu (výstup z pásku) od hrany pásku h<sub>B</sub> − t<sub>1</sub> cos β ≥ a<sub>4,ct</sub> = ${tk(T22.a4)}`, val:`${n0(V.dF)} ≥ ${dd(T22.a4)} mm`, ok:V.dF>=T22.a4*d-1e-9},
     V.vedle ? {txt:`vruty v půdorysu vedle dlabu: (b<sub>B</sub> − b<sub>ten</sub>)/2 − e ≥ a<sub>4,ct</sub>`, val:`${n0(V.cPl)} ≥ ${dd(T22.a4)} mm`, ok:true}
       : {txt:`vrut v rovině čepu – ve sloupu za koncem dlabu: těžiště závitu od konce dlabu podél vláken ≥ a<sub>3,ct</sub> = ${tk(T22.a3)}`, val:`${n0(V.a3A)} ≥ ${dd(T22.a3)} mm`, ok:V.a3A>=T22.a3*d-1e-9},
     {txt:"vrut: závit ve sloupu l<sub>ef</sub> &gt; 0 (t<sub>2</sub> = L − t<sub>1</sub>)", val:`t<sub>2</sub> = ${n0(V.t2)} mm`, ok:V.lef>0},
@@ -4500,7 +4505,7 @@ function buildForm(){
         if (p.k==="lg") state.vals.lgAuto=false;  /* jiný vrut → délka závitu znovu z databáze */
         /* čep a dlab: při přepnutí na šikmý pásek výchozí průřez pásku 120/120 a čep 40 × 60 (Robert 30. 11.) */
         if (p.k==="usp" && state.vals.hAn!==undefined && cepUsp(state.vals.usp)>=2 && Number(state.vals.hB)===200 && Number(state.vals.bB)===120){
-          Object.assign(state.vals,{hB:120, bB:120, bten:40, ht:60}); ["hB","bB","bten","ht"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; }); }
+          Object.assign(state.vals,{hB:120, bB:120, bten:40, ht:40}); ["hB","bB","bten","ht"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; }); }
         if (["vyrobce","vrutkat","td"].includes(p.k) && vrutZKatalogu(state.vals)) ["d","d1","fu","t1","Lh","lg"].forEach(k=>{ const e=$("in_"+k); if(e) e.value=state.vals[k]; });
       }
       if (state.vals.katalog!==undefined){
