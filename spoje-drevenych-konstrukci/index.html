@@ -789,11 +789,11 @@ const G2SEC = {
      <p style="margin:8px 0 0"><b>Navrženo: ${r.rady} × ${r.nRada} = ${r.rady*r.nRada} ${nazevKs}</b></p>`+
     (r.kontroly.length?`<ul class="note-p" style="padding-left:18px;margin:6px 0 0">${r.kontroly.map(x=>`<li>${x}</li>`).join("")}</ul>`:""),
   roztece: ({i,r},red)=>{
-    const R=r.R, k=red?0.7:1;
+    const R=r.R, k=1;
     const rows=[["Rozteč rovnoběžně s vlákny","a<sub>1</sub>",R.f.a1,R.a1,1],["Rozteč kolmo k vláknům","a<sub>2</sub>",R.f.a2,R.a2,1],
       ["Zatížený konec","a<sub>3,t</sub>",R.f.a3t,R.a3t,k],["Nezatížený konec","a<sub>3,c</sub>",R.f.a3c,R.a3c,k],
       ["Zatížený okraj","a<sub>4,t</sub>",R.f.a4t,R.a4t,k],["Nezatížený okraj","a<sub>4,c</sub>",R.f.a4c,R.a4c,k]];
-    return `<div class="choice" style="margin-bottom:4px">Tab. 11.16 – ${R.pozn}; d = ${F.n(i.d,1)} mm${red?"; okrajové a koncové vzdálenosti × 0,7 (11.4.2(3), hřebíkový spoj ocel–dřevo)":""}</div>
+    return `<div class="choice" style="margin-bottom:4px">Tab. 11.16 – ${R.pozn}; d = ${F.n(i.d,1)} mm${red?"; rozteče a<sub>1</sub>, a<sub>2</sub> × 0,7 (11.4.2(5), hřebíkový spoj ocel–dřevo), okrajové a koncové vzdálenosti beze změny":""}</div>
       <table class="grid"><thead><tr><th>Typ vzdálenosti</th><th></th><th>tab. 11.16</th><th style="text-align:right">min [mm]</th></tr></thead><tbody>
       ${rows.map(x=>`<tr><td>${x[0]}</td><td><i>${x[1]}</i></td><td>${x[2]}${x[4]!==1?" · 0,7":""}</td><td class="v">${F.n(x[3]*x[4],0)}</td></tr>`).join("")}</tbody></table>
       ${R.varovani?`<p class="note-p" style="color:#a3221b">${R.varovani}</p>`:""}
@@ -835,9 +835,12 @@ function g2Nef(i, r, nefTyp, n, a1){
 
 function g2Rozmisteni(i, r, {nefTyp, typ}){
   r._i = i; r._typ = typ;   /* pro posouzení křehkého porušení (g2Krehke) */
+  if (typ==="hrebik" && i.red==="ano" && r.R && !r.R._red){ const R0=r.R;
+    r.R = {...R0, a1:0.7*R0.a1, a2:0.7*R0.a2, f:{...R0.f, a1:R0.f.a1+" · 0,7", a2:R0.f.a2+" · 0,7"}, _red:true, _R0:R0}; }
   const R=r.R, d=i.d, auto=i.navrh==="automaticky";
-  const kr = (typ==="hrebik" && i.red==="ano") ? 0.7 : 1;   // 11.4.2(3)
-  const Z = {a1min:ceil5(R.a1), a2:ceil5(R.a2), a3t:ceil5(kr*R.a3t), a3c:ceil5(kr*R.a3c), a4t:ceil5(kr*R.a4t), a4c:ceil5(kr*R.a4c)};
+  const kr = 1;   // 11.4.2(5): redukce 0,7 se týká jen roztečí a1, a2 (provedeno v r.R výše)
+  const RZ = R._R0 || R;
+  const Z = {a1min:ceil5(RZ.a1), a2:ceil5(RZ.a2), a3t:ceil5(kr*R.a3t), a3c:ceil5(kr*R.a3c), a4t:ceil5(kr*R.a4t), a4c:ceil5(kr*R.a4c)};
   r.Z=Z;
   r.konec = i.konec;
   // minimální vzdálenosti podle směru zatížení: síla míří k dolnímu okraji (zatížený a4,t pro α > 0), konec dle volby polohy
@@ -1427,7 +1430,7 @@ POSUDKY.push({
       {k:"rady", sym:"řad", unit:"", def:2, step:1, label:"počet řad hřebíků (ruční návrh)"},
       {k:"nRada", sym:"n", unit:"ks", def:7, step:1, label:"počet hřebíků v jedné řadě (ruční návrh)"},
       {k:"a1", sym:"a<sub>1</sub>", unit:"mm", def:45, step:1, label:"navržená rozteč v řadě (pro k<sub>ef</sub>) (ruční návrh)"},
-      {k:"red", sym:"× 0,7", unit:"", def:"ano", opts:["ano","ne"], label:"redukce okrajových a koncových vzdáleností pro spoj ocel–dřevo (11.4.2(3))"},
+      {k:"red", sym:"× 0,7", unit:"", def:"ano", opts:["ano","ne"], label:"redukce roztečí a<sub>1</sub>, a<sub>2</sub> × 0,7 pro spoj ocel–dřevo (11.4.2(5)); okrajové a koncové vzdálenosti se neredukují"},
       G2IN.metoda,
     ]},
     G2ROZM.vstupy(200,60,true),
@@ -1969,7 +1972,7 @@ POSUDKY.push({
     ]},
     {skupina:"Zatížení a návrh", polozky:[
       {k:"FEk", sym:S.FvEd, unit:"kN", def:4, step:0.1, label:"návrhová síla ve spoji"},
-      {k:"red", sym:"0,7", unit:"", def:"ano", opts:["ano","ne"], label:"hřebíky: okrajové a koncové vzdálenosti × 0,7 (11.4.2(3))"},
+      {k:"red", sym:"0,7", unit:"", def:"ano", opts:["ano","ne"], label:"hřebíky: rozteče a<sub>1</sub>, a<sub>2</sub> × 0,7 (11.4.2(5)); okrajové a koncové vzdálenosti se neredukují"},
       {k:"rady", sym:"řad", unit:"", def:1, step:1, label:"počet řad (ruční návrh)"},
       {k:"nRada", sym:"n", unit:"ks", def:3, step:1, label:"počet prostředků v jedné řadě (ruční návrh)"},
       {k:"a1", sym:"a<sub>1</sub>", unit:"mm", def:45, step:5, label:"navržená rozteč v řadě (ruční návrh)"},
@@ -4708,7 +4711,7 @@ function g2Krehke(i, r){
   /* zjednodušení 11.5.2 */
   const R = r.R || r.R1, kbr = Math.max(...K.prvky.map(p=>p.kbr));
   K.kbr = kbr; K.modeF = !!(r.J && r.J.mode==="f");
-  const kr = (typ==="hrebik" && i.red==="ano") ? 0.7 : 1;   // 11.4.2(3)
+  const kr = 1;   // 11.4.2(5): a3 se neredukuje
   K.rozt = [["a<sub>1</sub>", r.a1v, R.a1], ["a<sub>2</sub>", r.a2v, R.a2]];
   if ((r.konec||i.konec)==="zatížený konec") K.rozt.push(["a<sub>3,t</sub>", r.a3, kr*R.a3t]);
   K.roztOK = K.rozt.every(x=>x[1] >= kbr*x[2]-1e-6);
@@ -5230,7 +5233,9 @@ function kbVypocet(i, P){
   r.nefV = r.nH;                        // smyk ⊥ vláknům: n_ef = n (11.3.4)
   r.FtRdD = i.nU*(r.nefT*r.Fh + r.Fv1)/1000;   // kN
   r.FvRdD = i.nU*(r.nefV*r.Fh + r.Fv1)/1000;
-  if (i.a1t < 10*i.dh-1e-9) r.kontroly.push(`Rozteč hřebíků po vláknech a<sub>1</sub> = ${F.n(i.a1t,0)} mm &lt; 10d = ${F.n(10*i.dh,0)} mm (tab. 11.16, nepředvrtáno).`);
+  if (i.a1t < 0.7*10*i.dh-1e-9) r.kontroly.push(`Rozteč hřebíků po vláknech a<sub>1</sub> = ${F.n(i.a1t,0)} mm &lt; 0,7 · 10d = ${F.n(7*i.dh,0)} mm (tab. 11.16, nepředvrtáno, 11.4.2(5)).`);
+  { const mx = P.uh==="AKR165G" ? 4 : (r.vrut || i.Lv>0 && i.vrutU===KB_VRUT[1] ? 5 : 9);
+    if (r.nH > mx) r.kontroly.push(`${P.uh}: v otvorech na sloupu (nad prahem 60 mm) lze při dodržení a<sub>3,t</sub> = 15d, a<sub>4,t</sub> = 7d a roztečí 0,7 · tab. 11.16 (11.34) umístit nejvýše ${mx} hřebíků${P.uh==="AKR205G"?(mx===5?" (s vrutem)":" (bez vrutu)"):""}; zadáno ${r.nH}.`); }
   /* kotva – EN 1992-4, jedna kotva na úhelník */
   const K = r.K = {}, trh = i.beton===KB_BETON[1];
   K.k1 = trh ? 7.7 : 11.0; K.k9 = trh ? 1.7 : 2.4;
@@ -5356,6 +5361,7 @@ KB_ATRIUM.forEach(P=>{
       "Opláštění je sponkované (nelepené) → mezivrstva nespojená s dřevem, F.4.3.1 (ocel – opláštění – sloup), resp. posuvná F.4.2.1 (lať – opláštění – sloup). Lanový efekt se v příloze F neuvažuje.",
       "Úhelník na lati předstěny (body A–C): únosnost prostředku = menší z přenosu ocel → lať (11.2.3.3, tlustá/tenká deska) a lať → opláštění → sloup (F.4.2.1).",
       "n<sub>ef</sub>: tah (zvednutí) působí rovnoběžně s vlákny sloupu → n<sub>ef</sub> = n<sub>1</sub> + n<sub>2</sub> · 2<sup>k<sub>ef</sub></sup> (tab. 11.10); smyk kolmo k vláknům → n<sub>ef</sub> = n (11.3.4).",
+      "Rozteče a vzdálenosti hřebíků Ø4 (tab. 11.16, nepředvrtáno, ρ<sub>k</sub> ≤ 430): a<sub>1</sub> = 0,7 · 10d = 28 mm, a<sub>2</sub> = 0,7 · 5d = 14 mm (11.4.2(5), spoj ocel–dřevo), přesazené podle (11.34) (a<sub>1,s</sub>/a<sub>1</sub>)² + a<sub>2,s</sub>/a<sub>2</sub> ≥ 1; konec sloupu nad prahem a<sub>3,t</sub> = 15d = 60 mm, okraje a<sub>4,t</sub> = 7d = 28 mm (bez redukce). Podle otvorů úhelníku: AKR205G s vrutem max. 5 hřebíků (rozmístění ve výkresu), bez vrutu max. 9; AKR165G max. 4.",
       "Únosnost úhelníku samotného (ocel, ETA-07/0285) se neposuzuje – Simpson AKR podle technického listu S235, t = 4 mm.",
       "Kotva FBN II podle ETA-07/0211 jen do betonu bez trhlin. Hodnoty pro M12 nejsou k dispozici – doplňte z ETA.",
     ],
