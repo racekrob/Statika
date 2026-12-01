@@ -963,6 +963,7 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
   if (!r.dd && r.hpZad && hp < hpMin-1e-9) r.geomChyby.push(`Výška desky h<sub>p</sub> = ${F.n(hp,0)} mm &lt; ${F.n(hpMin,0)} mm: okraj e<sub>2</sub> = ${F.n(r.e2,0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm.`);
   if (r.geomChyby.length){ r.ok=false; r.kontroly = (r.kontroly||[]).concat(r.geomChyby); }
   r.kontroly = r.kontroly||[];
+  if (i.a4Info){ const je4 = x => x[0]==="a4h"||x[0]==="a4d"; r.a4Info = r.podMin.filter(je4); r.podMin = r.podMin.filter(x=>!je4(x)); }
   if (r.podMin.length){ r.ok=false; const nz={a1:"a<sub>1</sub>",a2:"a<sub>2</sub>",a3:"a<sub>3</sub>",a4h:"a<sub>4,h</sub>",a4d:"a<sub>4,d</sub>"};
     r.podMin.forEach(([k,v,mn])=>r.kontroly.push(`${nz[k]} = ${F.n(v,0)} mm &lt; min. ${F.n(mn,0)} mm (${r.limity[k]?r.limity[k][1]:"tab. 11.16"}).`)); }
   if (!r.dd && (r.plate.y1<-1e-9 || r.plate.y2>r.h+1e-9)) r.kontroly.push("Ocelová deska přesahuje výšku dřevěného průřezu h<sub>d</sub> – zvětšete h<sub>d</sub> nebo zmenšete h<sub>p</sub>.");
@@ -5066,7 +5067,18 @@ function dsVstup(i, D){
     vyrobce:"Hašpl", vrutkat:i.vrut, eps:90, pred:"ano", vlastn:"dle ETA výrobce",
     navrh:"ručně", rady:1, nRada:Math.max(1,Math.round(i.nv)), a1:i.a1, h:i.h, h2:0, lp:0, konec:"průběžný prvek", a3:0, a4h:i.h/2, a4d:i.h/2, a2:0, a42:0});
   vrutZKatalogu(o);
-  return odvod(o);
+  const v = odvod(o); v.a4Info = true; return v;
+}
+/* poznámka k okrajové vzdálenosti a4 (Robert 1. 12.: nevyhovuje dle normy, ale neomezuje výsledek posudku) */
+function dsA4Pozn({i,r}){
+  const d = r.d||i.d||8, al = G2.rad(i.alfa||0), sa = Math.abs(Math.sin(al)), L = r.a4Info||[];
+  const t2 = Math.max((2+2*sa)*d, 3*d), n2 = (3+4*sa)*d;
+  const st = `<p class="note-p">Pro srovnání ČSN EN 1995-1-1:2006 (1. generace), předvrtané otvory, α = ${F.n(i.alfa||0,1)}°: vruty s d &gt; 6 mm podle pravidel pro svorníky (8.7.1, tab. 8.4) a<sub>4,t</sub> = max((2 + 2 sin α) d; 3d) = ${F.n(t2,0)} mm, a<sub>4,c</sub> = 3d = ${F.n(3*d,0)} mm; podle pravidel pro předvrtané hřebíky (tab. 8.2, na která obvykle odkazují ETA vrutů) a<sub>4,t</sub> = (3 + 4 sin α) d = ${F.n(n2,0)} mm, a<sub>4,c</sub> = 3d = ${F.n(3*d,0)} mm.</p>`;
+  if (!L.length) return `<p>Okrajové vzdálenosti a<sub>4</sub> vyhovují tab. 11.16.</p>`+st;
+  const nz = {a4h:"horní okraj a<sub>4,h</sub>", a4d:"dolní okraj a<sub>4,d</sub>"};
+  return `<p class="choice" style="margin:4px 0;border-left:4px solid #c62828"><b>Okrajová vzdálenost nevyhovuje ČSN EN 1995-1-1:2026, tab. 11.16:</b> ` +
+    L.map(([k,v,mn])=>`${nz[k]||k} = ${F.n(v,0)} mm &lt; ${F.n(mn,0)} mm (${r.limity&&r.limity[k]?r.limity[k][1]:"tab. 11.16"}${k==="a4d"&&r.R&&r.R.f&&mn>r.R.a4c+1e-9?`; ${r.R.f.a4t} = ${F.n(r.R.a4t,0)} mm zaokrouhleno na 5 mm`:""})`).join("; ") + `.</p>` +
+    `<p>Vrut je uprostřed sloupu podle výkresu výrobce. Nedodržení okrajové vzdálenosti je uvedeno jako upozornění a <b>neomezuje výsledek posudku jako celku</b> – únosnost je spočtena bez redukce, jako by vzdálenost vyhovovala.</p>` + st;
 }
 DS_ATRIUM.forEach(D=>{
   const id = "ds-atrium-"+D.n, base = () => POSUDKY.find(x=>x.id==="g2-vrut-drevo-drevo");
@@ -5108,8 +5120,8 @@ DS_ATRIUM.forEach(D=>{
       "Síly se zadávají celkem na spoj (na výšku panelu, všechny vruty). Vodorovná a svislá síla se skládají do výslednice kolmo k vrutům, úhel k vláknům sloupů α = arctan(|F<sub>v,vodorovná</sub>| / |F<sub>v,svislá</sub>|). Osová síla (tah ve směru vrutů) se posoudí s interakcí 11.3.7, n<sub>ef</sub> podle 11.3.4.",
       "Výpočet stejný jako u typu „Vrutový spoj dřevo × dřevo“: f<sub>h</sub> tab. 11.6 (21) předvrtáno, vlastnosti vrutu z ETA-20/0049, n<sub>ef</sub> tab. 11.10, rozteče tab. 11.16, s opláštěním jako mezivrstvou příloha F, F.4.2 (k<sub>mod</sub> uvnitř vzorců, bez lanového efektu).",
       "Vrut je uprostřed šířky sloupu b<sub>s</sub>; vodorovná síla od větru mění směr, proto se vzdálenost od obou okrajů kontroluje na zatížený okraj a<sub>4,t</sub> = (3 + 4 sin α) d (vruty předvrtané, tab. 11.16).",
-      "Opláštění: materiál a uchycení nejsou ve výkresu uvedeny – předvyplněna sádrovláknitá deska 12,5 / 15 mm, posuvná (nelepená). Ověřte podle skladby panelů.",
-      "Ve výkresu jsou u detailů 4 a 5 únosnosti označeny jako střih ve směru Y, vruty ale leží v ose Y – program bere vodorovnou sílu kolmo k vrutům (osa X) a sílu ve směru Y jako osovou.",
+      "Opláštění: sádrovláknitá deska 12,5 / 15 mm připevněná sponkami (nelepená) – uvažována jako posuvná mezivrstva podle F.4.2.1 (potvrzeno zpracovatelem).",
+      "U detailů 4 a 5 je střih ve směru X (kolmo k vrutům), síla ve směru Y je osová (ve výkresu chybně označeno jako střih Y).",
     ],
     vypocet(i){
       const ii = dsVstup(i, D);
@@ -5141,6 +5153,7 @@ DS_ATRIUM.forEach(D=>{
             ["t<sub>h2</sub>",F.n(r.th2,1),"mm",r.th2Txt],
             ["b<sub>s</sub>",F.n(ii.h,0),"mm","šířka sloupů kolmo k vrutu, vrut uprostřed",1]]); }},
         w(vyb("mat")), w(vyb("otlac")), w(vyb("my")), w(vyb("kolik")), w(vyb("lano")), w(vyb("unosnost")), w(vyb("posudek")), w(vyb("osova")), w(vyb("krehke")), w(vyb("roztece")),
+        {id:"a4pozn", nazev:"Okrajová vzdálenost a<sub>4</sub> – poznámka", tisk:true, vysledek:true, html:c=>dsA4Pozn({...c, i:c.r._ii})},
       ].filter(Boolean); })(),
   });
 });
