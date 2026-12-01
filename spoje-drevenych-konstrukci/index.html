@@ -4865,6 +4865,8 @@ function g2OsovaInterakce(i, r){
     }catch(e){ r.kontroly=(r.kontroly||[]); r.kontroly.push("Osová síla: chyba výpočtu – "+e.message); } }
     return r; };
 });
+POSUDKY.filter(t=>t.id.startsWith("g2-")).forEach(t=>{ const g=t.vstupy.find(g=>g.skupina==="Síly ve spoji"); if(!g) return;
+  const k=g.polozky.findIndex(q=>q.k==="sila"); if (k<0) return; const [q]=g.polozky.splice(k,1); g.polozky.splice(g.polozky[0]&&g.polozky[0].k==="sit"?1:0, 0, q); });
 function bDleHBS(d, L){
   const o=VRUTY.filter(x=>x.dd && x.rada==="HBS" && x.b>0); if(!o.length||!(L>0)) return {b:Math.max((L||0)-10,0), d, L};
   const dd=o.reduce((b,x)=>Math.abs(x.d-d)<Math.abs(b-d)?x.d:b, o[0].d);
