@@ -3135,7 +3135,7 @@ function cepTah(i, r, M, MA, fca, sb, cb){
     ...(V.n>1?[{txt:`vruty: rozteč ${V.n===2?"b<sub>B</sub> − 2e":"(b<sub>B</sub> − 2e)/2"} ≥ a<sub>2,ct</sub> = ${tk(T22.a2)}`, val:`${n0(V.a2)} ≥ ${dd(T22.a2)} mm`, ok:V.a2>=T22.a2*d-1e-9}]:[]),
     {txt:`vrut v pásku: těžiště závitu od čela pásku podél vláken t<sub>1</sub>/(2 sin β) ≥ a<sub>3,ct</sub> = ${tk(T22.a3)}`, val:`${n0(V.a3B)} ≥ ${dd(T22.a3)} mm`, ok:V.a3B>=T22.a3*d-1e-9},
     {txt:`vrut v pásku: těžiště závitu od líců pásku ≥ a<sub>4,ct</sub> = ${tk(T22.a4)}`, val:`${n0(V.a4B)} ≥ ${dd(T22.a4)} mm`, ok:V.a4B>=T22.a4*d-1e-9},
-    {txt:`vrut: osa v líci sloupu (výstup z pásku) od hrany pásku h<sub>B</sub> − t<sub>1</sub> cos β ≥ a<sub>4,ct</sub> = ${tk(T22.a4)}`, val:`${n0(V.dF)} ≥ ${dd(T22.a4)} mm`, ok:V.dF>=T22.a4*d-1e-9},
+    {txt:`vrut: výstup z čela pásku v ploše osazení, h<sub>B</sub> − t<sub>1</sub> cos β ≥ d (vzdálenosti tab. 11.22 se měří k těžišti závitu, viz výše)`, val:`${n0(V.dF)} ≥ ${F.n(d,0)} mm`, ok:V.dF>=d-1e-9},
     V.vedle ? {txt:`vruty v půdorysu vedle dlabu: (b<sub>B</sub> − b<sub>ten</sub>)/2 − e ≥ a<sub>4,ct</sub>`, val:`${n0(V.cPl)} ≥ ${dd(T22.a4)} mm`, ok:true}
       : {txt:`vrut v rovině čepu – ve sloupu za koncem dlabu: těžiště závitu od konce dlabu podél vláken ≥ a<sub>3,ct</sub> = ${tk(T22.a3)}`, val:`${n0(V.a3A)} ≥ ${dd(T22.a3)} mm`, ok:V.a3A>=T22.a3*d-1e-9},
     {txt:"vrut: závit ve sloupu l<sub>ef</sub> &gt; 0 (t<sub>2</sub> = L − t<sub>1</sub>)", val:`t<sub>2</sub> = ${n0(V.t2)} mm`, ok:V.lef>0},
