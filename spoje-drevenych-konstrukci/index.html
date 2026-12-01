@@ -5535,22 +5535,22 @@ function svVypocet(i){
 }
 function svSchema(i, r){
   /* pohled z interiéru (bez obkladu) a řez, měřítko 1 mm = 0,5 px */
-  const k=0.55, rozt=i.lV+100, W=Math.round((rozt+100+40)*k)+20, H=Math.round(260*k)+90, x0=20, yb=H-60, X=v=>x0+v*k, Y=v=>yb-v*k;
+  const k=0.55, rozt=i.lV+40, W=Math.round((rozt+100+40)*k)+20, H=Math.round(260*k)+90, x0=20, yb=H-60, X=v=>x0+v*k, Y=v=>yb-v*k;
   let g=`<svg viewBox="0 0 ${W+300} ${H}" style="width:100%;max-width:760px;display:block;margin:6px 0" role="img" font-size="10" fill="none" stroke="currentColor">`;
   g+=`<line x1="${X(-20)}" y1="${Y(0)}" x2="${X(rozt+120)}" y2="${Y(0)}" stroke-width="1.5"/>`;
   g+=`<rect x="${X(-20)}" y="${Y(i.hP)}" width="${(rozt+140)*k}" height="${i.hP*k}" stroke-dasharray="4 3" stroke-width="0.8"/>`;
-  g+=`<rect x="${X(0)}" y="${Y(250)}" width="${100*k}" height="${250*k}" fill="rgba(160,120,60,.18)"/>`;
-  g+=`<rect x="${X(rozt)}" y="${Y(250)}" width="${100*k}" height="${250*k}" fill="rgba(160,120,60,.18)"/>`;
-  g+=`<rect x="${X(100)}" y="${Y(i.hV)}" width="${i.lV*k}" height="${i.hV*k}" fill="rgba(160,120,60,.35)"/>`;
-  const xc=100+i.lV/2, xp=xc-i.lP/2;
+  g+=`<rect x="${X(0)}" y="${Y(250)}" width="${40*k}" height="${250*k}" fill="rgba(160,120,60,.18)"/>`;
+  g+=`<rect x="${X(rozt)}" y="${Y(250)}" width="${40*k}" height="${250*k}" fill="rgba(160,120,60,.18)"/>`;
+  g+=`<rect x="${X(40)}" y="${Y(i.hV)}" width="${i.lV*k}" height="${i.hV*k}" fill="rgba(160,120,60,.35)"/>`;
+  const xc=40+i.lV/2, xp=xc-i.lP/2;
   g+=`<rect x="${X(xp)}" y="${Y(i.hK)}" width="${i.lP*k}" height="${i.hK*k}" fill="rgba(120,120,140,.35)"/>`;
   for (let a=0;a<i.nRh;a++) for (let b=0;b<i.nh;b++){ const xx=xc+(b-(i.nh-1)/2)*i.a1h, yy=i.hK/2+(a-(i.nRh-1)/2)*Math.min(20,i.hK/(i.nRh+1)); g+=`<circle cx="${X(xx)}" cy="${Y(yy)}" r="1.6" fill="currentColor" stroke="none"/>`; }
-  for (let a=0;a<i.nRv;a++) for (let b=0;b<i.nv;b++){ const xx=100+i.a3v+b*i.a1v, yy=i.hP/2+(a-(i.nRv-1)/2)*(r.Rv.a2||20); g+=`<circle cx="${X(xx)}" cy="${Y(yy)}" r="${Math.max(2.5,i.dv*k)}" stroke="#c62828" stroke-width="1.4"/>`; }
+  for (let a=0;a<i.nRv;a++) for (let b=0;b<i.nv;b++){ const xx=40+(i.lV-(i.nv-1)*i.a1v)/2+b*i.a1v, yy=i.hP/2+(a-(i.nRv-1)/2)*(r.Rv.a2||20); g+=`<circle cx="${X(xx)}" cy="${Y(yy)}" r="${Math.max(2.5,i.dv*k)}" stroke="#c62828" stroke-width="1.4"/>`; }
   if (i.nK>1) [xc-i.sK/2, xc+i.sK/2].forEach(xx=>g+=`<line x1="${X(xx)}" y1="${Y(0)}" x2="${X(xx)}" y2="${Y(-i.hef)}" stroke="#1565c0" stroke-width="2"/>`);
   else g+=`<line x1="${X(xc)}" y1="${Y(0)}" x2="${X(xc)}" y2="${Y(-i.hef)}" stroke="#1565c0" stroke-width="2"/>`;
-  g+=`<g fill="currentColor" stroke="none"><text x="${X(50)}" y="${Y(255)}" text-anchor="middle">lať 100/${F.n(i.tL,0)}</text><text x="${X(rozt+50)}" y="${Y(255)}" text-anchor="middle">lať</text>`;
+  g+=`<g fill="currentColor" stroke="none"><text x="${X(20)}" y="${Y(255)}" text-anchor="middle">lať 40/${F.n(i.tL,0)}</text><text x="${X(rozt+20)}" y="${Y(255)}" text-anchor="middle">lať</text>`;
   g+=`<text x="${X(xc)}" y="${Y(i.hV)-4}" text-anchor="middle">vložka ${F.n(i.hV,0)}/${F.n(i.tL,0)}, l = ${F.n(i.lV,0)}</text>`;
-  g+=`<text x="${X(rozt+105)}" y="${Y(i.hP/2)+3}">práh ${F.n(i.hP,0)}</text>`;
+  g+=`<text x="${X(rozt+45)}" y="${Y(i.hP/2)+3}">práh ${F.n(i.hP,0)}</text>`;
   g+=`<text x="${X(-18)}" y="${yb+14}">ŽB deska</text><text x="${X(xc)}" y="${yb+i.hef*k+16}" text-anchor="middle">pohled z interiéru (obklad předstěny nezakreslen)</text></g>`;
   /* řez */
   const ox=W+30, Xs=v=>ox+v*0.9, Ys=v=>yb-v*0.9, bP=Math.min(i.bP,140);
@@ -5579,21 +5579,21 @@ POSUDKY.push({
       {k:"FvEd", sym:"F<sub>v,Ed</sub>", unit:"kN", def:5, step:0.1, label:"smyk v rovině stěny na jednu smykovou kotvu (∥ vláknům vložky i prahu)"},
     ]},
     {skupina:"Smyková kotva (plech) a hřebíky do vložky", polozky:[
-      {k:"lP", sym:"l<sub>K</sub>", unit:"mm", def:165, step:5, label:"šířka kotvy podél stěny (BNV33 ≈ 165 mm)"},
+      {k:"lP", sym:"l<sub>K</sub>", unit:"mm", def:180, step:5, label:"šířka kotvy podél stěny (BNV33: 180 mm)"},
       {k:"hK", sym:"h<sub>K</sub>", unit:"mm", def:60, step:5, label:"výška svislého ramene kotvy"},
       {k:"bK", sym:"b<sub>K</sub>", unit:"mm", def:50, step:5, label:"délka vodorovné patky kotvy (pro obrázek)"},
       {k:"td", sym:"t<sub>d</sub>", unit:"mm", def:3, step:0.5, label:"tloušťka plechu kotvy (doplňte podle výrobce)"},
       {k:"druhH", sym:"dřík", unit:"", def:"vroubkovaný", opts:["hladký","vroubkovaný"], label:"druh hřebíku (kroužkový = vroubkovaný)"},
       {k:"dh", sym:"d", unit:"mm", def:4, step:0.1, label:"průměr hřebíku"},
       {k:"Lh", sym:"L<sub>h</sub>", unit:"mm", def:60, step:5, label:"délka hřebíku (do vložky; delší by procházel do GFB)"},
-      {k:"nRh", sym:"n<sub>r</sub>", unit:"řad", def:2, step:1, label:"počet vodorovných řad hřebíků"},
-      {k:"nh", sym:"n<sub>h</sub>", unit:"ks", def:5, step:1, label:"hřebíků v jedné řadě (podél vláken vložky)"},
+      {k:"nRh", sym:"n<sub>r</sub>", unit:"řad", def:4, step:1, label:"počet vodorovných řad hřebíků"},
+      {k:"nh", sym:"n<sub>h</sub>", unit:"ks", def:2, step:1, label:"hřebíků v jedné řadě (podél vláken vložky)"},
       {k:"a1h", sym:"a<sub>1</sub>", unit:"mm", def:40, step:1, label:"rozteč hřebíků v řadě (pro n<sub>ef</sub>, tab. 11.10)"},
     ]},
     {skupina:"Vložka předstěny a vruty do prahu", polozky:[
       {k:"tL", sym:"t<sub>L</sub>", unit:"mm", def:60, step:5, label:"tloušťka vložky (= tloušťka latí předstěny)"},
       {k:"hV", sym:"h<sub>V</sub>", unit:"mm", def:100, step:10, label:"výška vložky (v zóně podlahy 180/220 mm)"},
-      {k:"lV", sym:"l<sub>V</sub>", unit:"mm", def:525, step:5, label:"délka vložky mezi latěmi (rozteč latí 625 − 100)"},
+      {k:"lV", sym:"l<sub>V</sub>", unit:"mm", def:585, step:5, label:"délka vložky mezi latěmi (rozteč latí 625 − lať 40)"},
       {k:"dv", sym:"d<sub>v</sub>", unit:"mm", def:8, step:2, label:"průměr vrutu Hašpl s talířovou hlavou (6 nebo 8)"},
       {k:"Lv", sym:"L<sub>v</sub>", unit:"mm", def:160, step:20, label:"délka vrutu (vložka + GFB + práh)"},
       {k:"pred", sym:"předvrtání", unit:"", def:"ano", opts:["ne","ano"], label:"vruty předvrtané (menší vzdálenosti od okrajů a konců)"},
