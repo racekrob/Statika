@@ -5195,9 +5195,9 @@ function kbVypocet(i, P){
   r.vrut = i.vrutU===KB_VRUT[1] && i.Lv>0;
   /* hřebík */
   if (lat){
-    r.h1 = kbSub("g2-hrebik-ocel-drevo-1s", {...C, druh:"hladký", katalog:"vlastní rozměr", d:i.dh, td, t1:i.tL, h:200, b:100,
+    r.h1 = kbSub("g2-hrebik-ocel-drevo-1s", {...C, druh:i.druhH, katalog:"vlastní rozměr", d:i.dh, td, t1:i.tL, h:200, b:100,
             sila:"výslednice F a úhel α", FEk:1, alfa:0, NEk:1, VEk:0, red:"ne"});
-    r.h2 = kbSub("g2-hrebik-drevo-drevo", {...C, druh:"hladký", katalog:"vlastní rozměr", d:i.dh, Lh:i.Lh-td, t1:i.tL, t2:i.hS,
+    r.h2 = kbSub("g2-hrebik-drevo-drevo", {...C, druh:i.druhH, katalog:"vlastní rozměr", d:i.dh, Lh:i.Lh-td, t1:i.tL, t2:i.hS,
             mv:MV_DD[1], mezi:i.mezi, til:i.ti, rhoi:i.rhoi, sila:"výslednice F a úhel α₁", FEk:1, alfa:0, h:200, lano:"nezapočítat"});
     r.Fh = Math.min(r.h1.Fvd, r.h2.Fvd); r.FhRoz = r.h1.Fvd<=r.h2.Fvd ? "ocel → lať" : "lať → opláštění → sloup";
   } else {
@@ -5302,13 +5302,14 @@ KB_ATRIUM.forEach(P=>{
       {skupina:"Úhelník a spojovací prostředky (na jeden úhelník)", polozky:[
         {k:"nU", sym:"n<sub>U</sub>", unit:"ks", def:P.nU, step:1, label:"počet úhelníků (a kotev) v kotevním bodě"},
         {k:"td", sym:"t<sub>d</sub>", unit:"mm", def:4, step:0.5, label:`tloušťka plechu úhelníku Simpson ${P.uh} (technický list: 4 mm, S235)`},
-        {k:"dh", sym:"d", unit:"mm", def:4, step:0.1, label:"průměr hřebíku (hladký)"},
+        {k:"druhH", sym:"dřík", unit:"", def:"vroubkovaný", opts:["hladký","vroubkovaný"], label:"druh hřebíku (Atrium: kroužkové); lanový efekt jen u spoje ocel → lať, přes opláštění (příloha F) se neuvažuje"},
+        {k:"dh", sym:"d", unit:"mm", def:4, step:0.1, label:"průměr hřebíku"},
         {k:"Lh", sym:"L<sub>h</sub>", unit:"mm", def:P.Lh, step:5, label:"délka hřebíku"},
         {k:"n1", sym:"n<sub>1</sub>", unit:"řad", def:1, step:1, label:"počet svislých řad s 1 hřebíkem"},
         {k:"n2", sym:"n<sub>2</sub>", unit:"řad", def:2, step:1, label:"počet svislých řad se 2 hřebíky (výkres: 5 ks = 1 + 2 × 2)"},
         {k:"a1t", sym:"a<sub>1</sub>", unit:"mm", def:40, step:5, label:"svislá rozteč hřebíků v řadě (pro n<sub>ef</sub> v tahu, tab. 11.10)"},
         {k:"Lv", sym:"L<sub>v</sub>", unit:"mm", def:P.Lv, step:10, label:"délka vrutu Hašpl Ø8 s talířovou hlavou; 0 = bez vrutu"},
-        {k:"vrutU", sym:"vrut", unit:"", def:KB_VRUT[0], opts:KB_VRUT, label:"vrut je v otvoru Ø13,5 mm – bočně nese až po prokluzu, se hřebíky nespolupůsobí"},
+        {k:"vrutU", sym:"vrut", unit:"", def:KB_VRUT[1], opts:KB_VRUT, label:"vrut je v otvoru Ø13,5 mm – bočně nese až po prokluzu, se hřebíky nespolupůsobí"},
       ]},
       {skupina:"Skladba stěny v místě kotvení", polozky:[
         {k:"tL", sym:"t<sub>L</sub>", unit:"mm", def:P.tL, step:5, label:"lať předstěny pod úhelníkem; 0 = úhelník přímo na opláštění"},
