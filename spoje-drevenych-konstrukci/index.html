@@ -5446,6 +5446,249 @@ KB_ATRIUM.forEach(P=>{
     })(),
   });
 });
+/* ---------------- Atrium – smyková kotva obvodové stěny na vodorovné vložce předstěny ----------------
+   Široká smyková kotva (např. Simpson BNV) přibitá hřebíky do krátké vodorovné vložky mezi dvěma svislými latěmi předstěny
+   (v zóně podlahy). Vložka je přišroubována vruty přes opláštění (GFB, sponkované → posuvná mezivrstva F.4.2.1) do prahu stěny.
+   Úhelníky AKR v krajních bodech pak přenášejí jen tah. Smyk podél stěny (směr X) = rovnoběžně s vlákny vložky i prahu. */
+function svVypocet(i){
+  const r = {kontroly:[]};
+  const C = {mat:i.mat, rho:i.rho, tp:i.tp, ztz:i.ztz, gM:i.gM, navrh:"ručně", rady:1, nRada:1, a1:45};
+  /* hřebík: ocel → vložka (jednostřižný ocel – dřevo, síla ∥ vláknům) */
+  r.t1h = Math.min(i.Lh - i.td, i.tL);
+  r.h = kbSub("g2-hrebik-ocel-drevo-1s", {...C, druh:i.druhH, katalog:"vlastní rozměr", d:i.dh, td:i.td, t1:r.t1h, h:i.hV, b:i.tL,
+          sila:"výslednice F a úhel α", FEk:1, alfa:0, NEk:1, VEk:0, red:"ne"});
+  if (i.Lh - i.td > i.tL) r.kontroly.push(`Hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} prochází vložkou (L − t<sub>d</sub> = ${F.n(i.Lh-i.td,0)} &gt; ${F.n(i.tL,0)} mm) do opláštění – v posudku započtena jen délka ve vložce.`);
+  r.nH = i.nRh*i.nh;
+  r.kefH = G2.kef(i.a1h/i.dh, false);
+  r.nefH = i.nRh * i.nh**r.kefH;
+  r.FvRdH = r.nefH*r.h.Fvd/1000;
+  /* vrut: vložka → GFB → práh (dřevo – dřevo s posuvnou mezivrstvou F.4.2.1, síla ∥ vláknům obou prvků) */
+  const kat = `konstrukční talířová ${F.n(i.dv,1)} × ${i.Lv}`;
+  r.kat = kat;
+  r.v = kbSub("g2-vrut-drevo-drevo", {...C, vyrobce:"Hašpl", vrutkat:kat, t1:i.tL, t2:i.bP,
+          mv:MV_DD[1], mezi:i.mezi, til:i.ti, rhoi:i.rhoi, sila:"výslednice F a úhel α₁", FEk:1, alfa:0, h:i.hP, eps:90, lano:"nezapočítat", pred:i.pred});
+  if (!(r.v.Fvd>0)) r.kontroly.push(`Vrut „${kat}“ není v katalogu Hašpl – zvolte jinou délku.`);
+  r.nV = i.nRv*i.nv;
+  r.nefV1 = i.dv>6 ? G2.nefBolt(i.nv, i.nv>=2 ? Math.min(i.a1v, i.a3v) : i.a3v, i.dv) : i.nv**G2.kef(i.a1v/i.dv, false);
+  r.nefV = i.nRv*r.nefV1;
+  r.FvRdV = r.nefV*r.v.Fvd/1000;
+  /* geometrie vrutů ve vložce a v prahu */
+  r.nvMax = Math.max(0, Math.floor((i.lV - 2*i.a3v)/i.a1v + 1e-9) + 1);
+  if (i.nv > r.nvMax) r.kontroly.push(`Do vložky délky ${F.n(i.lV,0)} mm se při a<sub>3</sub> = ${F.n(i.a3v,0)} mm a a<sub>1</sub> = ${F.n(i.a1v,0)} mm vejde v řadě nejvýše ${r.nvMax} vrutů; zadáno ${F.n(i.nv,0)}.`);
+  { const R=r.v.r.R||{}, a2=R.a2||0, a4=R.a4c||0, a1=R.a1||0, a3=R.a3t||0;
+    r.Rv = {a1, a2, a3, a4};
+    const potreba = (i.nRv-1)*a2 + 2*a4;
+    if (potreba > i.hP + 1e-9) r.kontroly.push(`Řady vrutů v prahu výšky ${F.n(i.hP,0)} mm: (n<sub>r</sub> − 1) a<sub>2</sub> + 2 a<sub>4,c</sub> = ${F.n(potreba,0)} mm &gt; ${F.n(i.hP,0)} mm.`);
+    if (a1 && i.a1v < a1-1e-9) r.kontroly.push(`Rozteč vrutů a<sub>1</sub> = ${F.n(i.a1v,0)} mm &lt; ${F.n(a1,0)} mm (tab. 11.16 / 11.17).`);
+    if (a3 && i.a3v < a3-1e-9) r.kontroly.push(`Vzdálenost krajního vrutu od konce vložky a<sub>3,t</sub> = ${F.n(i.a3v,0)} mm &lt; ${F.n(a3,0)} mm (smyk střídá směr → oba konce zatížené).`); }
+  if (i.hV < i.hP) r.kontroly.push(`Vložka (výška ${F.n(i.hV,0)} mm) má být aspoň tak vysoká jako práh (${F.n(i.hP,0)} mm), aby vruty vedly do prahu.`);
+  r.FvRdD = Math.min(r.FvRdH, r.FvRdV);
+  r.rozhD = r.FvRdH <= r.FvRdV ? "hřebíky kotvy ve vložce" : "vruty vložka → práh";
+  /* kotvy do betonu – EN 1992-4; 2 kotvy ve vzdálenosti s podél stěny */
+  const K = r.K = {}, trh = i.beton===KB_BETON[1], nK = Math.max(1, Math.round(i.nK));
+  K.k1 = trh ? 7.7 : 11.0; K.k9 = trh ? 1.7 : 2.4;
+  K.NRds = i.NRks>0 ? i.NRks/i.gMsN : Infinity;
+  K.NRdp = i.NRkp>0 ? i.NRkp/i.gMp : Infinity;
+  K.N0 = K.k1*Math.sqrt(i.fck)*i.hef**1.5/1000;
+  K.ccrN = 1.5*i.hef; K.scrN = 3*i.hef;
+  K.AcN1 = Math.min(1, (Math.min(i.c,K.ccrN)+K.ccrN)/K.scrN);
+  K.AcNg = nK>1 ? K.AcN1*(Math.min(i.sK,K.scrN)+K.scrN)/K.scrN : K.AcN1;   // skupina 2 kotev podél okraje
+  K.psiS = Math.min(1, 0.7+0.3*i.c/K.ccrN);
+  K.psiRe = i.psire==="ano" ? Math.min(1, 0.5+i.hef/200) : 1;
+  K.NRkc1 = K.N0*K.AcN1*K.psiS*K.psiRe;
+  K.NRkcg = K.N0*K.AcNg*K.psiS*K.psiRe;
+  K.NRdc = K.NRkc1/i.gMc;
+  K.VRds = i.VRks>0 ? i.VRks/i.gMsV : Infinity;
+  K.VRdcp = i.k8*K.NRkcg/i.gMc;            // vylomení – skupina
+  K.lf = Math.min(i.hef, 12*i.dK);
+  K.al = 0.1*(K.lf/i.c)**0.5; K.be = 0.1*(i.dK/i.c)**0.2;
+  K.V0 = K.k9*i.dK**K.al*K.lf**K.be*Math.sqrt(i.fck)*i.c**1.5/1000;
+  K.AcV = Math.min(1, i.hb/(1.5*i.c));
+  K.psiH = Math.max(1, Math.sqrt(1.5*i.c/i.hb));
+  /* rozdělení na kotvy pro F_v = 1: podél stěny F_v/n_K, kolmo ±F_v e/s (moment od odsazení e), tah F_v z/s */
+  K.vPar = 1/nK;
+  K.vKol = nK>1 ? i.eK/i.sK : 0;
+  K.v1 = Math.hypot(K.vPar, K.vKol);
+  K.n1 = nK>1 ? i.zK/i.sK : i.zK/Math.max(i.lP/2,1);
+  K.alfaV = nK>1 ? 90 - Math.atan2(K.vKol, K.vPar)*180/Math.PI : 90;   // úhel ke kolmici k okraji
+  K.psiA = Math.max(1, Math.sqrt(1/(Math.cos(G2.rad(K.alfaV))**2 + (0.5*Math.sin(G2.rad(K.alfaV)))**2)));
+  K.VRkc = K.V0*K.AcV*K.psiH*K.psiA;
+  K.VRdc = K.VRkc/i.gMc;
+  if (nK===1) r.kontroly.push("Jedna kotva nepřenese moment od odsazení e – předpokládá se, že ho přenese opření plechu o beton.");
+  if (!(i.NRks>0)) r.kontroly.push("Kotva: N<sub>Rk,s</sub> není zadána – porušení oceli v tahu se neposuzuje (doplňte z ETA).");
+  if (!(i.NRkp>0)) r.kontroly.push("Kotva: N<sub>Rk,p</sub> není zadána – vytažení kotvy se neposuzuje (doplňte z ETA).");
+  if (!(i.VRks>0)) r.kontroly.push("Kotva: V<sub>Rk,s</sub> není zadána – porušení oceli ve smyku se neposuzuje (doplňte z ETA).");
+  if (trh) r.kontroly.push("Kotva FBN II je podle ETA-07/0211 určena jen do betonu bez trhlin.");
+  const etaK = Fv=>{ const N=K.n1*Fv, V1=K.v1*Fv, Vg=Fv;
+    const bNs=N/K.NRds, bVs=V1/K.VRds, bNc=Math.max(N/K.NRdp, N/K.NRdc), bVc=Math.max(Vg/K.VRdcp, V1/K.VRdc);
+    return {N, V1, Vg, bNs, bVs, bNc, bVc, s:bNs**2+bVs**2, c:bNc**1.5+bVc**1.5}; };
+  const utilK = Fv=>{ const k=etaK(Fv); return Math.max(Math.sqrt(k.s), k.c**(1/1.5), k.bNs, k.bVs, k.bNc, k.bVc); };
+  { let lo=0, hi=1e4; for (let k=0;k<80;k++){ const m=(lo+hi)/2; if (utilK(m)<=1) lo=m; else hi=m; } r.FvRdK = lo; }
+  r.FvRd = Math.min(r.FvRdD, r.FvRdK);
+  r.rozh = r.FvRdD <= r.FvRdK ? r.rozhD : "kotvy do betonu";
+  r.Fv = Math.abs(i.FvEd);
+  r.EK = etaK(r.Fv);
+  r.eta = r.Fv/r.FvRd;
+  r.ok = r.eta <= 1+1e-9;
+  r.souhrn = `Atrium – smyková kotva na vložce předstěny: F<sub>v,Rd</sub> = ${F.n(r.FvRd,2)} kN · využití ${F.n(r.eta*100,0)} %`;
+  return r;
+}
+function svSchema(i, r){
+  /* pohled z interiéru (bez obkladu) a řez, měřítko 1 mm = 0,5 px */
+  const k=0.55, rozt=i.lV+100, W=Math.round((rozt+100+40)*k)+20, H=Math.round(260*k)+90, x0=20, yb=H-60, X=v=>x0+v*k, Y=v=>yb-v*k;
+  let g=`<svg viewBox="0 0 ${W+300} ${H}" style="width:100%;max-width:760px;display:block;margin:6px 0" role="img" font-size="10" fill="none" stroke="currentColor">`;
+  g+=`<line x1="${X(-20)}" y1="${Y(0)}" x2="${X(rozt+120)}" y2="${Y(0)}" stroke-width="1.5"/>`;
+  g+=`<rect x="${X(-20)}" y="${Y(i.hP)}" width="${(rozt+140)*k}" height="${i.hP*k}" stroke-dasharray="4 3" stroke-width="0.8"/>`;
+  g+=`<rect x="${X(0)}" y="${Y(250)}" width="${100*k}" height="${250*k}" fill="rgba(160,120,60,.18)"/>`;
+  g+=`<rect x="${X(rozt)}" y="${Y(250)}" width="${100*k}" height="${250*k}" fill="rgba(160,120,60,.18)"/>`;
+  g+=`<rect x="${X(100)}" y="${Y(i.hV)}" width="${i.lV*k}" height="${i.hV*k}" fill="rgba(160,120,60,.35)"/>`;
+  const xc=100+i.lV/2, xp=xc-i.lP/2;
+  g+=`<rect x="${X(xp)}" y="${Y(i.hK)}" width="${i.lP*k}" height="${i.hK*k}" fill="rgba(120,120,140,.35)"/>`;
+  for (let a=0;a<i.nRh;a++) for (let b=0;b<i.nh;b++){ const xx=xc+(b-(i.nh-1)/2)*i.a1h, yy=i.hK/2+(a-(i.nRh-1)/2)*Math.min(20,i.hK/(i.nRh+1)); g+=`<circle cx="${X(xx)}" cy="${Y(yy)}" r="1.6" fill="currentColor" stroke="none"/>`; }
+  for (let a=0;a<i.nRv;a++) for (let b=0;b<i.nv;b++){ const xx=100+i.a3v+b*i.a1v, yy=i.hP/2+(a-(i.nRv-1)/2)*(r.Rv.a2||20); g+=`<circle cx="${X(xx)}" cy="${Y(yy)}" r="${Math.max(2.5,i.dv*k)}" stroke="#c62828" stroke-width="1.4"/>`; }
+  if (i.nK>1) [xc-i.sK/2, xc+i.sK/2].forEach(xx=>g+=`<line x1="${X(xx)}" y1="${Y(0)}" x2="${X(xx)}" y2="${Y(-i.hef)}" stroke="#1565c0" stroke-width="2"/>`);
+  else g+=`<line x1="${X(xc)}" y1="${Y(0)}" x2="${X(xc)}" y2="${Y(-i.hef)}" stroke="#1565c0" stroke-width="2"/>`;
+  g+=`<g fill="currentColor" stroke="none"><text x="${X(50)}" y="${Y(255)}" text-anchor="middle">lať 100/${F.n(i.tL,0)}</text><text x="${X(rozt+50)}" y="${Y(255)}" text-anchor="middle">lať</text>`;
+  g+=`<text x="${X(xc)}" y="${Y(i.hV)-4}" text-anchor="middle">vložka ${F.n(i.hV,0)}/${F.n(i.tL,0)}, l = ${F.n(i.lV,0)}</text>`;
+  g+=`<text x="${X(rozt+105)}" y="${Y(i.hP/2)+3}">práh ${F.n(i.hP,0)}</text>`;
+  g+=`<text x="${X(-18)}" y="${yb+14}">ŽB deska</text><text x="${X(xc)}" y="${yb+i.hef*k+16}" text-anchor="middle">pohled z interiéru (obklad předstěny nezakreslen)</text></g>`;
+  /* řez */
+  const ox=W+30, Xs=v=>ox+v*0.9, Ys=v=>yb-v*0.9, bP=Math.min(i.bP,140);
+  g+=`<line x1="${Xs(-10)}" y1="${Ys(0)}" x2="${Xs(bP+i.ti+i.tL+60)}" y2="${Ys(0)}" stroke-width="1.5"/>`;
+  g+=`<rect x="${Xs(0)}" y="${Ys(i.hP)}" width="${bP*0.9}" height="${i.hP*0.9}" fill="rgba(160,120,60,.25)"/>`;
+  g+=`<line x1="${Xs(0)}" y1="${Ys(i.hP)}" x2="${Xs(bP)}" y2="${Ys(0)}" stroke-width="0.6"/><line x1="${Xs(0)}" y1="${Ys(0)}" x2="${Xs(bP)}" y2="${Ys(i.hP)}" stroke-width="0.6"/>`;
+  g+=`<rect x="${Xs(bP)}" y="${Ys(200)}" width="${i.ti*0.9}" height="${200*0.9}" fill="rgba(200,200,200,.5)"/>`;
+  g+=`<rect x="${Xs(bP+i.ti)}" y="${Ys(i.hV)}" width="${i.tL*0.9}" height="${i.hV*0.9}" fill="rgba(160,120,60,.35)"/>`;
+  const xs=bP+i.ti+i.tL;
+  g+=`<polyline points="${Xs(xs)},${Ys(i.hK)} ${Xs(xs)},${Ys(0)} ${Xs(xs+i.bK)},${Ys(0)}" stroke-width="2.2" stroke="#555"/>`;
+  g+=`<line x1="${Xs(xs)}" y1="${Ys(i.hP/2)}" x2="${Xs(xs-i.Lv)}" y2="${Ys(i.hP/2)}" stroke="#c62828" stroke-width="1.6"/>`;
+  g+=`<line x1="${Xs(xs)}" y1="${Ys(i.hK*0.6)}" x2="${Xs(xs-Math.min(i.Lh-i.td,i.tL))}" y2="${Ys(i.hK*0.6)}" stroke-width="1.2"/>`;
+  g+=`<line x1="${Xs(xs+i.eK)}" y1="${Ys(0)}" x2="${Xs(xs+i.eK)}" y2="${Ys(-i.hef)}" stroke="#1565c0" stroke-width="2"/>`;
+  g+=`<g fill="currentColor" stroke="none"><text x="${Xs(bP/2)}" y="${Ys(i.hP)-4}" text-anchor="middle">práh</text><text x="${Xs(xs+6)}" y="${Ys(i.hK)+10}">kotva</text><text x="${Xs(xs+i.tL/2-i.tL)}" y="${Ys(i.hV)-4}" text-anchor="middle">vložka</text>`;
+  g+=`<text x="${Xs(bP+i.ti+4)}" y="${Ys(i.hV+40)}">GFB ${F.n(i.ti,1)}</text><text x="${Xs(xs)}" y="${yb+i.hef*k+16}" text-anchor="middle">řez</text></g></svg>`;
+  return g;
+}
+POSUDKY.push({
+  id:"ds-atrium-smyk", kategorie:"drevostavby", vyrobceStavby:"Atrium",
+  skupina:"Atrium – kotevní body stěn 1.NP",
+  nazev:"Smyková kotva obvodové stěny na vložce předstěny",
+  titulek:"SMYKOVÁ KOTVA OBVODOVÉ STĚNY NA VLOŽCE PŘEDSTĚNY – ATRIUM – EN 1995-1-1, 2. GENERACE + EN 1992-4",
+  popis:"Široká smyková kotva (např. Simpson BNV) přibitá kroužkovými hřebíky do krátké vodorovné vložky mezi dvěma svislými latěmi předstěny v zóně podlahy; vložka je přišroubována vruty Hašpl přes sádrovláknitou desku do prahu stěny, kotva je do ŽB desky upevněna dvěma kotvami fischer FBN II. Kotva přenáší jen smyk v rovině stěny; tah přenášejí úhelníky AKR v krajních kotevních bodech.",
+  vstupy:[
+    {skupina:"Síla – návrhová", polozky:[
+      {k:"FvEd", sym:"F<sub>v,Ed</sub>", unit:"kN", def:5, step:0.1, label:"smyk v rovině stěny na jednu smykovou kotvu (∥ vláknům vložky i prahu)"},
+    ]},
+    {skupina:"Smyková kotva (plech) a hřebíky do vložky", polozky:[
+      {k:"lP", sym:"l<sub>K</sub>", unit:"mm", def:165, step:5, label:"šířka kotvy podél stěny (BNV33 ≈ 165 mm)"},
+      {k:"hK", sym:"h<sub>K</sub>", unit:"mm", def:60, step:5, label:"výška svislého ramene kotvy"},
+      {k:"bK", sym:"b<sub>K</sub>", unit:"mm", def:50, step:5, label:"délka vodorovné patky kotvy (pro obrázek)"},
+      {k:"td", sym:"t<sub>d</sub>", unit:"mm", def:3, step:0.5, label:"tloušťka plechu kotvy (doplňte podle výrobce)"},
+      {k:"druhH", sym:"dřík", unit:"", def:"vroubkovaný", opts:["hladký","vroubkovaný"], label:"druh hřebíku (kroužkový = vroubkovaný)"},
+      {k:"dh", sym:"d", unit:"mm", def:4, step:0.1, label:"průměr hřebíku"},
+      {k:"Lh", sym:"L<sub>h</sub>", unit:"mm", def:60, step:5, label:"délka hřebíku (do vložky; delší by procházel do GFB)"},
+      {k:"nRh", sym:"n<sub>r</sub>", unit:"řad", def:2, step:1, label:"počet vodorovných řad hřebíků"},
+      {k:"nh", sym:"n<sub>h</sub>", unit:"ks", def:5, step:1, label:"hřebíků v jedné řadě (podél vláken vložky)"},
+      {k:"a1h", sym:"a<sub>1</sub>", unit:"mm", def:40, step:1, label:"rozteč hřebíků v řadě (pro n<sub>ef</sub>, tab. 11.10)"},
+    ]},
+    {skupina:"Vložka předstěny a vruty do prahu", polozky:[
+      {k:"tL", sym:"t<sub>L</sub>", unit:"mm", def:60, step:5, label:"tloušťka vložky (= tloušťka latí předstěny)"},
+      {k:"hV", sym:"h<sub>V</sub>", unit:"mm", def:100, step:10, label:"výška vložky (v zóně podlahy 180/220 mm)"},
+      {k:"lV", sym:"l<sub>V</sub>", unit:"mm", def:525, step:5, label:"délka vložky mezi latěmi (rozteč latí 625 − 100)"},
+      {k:"dv", sym:"d<sub>v</sub>", unit:"mm", def:8, step:2, label:"průměr vrutu Hašpl s talířovou hlavou (6 nebo 8)"},
+      {k:"Lv", sym:"L<sub>v</sub>", unit:"mm", def:160, step:20, label:"délka vrutu (vložka + GFB + práh)"},
+      {k:"pred", sym:"předvrtání", unit:"", def:"ano", opts:["ne","ano"], label:"vruty předvrtané (menší vzdálenosti od okrajů a konců)"},
+      {k:"nRv", sym:"n<sub>r,v</sub>", unit:"řad", def:1, step:1, label:"počet řad vrutů (práh 60 mm → zpravidla 1)"},
+      {k:"nv", sym:"n<sub>v</sub>", unit:"ks", def:8, step:1, label:"vrutů v řadě"},
+      {k:"a1v", sym:"a<sub>1,v</sub>", unit:"mm", def:40, step:5, label:"rozteč vrutů"},
+      {k:"a3v", sym:"a<sub>3,v</sub>", unit:"mm", def:100, step:5, label:"vzdálenost krajního vrutu od konce vložky"},
+      {k:"mezi", sym:"opláštění", unit:"", def:"sádrovláknitá deska (GFB)", opts:Object.keys(KMOD_DESKY), label:"opláštění mezi vložkou a prahem (sponkované → posuvné)"},
+      {k:"ti", sym:"t<sub>i</sub>", unit:"mm", def:12.5, step:0.5, label:"tloušťka opláštění (Fermacell Vapor 12,5 mm)"},
+      {k:"rhoi", sym:"ρ<sub>k,i</sub>", unit:"kg/m³", def:1150, label:"hustota opláštění"},
+      {k:"hP", sym:"h<sub>P</sub>", unit:"mm", def:60, step:5, label:"výška prahu stěny"},
+      {k:"bP", sym:"b<sub>P</sub>", unit:"mm", def:140, step:10, label:"šířka prahu (hloubka pro vrut)"},
+    ]},
+    {skupina:"Dřevo a součinitele", polozky:[
+      {k:"mat", sym:"třída", unit:"", def:"C24", opts:Object.keys(DREVO), label:"materiál vložky a prahu"},
+      {k:"rho", sym:"ρ<sub>k</sub>", unit:"kg/m³", def:350, label:"charakteristická hustota"},
+      {k:"tp", sym:"použití", unit:"", def:"1", opts:["1","2"], label:"třída použití"},
+      {k:"ztz", sym:"trvání", unit:"", def:"krátkodobé", opts:TRVANI, label:"třída trvání zatížení (vítr – krátkodobé)"},
+      {k:"gM", sym:"γ<sub>R</sub>", unit:"", def:1.3, step:0.05, label:"dílčí součinitel spojů (tab. 4.4)"},
+    ]},
+    {skupina:"Kotvy fischer FBN II a beton (EN 1992-4)", polozky:[
+      {k:"nK", sym:"n<sub>K</sub>", unit:"ks", def:2, step:1, label:"počet kotev v patce (1 nebo 2)"},
+      {k:"sK", sym:"s", unit:"mm", def:100, step:5, label:"vzdálenost kotev podél stěny"},
+      {k:"eK", sym:"e", unit:"mm", def:20, step:5, label:"odsazení osy kotev od líce plechu (rovina hřebíků) – moment F<sub>v</sub> · e"},
+      {k:"zK", sym:"z", unit:"mm", def:30, step:5, label:"výška působiště smyku nad betonem (těžiště hřebíků) – tah v kotvě F<sub>v</sub> · z/s"},
+      {k:"dK", sym:"d<sub>nom</sub>", unit:"mm", def:12, step:1, label:"průměr kotvy (výkres Simpson: FBN II 12/5 K)"},
+      {k:"hef", sym:"h<sub>ef</sub>", unit:"mm", def:50, step:1, label:"účinná kotevní hloubka (ETA-07/0211 M12: 50 / 65 mm; výkres 52 mm)"},
+      {k:"NRks", sym:"N<sub>Rk,s</sub>", unit:"kN", def:0, step:0.1, label:"porušení oceli v tahu (ETA); 0 = neposuzovat"},
+      {k:"gMsN", sym:"γ<sub>Ms,N</sub>", unit:"", def:1.4, step:0.05, label:"dílčí součinitel oceli v tahu"},
+      {k:"NRkp", sym:"N<sub>Rk,p</sub>", unit:"kN", def:0, step:0.1, label:"vytažení kotvy (ETA); 0 = neposuzovat"},
+      {k:"gMp", sym:"γ<sub>Mp</sub>", unit:"", def:1.5, step:0.05, label:"dílčí součinitel pro vytažení"},
+      {k:"VRks", sym:"V<sub>Rk,s</sub>", unit:"kN", def:0, step:0.1, label:"porušení oceli ve smyku (ETA); 0 = neposuzovat"},
+      {k:"gMsV", sym:"γ<sub>Ms,V</sub>", unit:"", def:1.25, step:0.05, label:"dílčí součinitel oceli ve smyku"},
+      {k:"k8", sym:"k<sub>8</sub>", unit:"", def:2.0, step:0.1, label:"součinitel vylomení betonu za kotvou (ETA)"},
+      {k:"beton", sym:"beton", unit:"", def:KB_BETON[0], opts:KB_BETON, label:"stav betonu (FBN II jen bez trhlin)"},
+      {k:"fck", sym:"f<sub>ck</sub>", unit:"MPa", def:20, step:5, label:"charakteristická válcová pevnost betonu (C20/25)"},
+      {k:"hb", sym:"h", unit:"mm", def:150, step:10, label:"tloušťka ŽB podkladní desky"},
+      {k:"c", sym:"c<sub>1</sub>", unit:"mm", def:250, step:10, label:"vzdálenost kotev od okraje desky (obvodová stěna)"},
+      {k:"psire", sym:"ψ<sub>re,N</sub>", unit:"", def:"ano", opts:["ano","ne"], label:"hustá výztuž u povrchu"},
+      {k:"gMc", sym:"γ<sub>Mc</sub>", unit:"", def:1.5, step:0.05, label:"dílčí součinitel betonu"},
+    ]},
+  ],
+  poznamky:[
+    "Zdroj: ČSN EN 1995-1-1:2026 (EN 1995-1-1:2025), EN 1992-4:2018. Řešení navrženo místo zdvojené latě z varianty Simpson (výkres Spoje ATRIUM, fialový rámeček, bod B): smyková kotva se nepřipojuje k lati, ale k vložce mezi latěmi.",
+    "Vložka leží v zóně podlahy mezi dvěma svislými latěmi (latě zůstávají celé), jen v místech smykových kotev. Opření čel vložky o latě se pro jistotu nezapočítává.",
+    "Hřebíky kotvy jdou jen do vložky (ocel – dřevo, 11.2.3.3), smyk ∥ vláknům → n<sub>ef</sub> = n<sup>k<sub>ef</sub></sup> v každé řadě (tab. 11.10).",
+    "Vruty vložka → opláštění → práh: dřevo – dřevo s posuvnou mezivrstvou (F.4.2.1, opláštění sponkované), smyk ∥ vláknům obou prvků, n<sub>ef</sub> jako u svorníků (d &gt; 6 mm), lanový efekt se nezapočítává.",
+    "Kotvy: smyk se dělí rovnoměrně, moment od odsazení e dává v kotvách sílu kolmo ke stěně ±F<sub>v</sub> e/s (jedna kotva směrem k okraji – rozhoduje pro odlomení hrany), tah v kotvě F<sub>v</sub> z/s od páky z. Hodnoty FBN II M12 z ETA nejsou k dispozici – doplňte.",
+    "Únosnost plechu kotvy samotného se neposuzuje (doplňte podle výrobce). Tah ze stěny přenášejí úhelníky AKR (typy Kotevní bod A–C se smykem F<sub>v,Ed</sub> = 0).",
+  ],
+  vypocet(i){ return svVypocet(i); },
+  sekce:(()=>{ const B = POSUDKY.find(x=>x.id==="g2-vrut-drevo-drevo").sekce, vyb=k=>B.find(x=>x.id===k);
+    const subS = (sub, ids, nad) => sub ? `<div class="choice" style="margin-top:8px"><b>${nad}</b></div>` + ids.map(k=>{ const x=sub.T.sekce.find(s=>s.id===k); return x ? x.html({i:sub.i, r:sub.r, typ:sub.T}) : ""; }).join("") : "";
+    return [
+      {...vyb("hlav")},
+      {id:"detail", nazev:"Schéma smykové kotvy na vložce předstěny", tisk:true, vysledek:true, html:({i,r})=>
+        `<div class="choice">Kotva ${F.n(i.lP,0)} mm, ${F.n(r.nH,0)} hřebíků ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} do vložky ${F.n(i.hV,0)}/${F.n(i.tL,0)} × ${F.n(i.lV,0)} mm; vložka ${F.n(r.nV,0)}× vrut Hašpl ${F.n(i.dv,0)} × ${F.n(i.Lv,0)} přes ${F.n(i.ti,1)} mm GFB do prahu; ${F.n(i.nK,0)}× kotva FBN II M${F.n(i.dK,0)}.</div>`+svSchema(i,r)},
+      {id:"hrebik", nazev:"Únosnost hřebíku – kotva → vložka", tisk:true, html:({i,r})=>
+        subS(r.h,["otlac","my","kolik","unosnost"],`ocel – dřevo, jednostřižný, t<sub>1</sub> = min(L<sub>h</sub> − t<sub>d</sub>; t<sub>L</sub>) = ${F.n(r.t1h,1)} mm, síla ∥ vláknům`)+
+        F.eq("F<sub>v,d,hř</sub>",`${F.kN(r.h.Fvd)} kN`)},
+      {id:"vrut", nazev:"Únosnost vrutu – vložka → opláštění → práh", tisk:true, html:({i,r})=>
+        subS(r.v,["otlac","my","kolik","unosnost"],`dřevo – dřevo s posuvnou mezivrstvou (F.4.2.1), vrut Hašpl ${r.kat}, síla ∥ vláknům`)+
+        F.eq("F<sub>v,d,vrut</sub>",`${F.kN(r.v.Fvd)} kN`)},
+      {id:"drevo", nazev:"Únosnost dřevěné části", tisk:true, vysledek:true, html:({i,r})=>
+        F.eq("n<sub>ef,hř</sub>",`n<sub>r</sub> · n<sub>h</sub><sup>k<sub>ef</sub></sup>, k<sub>ef</sub> pro a<sub>1</sub> = ${F.n(i.a1h/i.dh,1)}d`,`${F.n(i.nRh,0)} · ${F.n(i.nh,0)}<sup>${F.n(r.kefH,3)}</sup>`,F.n(r.nefH,3))+
+        F.eq("F<sub>v,Rd,hř</sub>",`n<sub>ef,hř</sub> F<sub>v,d,hř</sub>`,`${F.v(r.nefH,3)} · ${F.vk(r.h.Fvd)}`,`${F.n(r.FvRdH,2)} kN`)+
+        F.eq("n<sub>ef,v</sub>",i.dv>6?`n<sub>r,v</sub> · min(n; n<sup>0,9</sup> (a<sub>1</sub>/13d)<sup>0,25</sup>)`:`n<sub>r,v</sub> · n<sup>k<sub>ef</sub></sup>`,`${F.n(i.nRv,0)} · ${F.v(r.nefV1,3)}`,F.n(r.nefV,3))+
+        F.eq("F<sub>v,Rd,vrut</sub>",`n<sub>ef,v</sub> F<sub>v,d,vrut</sub>`,`${F.v(r.nefV,3)} · ${F.vk(r.v.Fvd)}`,`${F.n(r.FvRdV,2)} kN`)+
+        `<p class="note-p">Do vložky délky ${F.n(i.lV,0)} mm se vejde nejvýše ${r.nvMax} vrutů v řadě (a<sub>3</sub> = ${F.n(i.a3v,0)}, a<sub>1</sub> = ${F.n(i.a1v,0)} mm).</p>`+
+        F.eq("F<sub>v,Rd,dř</sub>","min",`${F.n(r.FvRdD,2)} kN`)+`<div class="choice">rozhoduje ${r.rozhD}</div>`},
+      {id:"kotva", nazev:"Kotvy do betonu (EN 1992-4)", tisk:true, vysledek:true, html:({i,r})=>{ const K=r.K, inf=x=>isFinite(x)?F.n(x,2):"neposuzuje se";
+        return F.tbl([
+          ["V<sub>∥</sub>",F.n(K.vPar,3)+" F<sub>v</sub>","","smyk podél stěny na jednu kotvu = F<sub>v</sub>/n<sub>K</sub>"],
+          ["V<sub>⊥</sub>",F.n(K.vKol,3)+" F<sub>v</sub>","",`kolmo ke stěně od momentu F<sub>v</sub> e: e/s = ${F.v(i.eK,0)}/${F.v(i.sK,0)}`],
+          ["V<sub>1</sub>",F.n(K.v1,3)+" F<sub>v</sub>","","výslednice na nejvíce namáhanou kotvu"],
+          ["α<sub>V</sub>",F.n(K.alfaV,1),"°","úhel výslednice ke kolmici k okraji"],
+          ["N<sub>1</sub>",F.n(K.n1,3)+" F<sub>v</sub>","",`tah v kotvě od páky z: z/s = ${F.v(i.zK,0)}/${F.v(i.sK,0)}`]])+
+          F.tbl([["N<sub>Rd,s</sub>",inf(K.NRds),"kN","ocel v tahu"],["N<sub>Rd,p</sub>",inf(K.NRdp),"kN","vytažení"],["V<sub>Rd,s</sub>",inf(K.VRds),"kN","ocel ve smyku"]])+
+          F.eq("N<sup>0</sup><sub>Rk,c</sub>",`k<sub>1</sub> √f<sub>ck</sub> h<sub>ef</sub><sup>1,5</sup>`,`${F.v(K.k1,1)} · √${F.v(i.fck,0)} · ${F.v(i.hef,0)}<sup>1,5</sup>`,`${F.n(K.N0,2)} kN`)+
+          F.eq("N<sub>Rd,c</sub>",`N<sup>0</sup><sub>Rk,c</sub> · A<sub>c,N</sub>/A<sup>0</sup><sub>c,N</sub> · ψ<sub>s,N</sub> · ψ<sub>re,N</sub>/γ<sub>Mc</sub> (jedna kotva)`,`${F.v(K.N0)} · ${F.v(K.AcN1,3)} · ${F.v(K.psiS,3)} · ${F.v(K.psiRe,3)}/${F.v(i.gMc)}`,`${F.n(K.NRdc,2)} kN`)+
+          F.eq("V<sub>Rd,cp</sub>",`k<sub>8</sub> N<sub>Rk,c,g</sub>/γ<sub>Mc</sub> (skupina, A<sub>c,N</sub>/A<sup>0</sup><sub>c,N</sub> = ${F.n(K.AcNg,3)})`,`${F.v(i.k8)} · ${F.v(K.NRkcg)}/${F.v(i.gMc)}`,`${F.n(K.VRdcp,2)} kN`)+
+          F.eq("V<sup>0</sup><sub>Rk,c</sub>",`k<sub>9</sub> d<sub>nom</sub><sup>α</sup> l<sub>f</sub><sup>β</sup> √f<sub>ck</sub> c<sub>1</sub><sup>1,5</sup>`,`${F.v(K.k9,1)} · ${F.v(i.dK,0)}<sup>${F.n(K.al,3)}</sup> · ${F.v(K.lf,0)}<sup>${F.n(K.be,3)}</sup> · √${F.v(i.fck,0)} · ${F.v(i.c,0)}<sup>1,5</sup>`,`${F.n(K.V0,2)} kN`)+
+          F.eq("V<sub>Rd,c</sub>",`V<sup>0</sup><sub>Rk,c</sub> · A<sub>c,V</sub>/A<sup>0</sup><sub>c,V</sub> · ψ<sub>h,V</sub> · ψ<sub>α,V</sub>/γ<sub>Mc</sub> (jedna kotva)`,`${F.v(K.V0)} · ${F.v(K.AcV,3)} · ${F.v(K.psiH,3)} · ${F.v(K.psiA,3)}/${F.v(i.gMc)}`,`${F.n(K.VRdc,2)} kN`)+
+          `<p class="note-p">Interakce (tab. 7.3): ocel (N/N<sub>Rd,s</sub>)² + (V/V<sub>Rd,s</sub>)² ≤ 1, beton β<sub>N</sub><sup>1,5</sup> + β<sub>V</sub><sup>1,5</sup> ≤ 1; vylomení se posuzuje pro celou skupinu (F<sub>v</sub>), odlomení hrany pro nejvíce namáhanou kotvu (V<sub>1</sub>).</p>`+
+          F.eq("F<sub>v,Rd,kotvy</sub>","největší F<sub>v</sub>, při kterém vyhoví všechny podmínky",`${F.n(r.FvRdK,2)} kN`); }},
+      {id:"vysledek", nazev:"Únosnost smykové kotvy", tisk:true, vysledek:true, html:({i,r})=>{ const ek=r.EK;
+        return F.tbl([
+          ["F<sub>v,Rd</sub>",`<b>${F.n(r.FvRd,2)}</b>`,"kN",`= min(dřevo ${F.n(r.FvRdD,2)}; kotvy ${F.n(r.FvRdK,2)}) – rozhoduje ${r.rozh}`],
+          ["F<sub>v,Ed</sub>",F.n(r.Fv,2),"kN","návrhový smyk"]])+
+          F.eq("kotvy – beton",`β<sub>N</sub><sup>1,5</sup> + β<sub>V</sub><sup>1,5</sup>`,`${F.v(ek.bNc,3)}<sup>1,5</sup> + ${F.v(ek.bVc,3)}<sup>1,5</sup>`,`${F.n(ek.c,3)} ${ek.c<=1?"≤":">"} 1`)+
+          `<p style="margin:8px 0 0">Využití F<sub>v,Ed</sub>/F<sub>v,Rd</sub> = ${F.n(r.eta*100,0)} % ${F.pass(r.ok)}</p>`+
+          (r.kontroly.length?`<div class="choice" style="margin-top:6px">${r.kontroly.map(x=>"• "+x).join("<br>")}</div>`:""); }},
+    ];
+  })(),
+});
 function bDleHBS(d, L){
   const o=VRUTY.filter(x=>x.dd && x.rada==="HBS" && x.b>0); if(!o.length||!(L>0)) return {b:Math.max((L||0)-10,0), d, L};
   const dd=o.reduce((b,x)=>Math.abs(x.d-d)<Math.abs(b-d)?x.d:b, o[0].d);
