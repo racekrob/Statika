@@ -4829,6 +4829,42 @@ const PORADI_OD = {
   if (!t.sekce.some(s=>s.id==="sily")) t.sekce.splice(1,0,{id:"sily", nazev:"Síly ve spoji", tisk:true, vysledek:true, html:G2SEC.silyDD});
 });
 
+const G2SIT = ["boční síla","boční + osová síla"];
+function g2OsovaInterakce(i, r){
+  const ri=r._i||i, n=(r.rady||1)*(r.nRada||1), dd=!!r.dd;
+  const A={n, FaxEd:(i.FaxEk||0)*1000, FvEd:ri.FEd};
+  A.nef = dd ? (n<=10 ? n : 0.9*n) : n**0.9;
+  A.nefTxt = dd ? (n<=10 ? "n<sub>ef</sub> = n (do 10 vrutů dřevo – dřevo)" : "n<sub>ef</sub> = 0,9 n (více než 10 vrutů dřevo – dřevo)") : "n<sub>ef</sub> = n<sup>0,9</sup> (ocel – dřevo, ostatní případy)";
+  A.FaxE = r.L ? r.L.FaxE : 0; A.Faxd = ri.kmod*A.FaxE/ri.gM; A.FaxRd = A.nef*A.Faxd;
+  const FD0 = (r.roviny && r.roviny.length) ? r.roviny.reduce((a,J)=>a+J.FD,0) : (r.J?r.J.FD:0);
+  const Fvk = r.Fvk>0 ? r.Fvk : (r.Fvd*ri.gM/ri.kmod);
+  A.FD0=FD0; A.FvRd0 = Fvk>0 ? r.FRd*FD0/Fvk : 0;
+  const zjed = r.metodaPouzita && r.metodaPouzita!=="11.15", mode = r.J ? r.J.mode : "?";
+  A.mode = zjed ? "neznámý (zjednodušená metoda)" : mode;
+  A.p = zjed ? 1 : (["d","e"].includes(mode) ? 1.5 : (mode==="f" ? 2 : 1));
+  A.etaAx = A.FaxRd>0 ? A.FaxEd/A.FaxRd : (A.FaxEd>0?Infinity:0); A.etaV = A.FvRd0>0 ? A.FvEd/A.FvRd0 : Infinity;
+  A.eta = A.etaAx**A.p + A.etaV**A.p;
+  return A;
+}
+["g2-vrut-ocel-drevo-1s","g2-vrut-drevo-drevo"].forEach(id=>{ const t=POSUDKY.find(x=>x.id===id); if(!t) return;
+  const gS=t.vstupy.findIndex(g=>g.skupina==="Síly ve spoji");
+  t.vstupy[gS].polozky.unshift({k:"sit", sym:"situace", unit:"", def:G2SIT[0], opts:G2SIT, label:"návrhová situace: jen boční síla, nebo boční síla F<sub>Ed</sub> současně s osovou silou ve směru vrutů F<sub>ax,Ed</sub> (posouzení interakcí 11.3.7)"});
+  t.vstupy.splice(gS+1,0,{skupina:"Osová síla ve vrutech", jen:i=>i.sit===G2SIT[1], polozky:[
+    {k:"FaxEk", sym:"F<sub>ax,Ed</sub>", unit:"kN", def:0, step:0.1, label:"návrhová osová (tahová) síla ve směru os vrutů, celková na spoj, ve stejné kombinaci jako boční síla F<sub>Ed</sub>"}]});
+  const kP=t.sekce.findIndex(x=>x.id==="posudek");
+  t.sekce.splice(kP+1,0,{id:"osova", nazev:"Osová síla a interakce (11.3.7)", tisk:true, vysledek:true, html:({i,r})=>{ const A=r.osova; if(!A) return null;
+    let h = F.eq("n<sub>ef,ax</sub>",A.nefTxt,`${F.n(A.nef,2)}`)+`<div class="choice" style="margin-top:-2px">11.3.4, n = ${A.n}</div>`;
+    h += F.eq("F<sub>ax,d</sub>","k<sub>mod</sub> F<sub>ax,k</sub>/γ<sub>R</sub>",`${F.v(r._i.kmod,2)} · ${F.vk(A.FaxE)}/${F.v(r._i.gM,2)}`,`${F.kN(A.Faxd)} kN`)+`<div class="choice" style="margin-top:-2px">osová únosnost jednoho vrutu (11.1), F<sub>ax,k</sub> viz lanový efekt – vytažení, protlačení hlavy, tah oceli</div>`;
+    h += `<div class="eq"><span>F<sub>ax,Ed</sub> = ${F.kN(A.FaxEd)} kN ${A.etaAx<=1?"≤":"&gt;"} F<sub>ax,Rd</sub> = n<sub>ef,ax</sub> F<sub>ax,d</sub> = ${F.n(A.nef,2)} · ${F.kN(A.Faxd)} = ${F.kN(A.FaxRd)} kN</span><span class="res">${F.n(A.etaAx*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(11.20)</div>`;
+    h += `<div class="eq"><span>F<sub>v,Ed</sub> = ${F.kN(A.FvEd)} kN, F<sub>v,Rd</sub> bez lanového efektu = ${F.kN(A.FvRd0)} kN</span><span class="res">${F.n(A.etaV*100,0)} %</span></div><div class="choice" style="margin-top:-2px">11.3.7(3): boční únosnost spoje bez příspěvku lanového efektu F<sub>rp</sub> (F<sub>D,k</sub> = ${F.kN(A.FD0)} kN na vrut)</div>`;
+    h += F.eq("η",`(F<sub>ax,Ed</sub>/F<sub>ax,Rd</sub>)<sup>p</sup> + (F<sub>v,Ed</sub>/F<sub>v,Rd</sub>)<sup>p</sup>`,`${F.n(A.etaAx,3)}<sup>${F.n(A.p,1)}</sup> + ${F.n(A.etaV,3)}<sup>${F.n(A.p,1)}</sup>`,`${F.n(A.eta,3)} ${A.eta<=1?"≤":"&gt;"} 1`)+`<div class="choice" style="margin-top:-2px">(11.22), p = ${F.n(A.p,1)} podle tab. 11.11, způsob porušení ${A.mode}</div>`;
+    return h+`<p class="note-p"><b>Interakce: ${F.n(A.eta*100,0)} % ${F.pass(A.eta<=1+1e-9)}</b></p>`; }});
+  const orig=t.vypocet; t.vypocet=function(i){ const r=orig.call(this,i); if (r && i.sit===G2SIT[1] && isFinite(r.eta)){ try{
+      r.osova=g2OsovaInterakce(i, r); r.eta=Math.max(r.eta, r.osova.eta); r.ok = r.ok && r.osova.eta<=1+1e-9;
+      if (r.souhrn) r.souhrn += ` · s F<sub>ax,Ed</sub> = ${F.kN(r.osova.FaxEd)} kN: interakce ${F.n(r.osova.eta*100,0)} %`;
+    }catch(e){ r.kontroly=(r.kontroly||[]); r.kontroly.push("Osová síla: chyba výpočtu – "+e.message); } }
+    return r; };
+});
 function bDleHBS(d, L){
   const o=VRUTY.filter(x=>x.dd && x.rada==="HBS" && x.b>0); if(!o.length||!(L>0)) return {b:Math.max((L||0)-10,0), d, L};
   const dd=o.reduce((b,x)=>Math.abs(x.d-d)<Math.abs(b-d)?x.d:b, o[0].d);
