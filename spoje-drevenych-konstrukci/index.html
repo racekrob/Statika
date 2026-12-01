@@ -2132,6 +2132,7 @@ function g2SpojDD(i, r){
   r.FvkRov = ds ? (perPlane.length===1 ? [perPlane[0], perPlane[0]] : perPlane) : perPlane;
   r.Fvk = r.FvkRov.reduce((a,b)=>a+b,0);
   r.Fvd = i.kmod*r.Fvk/i.gM;
+  if (ddMV(i)) ddMezivrstva(i, r);
 }
 
 /* společné vstupy */
@@ -2283,15 +2284,16 @@ G2SEC.unosnostDD = c => DD_DS(c.i) ? G2SEC.unosnostDS(c) : G2SEC.unosnost(c);
 
 /* hloubky vniku hřebíku / vrutu délky L: prvek 1 = t1, hrot v prvku 2 (jednostřižný) nebo v prvku 3 (dvojstřižný) */
 function ddVnik(i, r){
-  const ds=DD_DS(i), L=i.Lh;
+  const ds=DD_DS(i), mvT=ddMV(i)?i.til:0, L=i.Lh-mvT;
   r.th1 = i.t1; r.th1Txt = "hloubka vniku do prvku 1 = t<sub>1</sub> (hlava dosedá na prvek 1)";
   r.chyby = [];
   if (!ds){
     r.tpen = L - i.t1; r.th2 = Math.max(Math.min(r.tpen, i.t2), 0);
-    r.th2Txt = r.tpen>i.t2 ? `prostředek prochází prvkem 2 (L − t<sub>1</sub> = ${F.n(r.tpen,0)} mm &gt; t<sub>2</sub>), t<sub>h2</sub> = t<sub>2</sub>` : `hloubka vniku hrotu do prvku 2 = L − t<sub>1</sub>`;
+    const Lt = mvT>0 ? "L − t<sub>il</sub> − t<sub>1</sub>" : "L − t<sub>1</sub>";
+    r.th2Txt = r.tpen>i.t2 ? `prostředek prochází prvkem 2 (${Lt} = ${F.n(r.tpen,0)} mm &gt; t<sub>2</sub>), t<sub>h2</sub> = t<sub>2</sub>` : `hloubka vniku hrotu do prvku 2 = ${Lt}`;
     r.lwPrvek = r.th2; r.rhoHrot = i.rho2;
-    if (r.tpen>i.t2) r.chyby.push(`Prostředek délky L = ${F.n(L,0)} mm přečnívá z prvku 2 o ${F.n(r.tpen-i.t2,0)} mm.`);
-    if (r.tpen<=0) r.chyby.push(`Prostředek délky L = ${F.n(L,0)} mm nezasahuje do prvku 2 (L ≤ t<sub>1</sub> = ${F.n(i.t1,0)} mm) – zvolte delší prostředek nebo tenčí prvek 1.`);
+    if (r.tpen>i.t2) r.chyby.push(`Prostředek délky L = ${F.n(i.Lh,0)} mm přečnívá z prvku 2 o ${F.n(r.tpen-i.t2,0)} mm.`);
+    if (r.tpen<=0) r.chyby.push(`Prostředek délky L = ${F.n(i.Lh,0)} mm nezasahuje do prvku 2 (L ≤ ${mvT>0?"t<sub>1</sub> + t<sub>il</sub>":"t<sub>1</sub>"} = ${F.n(i.t1+mvT,0)} mm) – zvolte delší prostředek nebo tenčí prvek 1.`);
   } else {
     r.th2 = i.t2/2; r.th2Txt = "polovina tloušťky středního prvku t<sub>2</sub>/2 (11.2.3.2(3))";
     r.tpen = L - i.t1 - i.t2; r.th3 = Math.max(Math.min(r.tpen, i.t1), 0);
@@ -2303,7 +2305,7 @@ function ddVnik(i, r){
 }
 /* společné dokončení: rozmístění, kontrola výšky prvku 2 */
 function ddDokonci(i, r, nefTyp, typ){
-  r.dd = true; r.bCelk = DD_DS(i) ? 2*i.t1+i.t2 : i.t1+i.t2;
+  r.dd = true; r.bCelk = DD_DS(i) ? 2*i.t1+i.t2 : i.t1+i.t2+(ddMV(i)?i.til:0);
   r.R1 = G2.roztece(typ, i.d, i.rho, !!r.predrilled); r.R2 = G2.roztece(typ, i.d, i.rho2, !!r.predrilled);
   r.kontroly = r.kontroly||[];
   g2Rozmisteni(i, r, {nefTyp, typ});
@@ -2343,8 +2345,8 @@ function ddDokonci(i, r, nefTyp, typ){
 
 /* ---------------- výkres: pohled, řez A–A, půdorys ---------------- */
 function g2VykresDD(i, r, typ){
-  const ds=DD_DS(i), h=r.h, h2=r.h2, d=i.d, t1=i.t1, t2=i.t2, bC=r.bCelk;
-  const C = {wood:"#f2e2bf", wood2:"#e6cf9c", woodS:"#8a6a3a", f:"#1b232c", dim:"#2e5a85", grain:"#d8c08f", force:"#b3261e"};
+  const ds=DD_DS(i), h=r.h, h2=r.h2, d=i.d, t1=i.t1, t2=i.t2, bC=r.bCelk, TI=(r.MV&&!ds)?r.MV.til:0;
+  const C = {mv:"#e3d3f2", mvS:"#7b4fa8", wood:"#f2e2bf", wood2:"#e6cf9c", woodS:"#8a6a3a", f:"#1b232c", dim:"#2e5a85", grain:"#d8c08f", force:"#b3261e"};
   const ext = Math.max(0.6*h, 2*r.a1v, 120);
   const end = r.konec!=="průběžný prvek";
   const xe = r.x0 + r.Lgrp + ext;
@@ -2458,11 +2460,12 @@ function g2VykresDD(i, r, typ){
 
   /* ---------- ŘEZ A–A ---------- */
   s += title(rx, yT, "ŘEZ A–A");
-  const lay = ds ? [[0,t1,0,h,C.wood],[t1,t2,s2a,sec2,C.wood2],[t1+t2,t1,0,h,C.wood]] : [[0,t1,0,h,C.wood],[t1,t2,s2a,sec2,C.wood2]];
+  const lay = ds ? [[0,t1,0,h,C.wood],[t1,t2,s2a,sec2,C.wood2],[t1+t2,t1,0,h,C.wood]] : [[0,t1,0,h,C.wood],[t1+TI,t2,s2a,sec2,C.wood2]];
   for (const [x0,w,y0,hh,c] of lay){
     s += rect(rx+x0, y0, w, hh, c, C.woodS);
     s += line(rx+x0,y0,rx+x0+w,y0+hh,C.grain,sw*0.8)+line(rx+x0+w,y0,rx+x0,y0+hh,C.grain,sw*0.8);
   }
+  if (TI>0) s += rect(rx+t1, 0, TI, h, C.mv, C.mvS);
   for (const y of rows){
     const hw = Math.max(d*0.9, fs*0.5);
     if (typ==="vrut"){ const kat=vrutKat(i);
@@ -2474,7 +2477,8 @@ function g2VykresDD(i, r, typ){
     } else s += dilySvg(rx, y, 0, d, [{t:"kolik", a:0, b:bC}], sw*0.5);
   }
   const yq = Math.max(h, s2a+sec2) + fs*2.8;
-  s += dimH(rx, rx+t1, yq, `t${sub("1")} = ${F.n(t1,0)}`, h, "t1", t1) + dimH(rx+t1, rx+t1+t2, yq, `t${sub("2")} = ${F.n(t2,0)}`, s2a+sec2, "t2", t2);
+  s += dimH(rx, rx+t1, yq, `t${sub("1")} = ${F.n(t1,0)}`, h, "t1", t1) + dimH(rx+t1+TI, rx+t1+TI+t2, yq, `t${sub("2")} = ${F.n(t2,0)}`, s2a+sec2, "t2", t2);
+  if (TI>0) s += dimH(rx+t1, rx+t1+TI, yq+fs*2.2, `t${sub("il")} = ${F.n(TI,1)}`, h, "til", TI);
   if (ds) s += dimH(rx+t1+t2, rx+bC, yq, `${F.n(t1,0)}`, h, "t1", t1);
   // svislé kóty řezu: vlevo rozteče řad a okrajové vzdálenosti, vpravo h a h2
   { const xl = rx - B.out - fs*1.6, wr = Math.max(bC, (typ==="hrebik"||typ==="vrut")?i.Lh:0), xr = rx + wr + B.out + fs*1.8, xr2 = xr + fs*3.2;
@@ -2484,7 +2488,7 @@ function g2VykresDD(i, r, typ){
     s += dimV(0, h, xr, `h = ${F.n(h,0)}`, rx+t1, "h", h);
     const low2 = r.h2Req!=null && r.h2 < r.h2Req-1e-9;
     const l2 = rot ? `${F.n(sec2,0)} (h₂ = ${F.n(h2,0)})` : `h₂ = ${F.n(h2,0)}`;
-    let d2 = dimV(s2a, s2a+sec2, xr2, l2+(low2?` < ${F.n(r.h2Req,0)}`:""), rx+t1+t2, "h2", h2);
+    let d2 = dimV(s2a, s2a+sec2, xr2, l2+(low2?` < ${F.n(r.h2Req,0)}`:""), rx+t1+TI+t2, "h2", h2);
     if (low2) d2 = d2.replace(new RegExp(C.dim,"g"),"#c0261d");
     s += d2; }
   if (typ==="hrebik"||typ==="vrut") s += dimH(rx, rx+i.Lh, yS1-fs*1.8, `L = ${F.n(i.Lh,0)}`, Math.min(0,s2a), "Lh", i.Lh);
@@ -2492,7 +2496,8 @@ function g2VykresDD(i, r, typ){
   /* ---------- PŮDORYS ---------- */
   s += title(rot?vb.x1:xs, py-gap*0.55, "PŮDORYS");
   const xa1 = end?0:-ext;
-  const bands = ds ? [[0,t1,1],[t1,t2,2],[t1+t2,t1,1]] : [[0,t1,1],[t1,t2,2]];
+  const bands = ds ? [[0,t1,1],[t1,t2,2],[t1+t2,t1,1]] : [[0,t1,1],[t1+TI,t2,2]];
+  if (TI>0) s += rect(xa1, py+t1, xe-xa1, TI, C.mv, C.mvS);
   for (const [y0,w,p] of bands){
     if (p===1){ s += rect(xa1, py+y0, xe-xa1, w, C.wood, C.woodS)+grain(xa1,xe,py+y0,py+y0+w); if(!end) s+=brkV(-ext,py+y0,py+y0+w); s+=brkV(xe,py+y0,py+y0+w); }
     else if (rot){ s += rect(xs, py+y0, xe-xs, w, C.wood2, C.woodS) + txt(xe-fs*0.6, py+y0+w/2+fs*0.35, `prvek 2 (vlákna pod úhlem ${F.n(Math.abs(th),0)}°)`, "end", 0, fs*0.8, C.woodS); }
@@ -2507,7 +2512,8 @@ function g2VykresDD(i, r, typ){
       s += dilySvg(x, py, 90, d, svornikDily(d, bC, {t:B.tw,D:B.dw}, {t:B.tw,D:B.dw}, B.m, B.nw, B.ov, TYC), sw*0.5);
     } else s += dilySvg(x, py, 90, d, [{t:"kolik", a:0, b:bC}], sw*0.5);
   }
-  s += dimV(py, py+t1, xe+fs*1.8, `${F.n(t1,0)}`, xe, "t1", t1) + dimV(py+t1, py+t1+t2, xe+fs*1.8, `${F.n(t2,0)}`, xe, "t2", t2);
+  s += dimV(py, py+t1, xe+fs*1.8, `${F.n(t1,0)}`, xe, "t1", t1) + dimV(py+t1+TI, py+t1+TI+t2, xe+fs*1.8, `${F.n(t2,0)}`, xe, "t2", t2);
+  if (TI>0) s += dimV(py+t1, py+t1+TI, xe+fs*4.2, `${F.n(TI,1)}`, xe, "til", TI);
   if (ds) s += dimV(py+t1+t2, py+bC, xe+fs*1.8, `${F.n(t1,0)}`, xe, "t1", t1);
   const yDimP = py + Math.max(bC, (typ==="hrebik"||typ==="vrut")?i.Lh:0) + B.out + fs*2.2;
   if (r.nRada>1) s += dimH(r.x0, r.x0+r.Lgrp, yDimP, `${r.nRada-1} × ${F.n(r.a1v,0)}`, py+bC, "a1", r.a1v);
@@ -2519,7 +2525,7 @@ function g2VykresDD(i, r, typ){
   return `<svg class="drw" viewBox="${vx1} ${vy1} ${vx2-vx1} ${vy2-vy1}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pohled, řez a půdorys spoje dřevo – dřevo" style="width:100%;height:auto;display:block">${s}</svg>`;
 }
 G2SEC.nahledDD = typ => ({i,r}) => g2VykresDD(i, r, typ(i)) +
-  `<p class="note-p">Schematický náhled, kóty v mm. Prvek 1 ${DD_DS(i)?"a 3 (boční) – světlé, prvek 2 (střední)":"– světlý, prvek 2"} – tmavší. h je výška prvku 1, h<sub>2</sub> výška prvku 2. Klikem na kótu lze rozměr změnit.</p>`;
+  `<p class="note-p">Schematický náhled, kóty v mm. Prvek 1 ${DD_DS(i)?"a 3 (boční) – světlé, prvek 2 (střední)":"– světlý, prvek 2"} – tmavší. h je výška prvku 1, h<sub>2</sub> výška prvku 2.${r.MV?` Fialově mezivrstva t<sub>il</sub> = ${F.n(r.MV.til,1)} mm (${i.mezi}, ${r.MV.lep?"přilepená k prvku 1":"posuvná"}).`:""} Klikem na kótu lze rozměr změnit.</p>`;
 
 /* ---------------------------------------------------------------------
    9) Hřebíkový spoj dřevo × dřevo – 2. generace
@@ -2688,7 +2694,7 @@ POSUDKY.push({
       else { kax = i.eps>=45 ? 1 : 0.3+0.7*i.eps/45; r.faxE = r.etaV.fax; }
       Fw = kax*r.faxE*i.d*lef*(rh/350)**0.8; Ft = r.etaV.ftens; }
     // závit zasahující do prvku 1 (plný závit): vytažení závitu z prvku 1 jako alternativa k protlačení hlavy
-    r.lthr1 = (r.bz>0 && !r.bzPredp) ? Math.max(0, Math.min(r.bz-(i.Lh-i.t1), i.t1)) : 0;  /* u předpokládané délky závitu se závit v prvku 1 nezapočítává */
+    r.lthr1 = (r.bz>0 && !r.bzPredp) ? Math.max(0, Math.min(r.bz-(i.Lh-i.t1-(ddMV(i)?i.til:0)), i.t1)) : 0;  /* u předpokládané délky závitu se závit v prvku 1 nezapočítává */
     const fw1 = i.kscrew*kw*kmat*i.d**-0.33*(i.rho/350)**krho;
     r.Fw1 = r.lthr1<=0 ? 0 : (r.etaV ? kax*r.faxE*i.d*r.lthr1*(i.rho/350)**0.8 : Math.PI*i.d*r.lthr1*fw1);
     // protlačení hlavy v prvku 1
@@ -4867,6 +4873,157 @@ function g2OsovaInterakce(i, r){
 });
 POSUDKY.filter(t=>t.id.startsWith("g2-")).forEach(t=>{ const g=t.vstupy.find(g=>g.skupina==="Síly ve spoji"); if(!g) return;
   const k=g.polozky.findIndex(q=>q.k==="sila"); if (k<0) return; const [q]=g.polozky.splice(k,1); g.polozky.splice(g.polozky[0]&&g.polozky[0].k==="sit"?1:0, 0, q); });
+/* ---------------- spoje dřevo × dřevo s mezivrstvou – příloha F, F.4.2 ---------------- */
+const MV_DD = ["bez mezivrstvy","posuvná – nespojená s prvky (F.4.2.1)","neposuvná – přilepená k prvku 1 (F.4.2.2)"];
+const MV_DREVO = "dřevo – prkno, fošna (kmod jako prvky)";
+const RHOM_DREVO = {"C24":420,"GL24h":420,"GL28c":430};
+function ddMV(i){ return !!i.mv && !String(i.mv).startsWith("bez") && !DD_DS(i) && i.til>0; }
+function ddMezivrstva(i, r){
+  const lep = String(i.mv).startsWith("neposuv"), vrut = i.kscrew!==undefined, d=r.dCalc, til=i.til, t1=r.th1, t2=r.th2, km=i.kmod;
+  const M = {lep, til, vrut};
+  M.drevo = !KMOD_DESKY[i.mezi];
+  if (M.drevo){ M.kmi=km; M.kmiTP=i.tp;
+    const fh = vrut ? G2.fhVrut(i.rhoi, i.d, i.eps, r.predrilled) : (r.predrilled ? 0.082*(1-0.01*d)*i.rhoi : 0.082*i.rhoi*d**-0.3);
+    M.FH = {v:fh, f:"stejný vztah jako pro prvky 1 a 2", fv:`ρ<sub>k,il</sub> = ${F.v(i.rhoi,0)} kg/m³`, z:vrut?"tab. 11.6 (20)/(21)":"tab. 11.6 (2)/(4)"}; }
+  else { const kt = KMOD_DESKY[i.mezi][i.tp] || KMOD_DESKY[i.mezi]["1"]; M.kmi = kt[TRVANI.indexOf(i.ztz)]; M.kmiTP = KMOD_DESKY[i.mezi][i.tp] ? i.tp : "1";
+    M.FH = fhDeska(i.mezi, d, til, i.rhoi, r.predrilled); }
+  M.fhi = M.FH.v;
+  const A=km*r.fh1, B=km*r.fh2, Bi=M.kmi*M.fhi, be=B/A, dl=Bi/A, m=r.My/(A*d);
+  const sq = x => x>=0 ? Math.sqrt(x) : NaN;
+  Object.assign(M, {A,B,Bi,beta:be,delta:dl});
+  if (!lep){
+    M.c = {
+      "c.1": be/(1+be)*(-(2*til+t1+t2)+sq((2*til+t1+t2)**2+(1+1/be)*(dl*til**2+t1**2)+(1+be)*t2**2)),
+      "c.2": 2*be/(2+be)*(-(til+t1/2)+sq((til+t1/2)**2+(2/be+1)*(t1**2/4+dl*til**2/4+m))),
+      "c.3": 2*be/(1+2*be)*(-(til+t2/2)+sq((til+t2/2)**2+t2**2/4*(1+2*be)+(1/be+2)*(m+dl*til**2/4))),
+      "c.4": 1/(1+be)*(-be*til+sq(be**2*til**2+be*(be+1)*(4*m+dl*til**2/2))),
+    };
+  } else {
+    const S1 = 2*til**2*(dl-dl**2/2+2*be-dl*be)+t1**2*(2*be+1)+be*t2**2*(2+be)+2*t1*t2*be+2*til*t1*(dl+2*be)+2*be*til*t2*(2-dl);
+    M.c = {
+      "c.1": be/(1+be)*(-til*(dl/be+2)-t1-t2+sq(S1/be)),
+      "c.2": -dl*til+be/(2+be)*(til*(dl-2)-t1+sq((4-2*dl+4*dl/be-2*dl**2/be)*til**2+(2+2/be)*t1**2+(4+4*dl/be)*til*t1+4*m*(2/be+1))),
+      "c.3": -dl*til+be/(1+2*be)*(til*(2*dl-2)-t2+sq((4-4*dl-2*dl**2/be+2*dl/be)*til**2+(2+2*be)*t2**2+(4-4*dl)*til*t2+4*m*(2+1/be))),
+      "c.4": -dl*til+be/(1+be)*(til*(dl-1)+sq((1-dl+dl/be-dl**2/be)*til**2+4*m*(1+1/be))),
+    };
+  }
+  /* neposuvná: záporné b1 v módu (c.3) = kloub by ležel v mezivrstvě – mechanismus neplatí (pokryje mód s kloubem v mezivrstvě) */
+  M.neplati = lep && M.c["c.3"]<0 ? ["c.3"] : [];
+  const cs = Object.entries(M.c).filter(([k,v])=>isFinite(v) && !M.neplati.includes(k)).sort((p,q)=>p[1]-q[1]);
+  M.b1 = cs.length ? cs[0][1] : 0; M.bmode = cs.length ? cs[0][0] : "c.1";
+  const add = lep ? Bi*til*d : 0;
+  M.m = {a:A*t1*d+add, b:B*t2*d, c:A*M.b1*d+add};
+  /* plastický kloub v mezivrstvě – vzorce (F.44)/(F.50) jej nezahrnují; doplněno podle (11.14) bez součinitelů 1,05 a 1,15,
+     mezivrstva působí jako jeden z prvků. Posuvná: mezivrstva sevřená s prvkem 2 (c.5, c.6) nebo s prvkem 1 (c.7, c.8), musí být
+     sama v rovnováze → oblast otlačení b ≤ t_il/2. Neposuvná (přilepená k prvku 1): c.7, c.8, b ≤ t_il. */
+  { const My=r.My;
+    const Jf=(f1,f2)=>{ const b=f2/f1; return Math.sqrt(2*b/(1+b))*Math.sqrt(2*My*f1*d); };
+    const Jd=(f1,ta,f2)=>{ const b=f2/f1; return f1*ta*d/(2+b)*(Math.sqrt(2*b*(1+b)+4*b*(2+b)*My/(f1*d*ta*ta))-b); };
+    const Je=(f1,f2,tb)=>{ const b=f2/f1; return f1*tb*d/(1+2*b)*(Math.sqrt(2*b*b*(1+b)+4*b*(1+2*b)*My/(f1*d*tb*tb))-b); };
+    const lim = lep ? til : til/2;
+    const X = [];
+    if (!lep){
+      X.push({k:"c.5", F:Jf(A,Bi), popis:"kloub v prvku 1 a v mezivrstvě (mezivrstva s prvkem 2)", vz:`√(2β<sub>1</sub>/(1 + β<sub>1</sub>)) √(2 M<sub>y,k</sub> k<sub>mod,1</sub> f<sub>h,1,k</sub> d), β<sub>1</sub> = δ`});
+      X.push({k:"c.6", F:Jd(A,t1,Bi), popis:"prvek 1 tuhý, kloub v mezivrstvě (mezivrstva s prvkem 2)", vz:`k<sub>mod,1</sub> f<sub>h,1,k</sub> t<sub>1</sub> d/(2 + δ) [√(2δ(1 + δ) + 4δ(2 + δ) M<sub>y,k</sub>/(k<sub>mod,1</sub> f<sub>h,1,k</sub> d t<sub>1</sub>²)) − δ]`});
+    }
+    X.push({k:"c.7", F:Jf(Bi,B), popis:`kloub v mezivrstvě a v prvku 2${lep?"":" (mezivrstva s prvkem 1)"}`, vz:`√(2β<sub>il</sub>/(1 + β<sub>il</sub>)) √(2 M<sub>y,k</sub> k<sub>mod,il</sub> f<sub>h,il,k</sub> d)`});
+    X.push({k:"c.8", F:Je(Bi,B,t2), popis:`kloub v mezivrstvě, prvek 2 tuhý${lep?"":" (mezivrstva s prvkem 1)"}`, vz:`k<sub>mod,il</sub> f<sub>h,il,k</sub> t<sub>2</sub> d/(1 + 2β<sub>il</sub>) [√(2β<sub>il</sub>²(1 + β<sub>il</sub>) + 4β<sub>il</sub>(1 + 2β<sub>il</sub>) M<sub>y,k</sub>/(k<sub>mod,il</sub> f<sub>h,il,k</sub> d t<sub>2</sub>²)) − β<sub>il</sub>]`});
+    X.forEach(x=>{ x.b = x.F/(Bi*d); x.ok = isFinite(x.F) && x.b<=lim+1e-9; if (x.ok) M.m[x.k]=x.F; });
+    M.ex = {X, lim, bil:B/Bi}; }
+  const e = Object.entries(M.m).sort((p,q)=>p[1]-q[1])[0];
+  M.mode = e[0]==="c" ? M.bmode : e[0]; M.Fvk = Math.max(e[1],0);
+  // modul prokluzu (jen vruty, ε = 90° nebo 45°)
+  const rm = (mat,rk)=> RHOM_DREVO[mat] || 1.2*rk;
+  M.rm1 = rm(i.mat,i.rho); M.rm2 = rm(i.mat2,i.rho2); M.rmi = M.drevo ? 1.2*i.rhoi : (RHO_DESKY[i.mezi]||i.rhoi);
+  if (vrut && Math.abs(i.eps-90)<0.5){
+    M.K = lep ? {rov:"F.53", v:0.12*(M.rm1*t1**0.1+M.rmi**1.1+M.rm2*t2**0.1)*d**1.1}
+              : {rov:"F.47", v:0.09*(M.rm1**(1.1-0.02*til)*t1**0.1+M.rm2**(1.1-0.02*til)*t2**0.1)*d**(1.1+0.032*til)};
+  } else if (vrut && Math.abs(i.eps-45)<0.5){
+    M.K = lep ? {rov:"F.54", v:0.5*d**0.7/(0.48/(M.rm1*t1**0.62)+1/(M.rmi**1.6*til**0.4)+1/(M.rm2*t2**0.62))}
+              : {rov:"F.48", v:0.33*d**0.7/(1/(M.rm1*t1**0.7)+1/(M.rm2*t2**0.7))*0.9**(til/d**2.4)};
+  }
+  r.MV = M;
+  r.metodaPouzita = "F.4.2";
+  const J = {FD:M.Fvk, mode:M.mode, m:{}, beta:be};
+  r.roviny=[J]; r.thRoviny=[t1]; r.thPopis=["střižná rovina"]; r.J=J;
+  r.L.off = true; r.Frp = 0; r.FvkRov=[M.Fvk]; r.Fvk = M.Fvk; r.Fvd = M.Fvk/i.gM;
+  if (KMOD_DESKY[i.mezi] && !KMOD_DESKY[i.mezi][i.tp]) (r.chyby=r.chyby||[]).push(`${i.mezi} není v tab. 5.4 pro třídu použití ${i.tp} – použit k<sub>mod</sub> pro třídu 1, materiál pro tuto třídu nevhodný.`);
+}
+G2SEC.kolikMV = ({i,r}) => {
+  const M=r.MV, A="k<sub>mod,1</sub> f<sub>h,1,k</sub>", B="k<sub>mod,2</sub> f<sub>h,2,k</sub>", Bi="k<sub>mod,il</sub> f<sub>h,il,k</sub>";
+  const ti="t<sub>il</sub>", t1="t<sub>1</sub>", t2="t<sub>2</sub>", My=`M<sub>y,k</sub>/(${A} d)`;
+  let h = `<div class="choice">${M.lep?"Příloha F, F.4.2.2 – neposuvná mezivrstva přilepená k prvku 1 (obr. F.13)":"Příloha F, F.4.2.1 – posuvná mezivrstva, nespojená s prvky (obr. F.11)"}; vzdálenost prvků je trvale zachována (F.4.1(2)). F<sub>v</sub> na jednu střižnou rovinu, k<sub>mod</sub> je uvnitř vzorců, lanový efekt příloha F neuvádí – neuvažuje se.</div>`+
+    F.tbl([["mezivrstva",i.mezi,"",`tloušťka t<sub>il</sub> = ${F.n(M.til,1)} mm`,1],
+      ["k<sub>mod,il</sub>",F.n(M.kmi,2),"",M.drevo?"dřevo – stejně jako prvky":`třída použití ${M.kmiTP}, ${i.ztz} zatížení (tab. 5.4)`],
+      ["t<sub>1</sub>, t<sub>2</sub>",`${F.n(r.th1,1)}; ${F.n(r.th2,1)}`,"mm","hloubky vniku do prvků 1 a 2 (t<sub>h,1</sub>, t<sub>h,2</sub>)"]])+
+    F.eq("f<sub>h,il,k</sub>",M.FH.f,M.FH.fv,`${F.n(M.fhi)} MPa`)+`<div class="choice" style="margin-top:-2px">${M.FH.z}${M.drevo?"":", t = t<sub>il</sub>"}</div>`+
+    F.eq(A,`${F.v(i.kmod,2)} · ${F.v(r.fh1)}`,`${F.n(M.A,3)} MPa`)+
+    F.eq(B,`${F.v(i.kmod,2)} · ${F.v(r.fh2)}`,`${F.n(M.B,3)} MPa`)+
+    F.eq(Bi,`${F.v(M.kmi,2)} · ${F.v(M.fhi)}`,`${F.n(M.Bi,3)} MPa`)+
+    F.eq("β",F.fr(B,A),F.n(M.beta,3))+`<div class="choice" style="margin-top:-2px">(${M.lep?"F.51":"F.45"})</div>`+
+    F.eq("δ",F.fr(Bi,A),F.n(M.delta,3))+`<div class="choice" style="margin-top:-2px">(${M.lep?"F.52":"F.46"})</div>`;
+  const fb = M.lep ? {
+      "c.1":`β/(1 + β) [−${ti}(δ/β + 2) − ${t1} − ${t2} + √(S/β)], S = 2${ti}²(δ − δ²/2 + 2β − δβ) + ${t1}²(2β + 1) + β${t2}²(2 + β) + 2${t1}${t2}β + 2${ti}${t1}(δ + 2β) + 2β${ti}${t2}(2 − δ)`,
+      "c.2":`−δ${ti} + β/(2 + β) [${ti}(δ − 2) − ${t1} + √((4 − 2δ + 4δ/β − 2δ²/β)${ti}² + (2 + 2/β)${t1}² + (4 + 4δ/β)${ti}${t1} + 4${My}(2/β + 1))]`,
+      "c.3":`−δ${ti} + β/(1 + 2β) [${ti}(2δ − 2) − ${t2} + √((4 − 4δ − 2δ²/β + 2δ/β)${ti}² + (2 + 2β)${t2}² + (4 − 4δ)${ti}${t2} + 4${My}(2 + 1/β))]`,
+      "c.4":`−δ${ti} + β/(1 + β) [${ti}(δ − 1) + √((1 − δ + δ/β − δ²/β)${ti}² + 4${My}(1 + 1/β))]`}
+    : {
+      "c.1":`β/(1 + β) [−(2${ti} + ${t1} + ${t2}) + √((2${ti} + ${t1} + ${t2})² + (1 + 1/β)(δ${ti}² + ${t1}²) + (1 + β)${t2}²)]`,
+      "c.2":`2β/(2 + β) [−(${ti} + ${t1}/2) + √((${ti} + ${t1}/2)² + (2/β + 1)(${t1}²/4 + δ${ti}²/4 + ${My}))]`,
+      "c.3":`2β/(1 + 2β) [−(${ti} + ${t2}/2) + √((${ti} + ${t2}/2)² + ${t2}²/4 (1 + 2β) + (1/β + 2)(${My} + δ${ti}²/4))]`,
+      "c.4":`1/(1 + β) [−β${ti} + √(β²${ti}² + β(β + 1)(4${My} + δ${ti}²/2))]`};
+  h += `<div class="choice" style="margin-top:6px"><b>b<sub>1</sub></b> – vzorec (${M.lep?"F.50":"F.44"}), M<sub>y,k</sub> = ${F.n(r.My,0)} Nmm, d = ${F.n(r.dCalc,2)} mm:</div>`;
+  h += Object.entries(M.c).map(([k,v])=>`<div class="eq${k===M.bmode?" hl":""}"><span class="lab">(${k})</span><span>${fb[k]} =</span><span class="res">${isFinite(v)?F.n(v,2)+" mm":"—"}</span>${M.neplati.includes(k)?`<span class="choice">b<sub>1</sub> &lt; 0 – kloub by ležel v mezivrstvě, mechanismus neplatí</span>`:""}</div>`).join("");
+  h += F.eq("b<sub>1</sub>","min",`${F.n(M.b1,2)} mm`)+`<div class="choice" style="margin-top:-2px">rozhoduje (${M.bmode})</div>`;
+  const add = M.lep ? ` + ${Bi} ${ti} d` : "";
+  const rows = {a:`${A} ${t1} d${add}`, b:`${B} ${t2} d`, c:`${A} b<sub>1</sub> d${add}`};
+  h += `<div class="choice" style="margin-top:6px">Vzorec (${M.lep?"F.49":"F.43"}), F<sub>v,k</sub> = min:</div>`;
+  h += Object.entries(M.m).filter(([k])=>!k.startsWith("c.")).map(([k,v])=>`<div class="eq${(M.mode===k||(k==="c"&&M.mode===M.bmode&&M.mode.startsWith("c")))?" hl":""}"><span class="lab">(${k})</span><span>${rows[k]} =</span><span class="res">${F.kN(v)} kN</span></div>`).join("");
+  { const X=M.ex;
+    h += `<div class="choice" style="margin-top:6px">Doplněno – plastický kloub v mezivrstvě (vzorce ${M.lep?"(F.50)":"(F.44)"} jej nezahrnují). Podle (11.14) bez součinitelů 1,05 a 1,15, mezivrstva působí jako jeden z prvků; platí pro oblast otlačení mezivrstvy b = F/(${Bi} d) ≤ ${M.lep?"t<sub>il</sub>":"t<sub>il</sub>/2 (volná mezivrstva musí být sama v rovnováze)"} = ${F.n(X.lim,1)} mm:</div>`+
+      F.eq("β<sub>il</sub>",F.fr(B,Bi),F.n(X.bil,3));
+    h += X.X.map(x=>`<div class="eq${M.mode===x.k?" hl":""}"><span class="lab">(${x.k})</span><span>${x.vz} =</span><span class="res">${isFinite(x.F)?F.kN(x.F)+" kN":"—"}</span></div><div class="choice" style="margin:-2px 0 4px 2.6em">${x.popis}; b = ${F.n(x.b,1)} mm ${x.ok?"≤ "+F.n(X.lim,1)+" – platí":"&gt; "+F.n(X.lim,1)+" – neplatí"}</div>`).join(""); }
+  h += `<div class="eq"><span>F<sub>v,k</sub> = min =</span><span class="res">${F.kN(M.Fvk)} kN</span><span class="choice">mód (${M.mode})</span></div>`;
+  h += `<p class="note-p">${M.lep?"Tiskové chyby (F.50) opraveny podle odvození rovnováhy (pro t<sub>il</sub> = 0, resp. δ = 1 musí vzorce přejít v Johansenův vztah (11.14)): v módu (c.1) je pod odmocninou člen 2 t<sub>il</sub> t<sub>1</sub>(δ + 2β) a odmocnina se dělí β (v tisku se násobí √β a člen je bez 2); v módu (c.3) je první člen −δ t<sub>il</sub> (v tisku +δ t<sub>il</sub>).":"Tisková chyba (F.44) mód (c.4) opravena: −β t<sub>il</sub> místo +β t<sub>il</sub> (pro δ = 0 musí výsledek souhlasit s neposuvnou mezivrstvou (F.50) a pro t<sub>il</sub> = 0 s Johansenovým vztahem (11.14), mód (f))."} Výsledek ověřen nezávislým výpočtem tuhoplastických mechanismů porušení kolíku (cca 500 kombinací): s opravami a doplněnými módy nikde nenadhodnocuje; u neposuvné mezivrstvy může být místy na straně bezpečné.</p>`;
+  if (M.K) h += F.eq("K<sub>SLS</sub>",
+      M.K.rov==="F.47" ? `0,09 (ρ<sub>m,1</sub><sup>1,1−0,02t<sub>il</sub></sup> t<sub>1</sub><sup>0,1</sup> + ρ<sub>m,2</sub><sup>1,1−0,02t<sub>il</sub></sup> t<sub>2</sub><sup>0,1</sup>) d<sup>1,1+0,032t<sub>il</sub></sup>`
+      : M.K.rov==="F.53" ? `0,12 (ρ<sub>m,1</sub> t<sub>1</sub><sup>0,1</sup> + ρ<sub>m,il</sub><sup>1,1</sup> + ρ<sub>m,2</sub> t<sub>2</sub><sup>0,1</sup>) d<sup>1,1</sup>`
+      : M.K.rov==="F.48" ? `0,33 d<sup>0,7</sup> / (1/(ρ<sub>m,1</sub> t<sub>1</sub><sup>0,7</sup>) + 1/(ρ<sub>m,2</sub> t<sub>2</sub><sup>0,7</sup>)) · 0,9<sup>t<sub>il</sub>/d<sup>2,4</sup></sup>`
+      : `0,5 d<sup>0,7</sup> / (0,48/(ρ<sub>m,1</sub> t<sub>1</sub><sup>0,62</sup>) + 1/(ρ<sub>m,il</sub><sup>1,6</sup> t<sub>il</sub><sup>0,4</sup>) + 1/(ρ<sub>m,2</sub> t<sub>2</sub><sup>0,62</sup>))`,
+      `ρ<sub>m,1</sub> = ${F.v(M.rm1,0)}, ρ<sub>m,2</sub> = ${F.v(M.rm2,0)}${M.lep?`, ρ<sub>m,il</sub> = ${F.v(M.rmi,0)}`:""} kg/m³`, `${F.n(M.K.v,0)} N/mm`)+
+    `<div class="choice" style="margin-top:-2px">modul prokluzu jednoho vrutu (${M.K.rov}), ε = ${F.n(i.eps,0)}°${M.K.rov==="F.48"||M.K.rov==="F.54"?" – jen vruty s plným nebo dvojitým závitem":""}; ρ<sub>mean</sub> dřeva podle EN 338 / EN 14080 (jinak 1,2 ρ<sub>k</sub>)${M.lep?(M.drevo?", mezivrstvy 1,2 ρ<sub>k,il</sub>":", mezivrstvy podle tabulkové hustoty desky"):""}. Vzorec uveden v tisku normy; = ${F.n(M.K.v/1000,2)} MN/m.</div>`;
+  else if (M.vrut) h += `<p class="note-p">Modul prokluzu s mezivrstvou udává příloha F jen pro vruty s ε = 90° (F.47, F.53) a ε = 45° (F.48, F.54).</p>`;
+  return h;
+};
+G2SEC.unosMV = ({i,r}) => F.eq("F<sub>v,k</sub>","příloha F",`${F.kN(r.Fvk)} kN`)+
+  F.eq("F<sub>v,d</sub>",F.fr("F<sub>v,k</sub>","γ<sub>R</sub>"),F.fr(F.vk(r.Fvk),F.v(i.gM)),`${F.kN(r.Fvd)} kN`)+
+  `<div class="choice" style="margin-top:-2px">k<sub>mod</sub> je již ve F<sub>v,k</sub> (${r.MV.lep?"F.49":"F.43"}); lanový efekt se s mezivrstvou neuvažuje</div>`;
+["g2-hrebik-drevo-drevo","g2-vrut-drevo-drevo"].forEach(id=>{
+  const t = POSUDKY.find(x=>x.id===id); if (!t) return;
+  const gi = t.vstupy.findIndex(g=>g.skupina==="Geometrie prvků"); const g=t.vstupy[gi];
+  const k = g.polozky.findIndex(q=>q.k==="t2");
+  g.polozky.splice(k+1,0,{k:"mv", sym:"mezivrstva", unit:"", def:MV_DD[0], opts:MV_DD, label:"mezivrstva mezi prvky 1 a 2 (deska, prkno), jen jednostřižný spoj, příloha F, F.4.2: posuvná – volně vložená; neposuvná – přilepená k prvku 1"});
+  t.vstupy.splice(gi+1,0,{skupina:"Mezivrstva (příloha F)", jen:i=>!!i.mv && !String(i.mv).startsWith("bez"), polozky:[
+    {k:"mezi", sym:"materiál", unit:"", def:"OSB/3, OSB/4", opts:[...Object.keys(KMOD_DESKY), MV_DREVO], label:"materiál mezivrstvy; desky: f<sub>h,il,k</sub> tab. 11.6 (10)–(19), k<sub>mod,il</sub> tab. 5.4 (třídy použití 1 a 2)"},
+    {k:"til", sym:"t<sub>il</sub>", unit:"mm", def:15, step:0.5, label:"tloušťka mezivrstvy"},
+    {k:"rhoi", sym:"ρ<sub>k,il</sub>", unit:"kg/m³", def:550, label:"charakteristická hustota mezivrstvy (použije se u překližky a u dřeva)"},
+  ]});
+  const f0 = t.vypocet;
+  t.vypocet = function(i){
+    const r = f0.call(this, i);
+    if (i.mv && !String(i.mv).startsWith("bez")){
+      if (DD_DS(i)){ r.kontroly.push("Mezivrstva podle přílohy F (F.4.2) je jen pro jednostřižný spoj – dvojstřižný spoj spočítán bez mezivrstvy, přepněte na jednostřižný."); r.ok=false; }
+      else if (!(i.til>0)){ r.kontroly.push("Zadejte tloušťku mezivrstvy t<sub>il</sub> &gt; 0 – spočítáno bez mezivrstvy."); }
+      if (r.MV && r.souhrn) r.souhrn += ` · mezivrstva ${F.n(i.til,1)} mm (${r.MV.lep?"F.4.2.2":"F.4.2.1"})`;
+    }
+    return r; };
+  t.sekce = t.sekce.map(x=>{
+    if (x.id==="kolik"){ const h0=x.html; return {...x, html:c=>c.r.MV?G2SEC.kolikMV(c):h0(c)}; }
+    if (x.id==="lano"){ const h0=x.html; return {...x, html:c=>c.r.MV?null:h0(c)}; }
+    if (x.id==="unosnost"){ const h0=x.html; return {...x, html:c=>c.r.MV?G2SEC.unosMV(c):h0(c)}; }
+    return x; });
+  t.poznamky = [...t.poznamky, "Mezivrstva (příloha F, F.4.2): jen jednostřižný spoj se zachovanou vzdáleností prvků. Posuvná mezivrstva (F.4.2.1) vzorce (F.43)–(F.46), neposuvná – přilepená k prvku 1 (F.4.2.2) – vzorce (F.49)–(F.52). k<sub>mod</sub> je uvnitř vzorců, F<sub>v,d</sub> = F<sub>v,k</sub>/γ<sub>R</sub>, lanový efekt se neuvažuje. Hloubka vniku hrotu do prvku 2 = L − t<sub>il</sub> − t<sub>1</sub>. Tiskové chyby v (F.44) mód (c.4) a (F.50) módy (c.1), (c.3) jsou opraveny (ověřeno odvozením a výpočtem mechanismů). Doplněny jsou módy s plastickým kloubem v mezivrstvě (c.5)–(c.8), které vzorce přílohy F nezahrnují – bez nich vycházela u pevné mezivrstvy (δ &gt; 1) únosnost až 2× vyšší než skutečný mechanismus. Modul prokluzu vrutů (F.47), (F.48), (F.53), (F.54)."];
+});
 function bDleHBS(d, L){
   const o=VRUTY.filter(x=>x.dd && x.rada==="HBS" && x.b>0); if(!o.length||!(L>0)) return {b:Math.max((L||0)-10,0), d, L};
   const dd=o.reduce((b,x)=>Math.abs(x.d-d)<Math.abs(b-d)?x.d:b, o[0].d);
