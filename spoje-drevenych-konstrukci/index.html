@@ -5618,6 +5618,7 @@ function atSmykVypocet(i){
   K.psiA = Math.max(1, Math.sqrt(1/(Math.cos(G2.rad(K.alfaV))**2 + (0.5*Math.sin(G2.rad(K.alfaV)))**2)));
   K.VRkc = K.V0*K.AcV*K.psiH*K.psiA;
   K.VRdc = K.VRkc/i.gMc;
+  if (i.dK<12 && nK>1) r.kontroly.push(`Otvor v patce BVN33 (≈ Ø13 pro M12) je pro kotvu M${F.n(i.dK,0)} větší než d<sub>f</sub> podle EN 1992-4 tab. 6.1 – vyplňte mezeru (plnicí podložka), jinak počítejte smyk jen na jednu kotvu (n<sub>K</sub> = 1 → F<sub>v,Rd,kotvy</sub> nižší).`);
   if (nK===1) r.kontroly.push("Jedna kotva nepřenese moment od odsazení e – předpokládá se, že ho přenese opření plechu o beton.");
   if (!(i.NRks>0)) r.kontroly.push("Kotva: N<sub>Rk,s</sub> není zadána – porušení oceli v tahu se neposuzuje (doplňte z ETA).");
   if (!(i.NRkp>0)) r.kontroly.push("Kotva: N<sub>Rk,p</sub> není zadána – vytažení kotvy se neposuzuje (doplňte z ETA).");
@@ -5885,7 +5886,7 @@ POSUDKY.push({
   skupina:"Atrium – kotevní body stěn 1.NP",
   nazev:"Obvodová stěna – smyková kotva",
   titulek:"OBVODOVÁ STĚNA – SMYKOVÁ KOTVA (SIMPSON BVN33) – ATRIUM – EN 1995-1-1, 2. GENERACE + EN 1992-4",
-  popis:"Smyková kotva obvodové stěny: Simpson BVN33 (180 mm) přibitá kroužkovými hřebíky do krátké vodorovné vložky mezi dvěma svislými latěmi předstěny 40/60 (jen v místě kotvy); vložka je přišroubována vruty Hašpl s talířovou hlavou přes sádrovláknitou desku do prahu stěny, vruty jsou jen vně plechu. Kotva je do ŽB desky upevněna dvěma kotvami fischer FBN II 12/5 K. Přenáší jen smyk v rovině stěny. Výchozí hodnoty = návrh na nejvyšší únosnost.",
+  popis:"Smyková kotva obvodové stěny: Simpson BVN33 (180 mm) přibitá kroužkovými hřebíky do krátké vodorovné vložky mezi dvěma svislými latěmi předstěny 40/60 (jen v místě kotvy); vložka je přišroubována vruty Hašpl s talířovou hlavou přes sádrovláknitou desku do prahu stěny, vruty jsou jen vně plechu. Kotva je do ŽB desky upevněna dvěma kotvami fischer FBN II 10/10 (stejné jako u tahové kotvy; Simpson uvádí 12/5 K). Přenáší jen smyk v rovině stěny. Výchozí hodnoty = návrh na nejvyšší únosnost.",
   vstupy:[
     {skupina:"Síla – návrhová", polozky:[
       {k:"FvEd", sym:"F<sub>v,Ed</sub>", unit:"kN", def:7.5, step:0.1, label:"smyk v rovině stěny na jednu smykovou kotvu (∥ vláknům vložky i prahu)"},
@@ -5914,20 +5915,20 @@ POSUDKY.push({
       {k:"bP", sym:"b<sub>P</sub>", unit:"mm", def:140, step:10, label:"šířka prahu (hloubka pro vrut)"},
     ]},
     {skupina:"Dřevo a součinitele", polozky:AT_DREVO},
-    {skupina:"Kotvy fischer FBN II 12/5 K a beton (EN 1992-4)", polozky:[
+    {skupina:"Kotvy fischer FBN II 10/10 a beton (EN 1992-4)", polozky:[
       {k:"nK", sym:"n<sub>K</sub>", unit:"ks", def:2, step:1, label:"počet kotev (BVN33: 2)"},
       {k:"sK", sym:"s", unit:"mm", def:106, step:1, label:"vzdálenost kotev podél stěny (DXF: 106 mm)"},
       {k:"eK", sym:"e", unit:"mm", def:16, step:1, label:"odsazení osy kotev od líce dřeva (DXF: 16 mm) – moment F<sub>v</sub> · e"},
       {k:"zK", sym:"z", unit:"mm", def:0, step:1, label:"výška působiště smyku nad betonem; 0 = těžiště hřebíků"},
-      {k:"dK", sym:"d<sub>nom</sub>", unit:"mm", def:12, step:1, label:"průměr kotvy (FBN II 12/5 K)"},
-      {k:"hef", sym:"h<sub>ef</sub>", unit:"mm", def:50, step:1, label:"účinná kotevní hloubka (ETA-07/0211 M12: 50 / 65 mm)"},
-      {k:"NRks", sym:"N<sub>Rk,s</sub>", unit:"kN", def:0, step:0.1, label:"porušení oceli v tahu (ETA); 0 = neposuzovat"},
+      {k:"dK", sym:"d<sub>nom</sub>", unit:"mm", def:10, step:1, label:"průměr kotvy (FBN II 10/10 jako u tahové kotvy; Simpson uvádí 12/5 K)"},
+      {k:"hef", sym:"h<sub>ef</sub>", unit:"mm", def:M10.hef, step:1, label:"účinná kotevní hloubka (ETA-07/0211 M10: 40 / 50, M12: 50 / 65 mm)"},
+      {k:"NRks", sym:"N<sub>Rk,s</sub>", unit:"kN", def:M10.NRks, step:0.1, label:"porušení oceli v tahu (ETA); 0 = neposuzovat"},
       {k:"gMsN", sym:"γ<sub>Ms,N</sub>", unit:"", def:1.4, step:0.05, label:"dílčí součinitel oceli v tahu"},
-      {k:"NRkp", sym:"N<sub>Rk,p</sub>", unit:"kN", def:0, step:0.1, label:"vytažení kotvy (ETA); 0 = neposuzovat"},
+      {k:"NRkp", sym:"N<sub>Rk,p</sub>", unit:"kN", def:M10.NRkp, step:0.1, label:"vytažení kotvy (ETA); 0 = neposuzovat"},
       {k:"gMp", sym:"γ<sub>Mp</sub>", unit:"", def:1.5, step:0.05, label:"dílčí součinitel pro vytažení"},
-      {k:"VRks", sym:"V<sub>Rk,s</sub>", unit:"kN", def:0, step:0.1, label:"porušení oceli ve smyku (ETA); 0 = neposuzovat"},
+      {k:"VRks", sym:"V<sub>Rk,s</sub>", unit:"kN", def:M10.VRks, step:0.1, label:"porušení oceli ve smyku (ETA); 0 = neposuzovat"},
       {k:"gMsV", sym:"γ<sub>Ms,V</sub>", unit:"", def:1.25, step:0.05, label:"dílčí součinitel oceli ve smyku"},
-      {k:"k8", sym:"k<sub>8</sub>", unit:"", def:2.0, step:0.1, label:"součinitel vylomení betonu za kotvou (ETA)"},
+      {k:"k8", sym:"k<sub>8</sub>", unit:"", def:M10.k8, step:0.1, label:"součinitel vylomení betonu za kotvou (ETA)"},
       {k:"beton", sym:"beton", unit:"", def:KB_BETON[0], opts:KB_BETON, label:"stav betonu (FBN II jen bez trhlin)"},
       {k:"fck", sym:"f<sub>ck</sub>", unit:"MPa", def:20, step:5, label:"charakteristická válcová pevnost betonu (C20/25)"},
       {k:"hb", sym:"h", unit:"mm", def:150, step:10, label:"tloušťka ŽB podkladní desky"},
@@ -5937,12 +5938,12 @@ POSUDKY.push({
     ]},
   ],
   poznamky:[
-    "Zdroj: ČSN EN 1995-1-1:2026 (EN 1995-1-1:2025), EN 1992-4:2018; kotva a kotvy podle DXF Simpson Strong-Tie (BVN33 + FBN II 12/5 K), zakresleny ve skutečné velikosti. Nahrazuje typ „Smyková kotva obvodové stěny na vložce předstěny“.",
+    "Zdroj: ČSN EN 1995-1-1:2026 (EN 1995-1-1:2025), EN 1992-4:2018; kotva podle DXF Simpson Strong-Tie (BVN33), zakreslena ve skutečné velikosti (kotvy v obrázku podle DXF M12). Nahrazuje typ „Smyková kotva obvodové stěny na vložce předstěny“.",
     "Vložka leží v zóně podlahy mezi dvěma svislými latěmi 40/60 (latě zůstávají celé), jen v místech smykových kotev. Opření čel vložky o latě se nezapočítává.",
     "Hřebíky kotvy jdou jen do vložky (ocel – dřevo, 11.2.3.3), smyk ∥ vláknům → n<sub>ef</sub> po vodorovných řadách (tab. 11.10). Rozteče v plechu 0,7 × tab. 11.16, okraje vložky a<sub>4,c</sub> = 5d.",
     "Vruty vložka → opláštění → práh: dřevo – dřevo s posuvnou mezivrstvou (F.4.2.1), smyk ∥ vláknům obou prvků, lanový efekt se nezapočítává. Vruty jsou jen vně plechu, mezera 10 mm od jeho okraje.",
     "Návrh na nejvyšší únosnost: plné přibití (13 hřebíků) a vruty Ø6 × 160 předvrtané ve 2 řadách po 6 ks (3 na každé straně, a<sub>1</sub> = 10d → k<sub>ef</sub> = 0,85, a<sub>3</sub> = 12d). Hustší rozteč (5 ks po 5d) dává kvůli k<sub>ef</sub> = 0,57 menší n<sub>ef</sub>; Ø8 se do prahu 60 mm vejde jen v jedné řadě a dává menší únosnost.",
-    "Kotvy: smyk se dělí rovnoměrně, moment od odsazení e dává sílu kolmo ke stěně ±F<sub>v</sub> e/s, tah v kotvě F<sub>v</sub> z/s. Hodnoty FBN II M12 z ETA nejsou k dispozici – doplňte. Únosnost plechu kotvy se neposuzuje.",
+    "Kotvy: smyk se dělí rovnoměrně, moment od odsazení e dává sílu kolmo ke stěně ±F<sub>v</sub> e/s, tah v kotvě F<sub>v</sub> z/s. Výchozí kotvy FBN II M10 (hodnoty jako u tahové kotvy). Otvor v patce BVN33 je podle DXF pro M12 (≈ Ø13) – pro M10 je větší než Ø12 podle EN 1992-4 tab. 6.1: buď vyplnit mezeru (plnicí podložka), nebo počítat smyk jen na jednu kotvu (n<sub>K</sub> = 1). Pro M12 chybí hodnoty z ETA. Únosnost plechu kotvy se neposuzuje.",
   ],
   vypocet(i){ return atSmykVypocet(i); },
   sekce:(()=>{ const B = POSUDKY.find(x=>x.id==="g2-vrut-drevo-drevo").sekce, vyb=k=>B.find(x=>x.id===k);
