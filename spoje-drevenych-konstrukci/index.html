@@ -5570,7 +5570,9 @@ function atSmykVypocet(i){
           mv:MV_DD[1], mezi:i.mezi, til:i.ti, rhoi:i.rhoi, sila:"výslednice F a úhel α₁", FEk:1, alfa:0, h:i.hP, eps:90, lano:"nezapočítat", pred:i.pred});
   if (!(r.v.Fvd>0)) r.kontroly.push(`Vrut „${kat}“ není v katalogu Hašpl – zvolte jinou délku.`);
   r.nV = i.nRv*i.nv;
-  r.nefV1 = i.nv<1 ? 0 : (i.dv>6 ? G2.nefBolt(i.nv, i.nv>=2 ? Math.min(i.a1v, i.a3v) : i.a3v, i.dv) : i.nv**G2.kef(i.a1v/i.dv, i.pred==="ano"));
+  { const nef1 = n => n<1 ? 0 : (i.dv>6 ? G2.nefBolt(n, n>=2 ? Math.min(i.a1v, i.a3v) : i.a3v, i.dv) : n**G2.kef(i.a1v/i.dv, i.pred==="ano"));
+    r.skup = String(i.skupV||"").startsWith("dvě"); r.nL = Math.ceil(i.nv/2); r.nP = Math.max(0, Math.round(i.nv) - r.nL);
+    r.nefV1 = r.skup ? nef1(r.nL) + nef1(r.nP) : nef1(i.nv); }
   r.nefV = i.nRv*r.nefV1;
   r.FvRdV = r.nefV*(r.v.Fvd||0)/1000;
   r.lVol = (i.lV - 180)/2 - 10;
@@ -5745,7 +5747,7 @@ function atSmykVykres(i, r){
   { const xd=i.lV/2+lw+fs*1.2; s += line(r.xV.length?r.xV[r.xV.length-1]:i.lV/2, -r.yR[0], xd+fs*0.4, -r.yR[0], C.dim, sw*0.5, `stroke-dasharray="${fs*0.4} ${fs*0.3}"`);
     s += dimV(0, -r.yR[0], xd, F.n(r.yR[0],0), null);
     if (r.yR.length>1) s += line(r.xV.length?r.xV[r.xV.length-1]:i.lV/2, -r.yR[r.yR.length-1], xd+fs*0.4, -r.yR[r.yR.length-1], C.dim, sw*0.5, `stroke-dasharray="${fs*0.4} ${fs*0.3}"`) + dimV(-r.yR[0], -r.yR[r.yR.length-1], xd, F.n(r.yR[r.yR.length-1]-r.yR[0],0), null); }
-  s += txt(0, hb+fs*2.2, `${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} do vložky · ${F.n(r.nV,0)}× vrut Ø${F.n(i.dv,0)} × ${F.n(i.Lv,0)} vložka → práh (${F.n(i.nRv,0)} řady, žádný za plechem)`, "middle", 0, fs*0.9, C.f);
+  s += txt(0, hb+fs*2.2, `${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} do vložky · ${F.n(r.nV,0)}× vrut Ø${F.n(i.dv,0)} × ${F.n(i.Lv,0)} vložka → práh (${i.nRv==1?"1 řada v ose prahu":F.n(i.nRv,0)+" řady"}, žádný za plechem)`, "middle", 0, fs*0.9, C.f);
   /* ---------- ŘEZ (vložkou) ---------- */
   const ox = Wp + 70 + i.tL + i.ti + i.bP, xL=-i.tL, xG=-i.tL-i.ti, xS=xG-i.bP, X=v=>ox+v;
   s += txt(X(xS), -hL-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
@@ -5889,7 +5891,7 @@ POSUDKY.push({
   popis:"Smyková kotva obvodové stěny: Simpson BVN33 (180 mm) přibitá kroužkovými hřebíky do krátké vodorovné vložky mezi dvěma svislými latěmi předstěny 40/60 (jen v místě kotvy); vložka je přišroubována vruty Hašpl s talířovou hlavou přes sádrovláknitou desku do prahu stěny, vruty jsou jen vně plechu. Kotva je do ŽB desky upevněna dvěma kotvami fischer FBN II 10/10 (stejné jako u tahové kotvy; Simpson uvádí 12/5 K). Přenáší jen smyk v rovině stěny. Výchozí hodnoty = návrh na nejvyšší únosnost.",
   vstupy:[
     {skupina:"Síla – návrhová", polozky:[
-      {k:"FvEd", sym:"F<sub>v,Ed</sub>", unit:"kN", def:7.5, step:0.1, label:"smyk v rovině stěny na jednu smykovou kotvu (∥ vláknům vložky i prahu)"},
+      {k:"FvEd", sym:"F<sub>v,Ed</sub>", unit:"kN", def:6, step:0.1, label:"smyk v rovině stěny na jednu smykovou kotvu (∥ vláknům vložky i prahu)"},
     ]},
     {skupina:"Kotva BVN33 a hřebíky do vložky", polozky:[
       {k:"td", sym:"t<sub>d</sub>", unit:"mm", def:1.5, step:0.5, label:"tloušťka plechu (DXF Simpson ≈ 1,5 mm – ověřte v ETA)"},
@@ -5903,13 +5905,14 @@ POSUDKY.push({
       {k:"hV", sym:"h<sub>V</sub>", unit:"mm", def:100, step:10, label:"výška vložky (v zóně podlahy 180/220 mm)"},
       {k:"zV", sym:"z<sub>V</sub>", unit:"mm", def:0, step:5, label:"spodní líc vložky nad betonem"},
       {k:"lV", sym:"l<sub>V</sub>", unit:"mm", def:585, step:5, label:"délka vložky mezi latěmi (rozteč latí 625 − lať 40)"},
-      {k:"dv", sym:"d<sub>v</sub>", unit:"mm", def:6, step:2, label:"průměr vrutu Hašpl s talířovou hlavou (Ø6 dovolí 2 řady v prahu 60 mm)"},
-      {k:"Lv", sym:"L<sub>v</sub>", unit:"mm", def:160, step:20, label:"délka vrutu (vložka + GFB + práh)"},
+      {k:"dv", sym:"d<sub>v</sub>", unit:"mm", def:8, step:2, label:"průměr vrutu Hašpl s talířovou hlavou (Ø8 jako u tahové kotvy)"},
+      {k:"Lv", sym:"L<sub>v</sub>", unit:"mm", def:200, step:20, label:"délka vrutu (vložka + GFB + práh)"},
       {k:"pred", sym:"předvrtání", unit:"", def:"ano", opts:["ne","ano"], label:"vruty předvrtané (menší rozteče a vzdálenosti)"},
-      {k:"nRv", sym:"n<sub>r,v</sub>", unit:"řad", def:2, step:1, label:"počet řad vrutů v prahu"},
+      {k:"nRv", sym:"n<sub>r,v</sub>", unit:"řad", def:1, step:1, label:"počet řad vrutů v prahu (1 řada v ose prahu)"},
       {k:"nv", sym:"n<sub>v</sub>", unit:"ks", def:6, step:1, label:"vrutů v řadě – polovina na každé straně kotvy, žádný za plechem"},
-      {k:"a1v", sym:"a<sub>1,v</sub>", unit:"mm", def:60, step:5, label:"rozteč vrutů v řadě"},
-      {k:"a3v", sym:"a<sub>3,v</sub>", unit:"mm", def:72, step:1, label:"vzdálenost krajního vrutu od konce vložky"},
+      {k:"a1v", sym:"a<sub>1,v</sub>", unit:"mm", def:48, step:1, label:"rozteč vrutů v řadě"},
+      {k:"a3v", sym:"a<sub>3,v</sub>", unit:"mm", def:96, step:1, label:"vzdálenost krajního vrutu od konce vložky"},
+      {k:"skupV", sym:"n<sub>ef</sub> vrutů", unit:"", def:"dvě skupiny – po každé straně kotvy", opts:["dvě skupiny – po každé straně kotvy","jedna řada přes celou vložku"], label:"velká mezera u kotvy → vruty na každé straně tvoří samostatnou řadu"},
       ...AT_GFB,
       {k:"hP", sym:"h<sub>P</sub>", unit:"mm", def:60, step:5, label:"výška prahu stěny"},
       {k:"bP", sym:"b<sub>P</sub>", unit:"mm", def:140, step:10, label:"šířka prahu (hloubka pro vrut)"},
@@ -5942,7 +5945,7 @@ POSUDKY.push({
     "Vložka leží v zóně podlahy mezi dvěma svislými latěmi 40/60 (latě zůstávají celé), jen v místech smykových kotev. Opření čel vložky o latě se nezapočítává.",
     "Hřebíky kotvy jdou jen do vložky (ocel – dřevo, 11.2.3.3), smyk ∥ vláknům → n<sub>ef</sub> po vodorovných řadách (tab. 11.10). Rozteče v plechu 0,7 × tab. 11.16, okraje vložky a<sub>4,c</sub> = 5d.",
     "Vruty vložka → opláštění → práh: dřevo – dřevo s posuvnou mezivrstvou (F.4.2.1), smyk ∥ vláknům obou prvků, lanový efekt se nezapočítává. Vruty jsou jen vně plechu, mezera 10 mm od jeho okraje.",
-    "Návrh na nejvyšší únosnost: plné přibití (13 hřebíků) a vruty Ø6 × 160 předvrtané ve 2 řadách po 6 ks (3 na každé straně, a<sub>1</sub> = 10d → k<sub>ef</sub> = 0,85, a<sub>3</sub> = 12d). Hustší rozteč (5 ks po 5d) dává kvůli k<sub>ef</sub> = 0,57 menší n<sub>ef</sub>; Ø8 se do prahu 60 mm vejde jen v jedné řadě a dává menší únosnost.",
+    "Návrh na nejvyšší únosnost: plné přibití (13 hřebíků) a vruty Hašpl Ø8 × 200 předvrtané (stejné jako u tahové kotvy) v jedné řadě v ose prahu, 3 na každé straně kotvy, a<sub>1</sub> = 48 mm (6d), a<sub>3,t</sub> = 96 mm (12d). Mezera u kotvy je velká, takže vruty na každé straně tvoří samostatnou řadu pro n<sub>ef</sub> (Robert 2. 12.); volbou lze počítat i jednu řadu přes celou vložku.",
     "Kotvy: smyk se dělí rovnoměrně, moment od odsazení e dává sílu kolmo ke stěně ±F<sub>v</sub> e/s, tah v kotvě F<sub>v</sub> z/s. Výchozí kotvy FBN II M10 (hodnoty jako u tahové kotvy). Otvor v patce BVN33 je podle DXF pro M12 (≈ Ø13) – pro M10 je větší než Ø12 podle EN 1992-4 tab. 6.1: buď vyplnit mezeru (plnicí podložka), nebo počítat smyk jen na jednu kotvu (n<sub>K</sub> = 1). Pro M12 chybí hodnoty z ETA. Únosnost plechu kotvy se neposuzuje.",
   ],
   vypocet(i){ return atSmykVypocet(i); },
@@ -5962,7 +5965,7 @@ POSUDKY.push({
         `<div class="choice">Hřebíky v otvorech kotvy (vodorovné řady ∥ vláknům vložky); do vložky se vejde nejvýše ${r.nMax} hřebíků.</div>`+
         atRadyTbl(r,false)+
         F.eq("F<sub>v,Rd,hř</sub>",`Σn<sub>ef</sub> F<sub>v,d,hř</sub>`,`${F.v(r.nefH,3)} · ${F.vk(r.h.Fvd)}`,`${F.n(r.FvRdH,2)} kN`)+
-        F.eq("n<sub>ef,v</sub>",i.dv>6?`n<sub>r,v</sub> · min(n; n<sup>0,9</sup> (a<sub>1</sub>/13d)<sup>0,25</sup>)`:`n<sub>r,v</sub> · n<sup>k<sub>ef</sub></sup>`,`${F.n(i.nRv,0)} · ${F.v(r.nefV1,3)}`,F.n(r.nefV,3))+
+        F.eq("n<sub>ef,v</sub>",(i.dv>6?`n<sub>r,v</sub> · min(n; n<sup>0,9</sup> (a<sub>1</sub>/13d)<sup>0,25</sup>)`:`n<sub>r,v</sub> · n<sup>k<sub>ef</sub></sup>`)+(r.skup?` – každá strana kotvy zvlášť (n = ${r.nL} + ${r.nP})`:" – jedna řada"),`${F.n(i.nRv,0)} · ${F.v(r.nefV1,3)}`,F.n(r.nefV,3))+
         F.eq("F<sub>v,Rd,vrut</sub>",`n<sub>ef,v</sub> F<sub>v,d,vrut</sub>`,`${F.v(r.nefV,3)} · ${F.vk(r.v.Fvd)}`,`${F.n(r.FvRdV,2)} kN`)+
         `<p class="note-p">Do vložky délky ${F.n(i.lV,0)} mm se v řadě vně kotvy vejde nejvýše ${r.nvMax} vrutů (polovina na každé straně; a<sub>3</sub> = ${F.n(i.a3v,0)}, a<sub>1</sub> = ${F.n(i.a1v,0)} mm); řady ve výšce ${r.yR.map(y=>F.n(y,0)).join(" a ")} mm.</p>`+
         F.eq("F<sub>v,Rd,dř</sub>","min",`${F.n(r.FvRdD,2)} kN`)+`<div class="choice">rozhoduje ${r.rozhD}</div>`},
