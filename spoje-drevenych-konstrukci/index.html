@@ -5496,6 +5496,7 @@ function atrKotvaN(i){
 /* ============ tahová kotva ============ */
 function atTahVypocet(i){
   const r = {kontroly:[]};
+  i.c = i.tL + i.ti + i.hS - i.pr + 25;   /* osa kotvy 25 mm od líce latě (DXF) */
   const C = {mat:i.mat, rho:i.rho, tp:i.tp, ztz:i.ztz, gM:i.gM, navrh:"ručně", rady:1, nRada:1, a1:45};
   /* hřebíky ocel → lať, tah svisle ∥ vláknům latě */
   r.t1h = Math.min(i.Lh - i.td, i.tL);
@@ -5545,6 +5546,7 @@ function atTahVypocet(i){
 /* ============ smyková kotva ============ */
 function atSmykVypocet(i){
   const r = {kontroly:[]};
+  i.c = i.tL + i.ti + i.bP - i.pr + i.eK;
   const C = {mat:i.mat, rho:i.rho, tp:i.tp, ztz:i.ztz, gM:i.gM, navrh:"ručně", rady:1, nRada:1, a1:45};
   /* hřebíky BVN33 → vložka, smyk vodorovně ∥ vláknům vložky */
   r.t1h = Math.min(i.Lh - i.td, i.tL);
@@ -5654,9 +5656,7 @@ function atrKit(fs, i){
   const grainV=(x1,x2,y1,y2)=>{ let o=""; const k=4; for(let j=1;j<k;j++){ const x=x1+(x2-x1)*j/k; o+=line(x,y1+fs,x,y2-fs,C.grain,sw*0.8,`stroke-dasharray="${f(fs*2)} ${f(fs*0.8)}"`);} return o; };
   const grainH=(x1,x2,y1,y2,k=4)=>{ let o=""; for(let j=1;j<k;j++){ const y=y1+(y2-y1)*j/k; o+=line(x1+fs,y,x2-fs,y,C.grain,sw*0.8,`stroke-dasharray="${f(fs*2)} ${f(fs*0.8)}"`);} return o; };
   const xcross=(x1,y1,x2,y2)=>line(x1,y1,x2,y2,C.woodS,sw*0.6)+line(x1,y2,x2,y1,C.woodS,sw*0.6);
-  const beton=(x1,x2,y2)=>{ let o=rect(x1,0,x2-x1,y2,C.conc,"none")+line(x1,0,x2,0,C.concS,sw*1.4);
-    for (let x=x1+fs*1.2, k=0; x<x2-fs*0.5; x+=fs*1.7, k++){ const y=fs*(0.9+((k*37)%9)/4); if (y<y2-fs*0.4) o+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(sw*1.6)}" fill="${C.concS}"/>`; }
-    return o; };
+  const beton=(x1,x2,y2,hrana=false)=>rect(x1,0,x2-x1,y2,C.conc,"none")+line(x1,0,x2,0,C.concS,sw*1.4)+line(x1,y2,x2,y2,C.concS,sw*1.4)+(hrana?line(x1,0,x1,y2,C.concS,sw*1.4):"");
   const kus=(key,x,y,mirror=false)=>{ const G=ATR_GEO[key], P=ATR_FILL[key], tr=`translate(${f(x)},${f(y)})${mirror?" scale(-1,1)":""}`;
     return `<g transform="${tr}"><polygon points="${P.map(p=>p.join(",")).join(" ")}" fill="${C.steel}" fill-opacity="0.9" stroke="none"/><path d="${G.d}" fill="none" stroke="${C.steelS}" stroke-width="${f(sw*0.55)}" stroke-linejoin="round"/></g>`; };
   const otvory=(key,x0)=>ATR_GEO[key].c.map(c=>`<circle cx="${f(x0+c[0])}" cy="${f(c[1])}" r="${c[2]}" fill="#f7f9fa" stroke="${C.steelS}" stroke-width="${f(sw*0.55)}"/>`).join("");
@@ -5668,12 +5668,12 @@ function atrSvg(s, x1, y1, x2, y2, popis){
 function atTahVykres(i, r){
   const yTop = (r.vyV.length ? r.vyV[0] : 205) + 95;
   const Wp = 170, fs = 11, K = atrKit(fs, i), {C, sw, line, rect, txt, dimH, dimV, brkH} = K;
-  const hb = 115, dh = Math.max(i.dh*2.1, 7);
+  const hb = i.hb, dh = Math.max(i.dh*2.1, 7);
   const katO = VRUTY.find(x=>x.vyrobce==="Hašpl" && x.label===r.kat) || null;
   let s = "";
   /* ---------- POHLED z interiéru (obklad předstěny nezakreslen) ---------- */
   s += txt(-Wp, -yTop-fs*3.2, "POHLED", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
-  s += K.beton(-Wp, Wp, hb) + brkH(-Wp, Wp, hb, C.concS);
+  s += K.beton(-Wp, Wp, hb) + dimV(0, hb, -Wp+fs*1.6, F.n(hb,0), -Wp, "hb", hb);
   s += rect(-Wp, -yTop, 2*Wp, yTop, C.gfb, "none");
   s += line(-Wp, -i.hP, Wp, -i.hP, C.hid, sw*0.8, `stroke-dasharray="${fs} ${fs*0.5}"`);
   s += line(-50, -yTop, -50, -i.hP, C.hid, sw*0.8, `stroke-dasharray="${fs} ${fs*0.5}"`) + line(50, -yTop, 50, -i.hP, C.hid, sw*0.8, `stroke-dasharray="${fs} ${fs*0.5}"`);
@@ -5695,7 +5695,7 @@ function atTahVykres(i, r){
   /* ---------- ŘEZ ---------- */
   const ox = Wp + 70 + i.tL + i.ti + i.hS, xL=-i.tL, xG=-i.tL-i.ti, xS=xG-i.hS, X=v=>ox+v;
   s += txt(X(xS), -yTop-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
-  s += K.beton(X(xS-30), X(150), hb) + brkH(X(xS-30), X(150), hb, C.concS);
+  s += K.beton(X(xS+i.pr), X(150), hb, true) + dimH(X(xS), X(xS+i.pr), hb+fs*2, F.n(i.pr,0), hb, "pr", i.pr) + dimH(X(xS+i.pr), X(25), hb+fs*4.2, `c<tspan baseline-shift="sub" font-size="${fs*0.7}">1</tspan> = ${F.n(i.c,0)}`, hb);
   s += rect(X(xS), -i.hP, i.hS, i.hP, C.wood2, C.woodS) + K.xcross(X(xS), -i.hP, X(xG), 0);
   s += rect(X(xS), -yTop, i.hS, yTop-i.hP, C.wood, C.woodS) + K.grainV(X(xS), X(xG), -yTop, -i.hP);
   s += rect(X(xG), -yTop, i.ti, yTop, C.gfb, C.gfbS);
@@ -5708,21 +5708,21 @@ function atTahVykres(i, r){
   s += txt(X(xS+i.hS/2), -yTop+fs*2.2, `sloup ${F.n(i.hS,0)}`, "middle", 0, fs*0.9, C.f);
   s += txt(X(xG-fs*0.3), -yTop+fs*9.5, `GFB ${F.n(i.ti,1)}`, "end", -90, fs*0.85, C.gfbS);
   s += txt(X(35), -110, "AKR205G", "start", 0, fs, C.f);
-  s += dimH(X(xS), X(xG), hb+fs*2, F.n(i.hS,0), hb, "hS", i.hS);
-  s += dimH(X(xL), X(0), hb+fs*2, F.n(i.tL,0), hb, "tL", i.tL);
-  s += dimH(X(0), X(25), hb+fs*4.2, "25", 0);
+  s += dimH(X(xS), X(xG), -yTop-fs*1.2, F.n(i.hS,0), -yTop, "hS", i.hS);
+  s += dimH(X(xL), X(0), -yTop-fs*1.2, F.n(i.tL,0), -yTop, "tL", i.tL);
+  s += dimH(X(0), X(25), hb+fs*2, "25", hb);
   if (r.vyV.length) s += dimH(X(-(i.Lv)), X(0), -r.vyV[0]-fs*1.4, `L = ${F.n(i.Lv,0)}`, null, "Lv", i.Lv);
-  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(160), hb+fs*6, "Pohled a řez tahovou kotvou");
+  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(160), hb+fs*6.5, "Pohled a řez tahovou kotvou");
 }
 
 function atSmykVykres(i, r){
   const hL = Math.max(260, i.zV+i.hV+120), lw = 40, Wp = i.lV/2 + lw + 45, fs = Math.max(10, Wp/30), K = atrKit(fs, i), {C, sw, line, rect, txt, dimH, dimV, brkH} = K;
-  const hb = 110, dh = Math.max(i.dh*2.1, 7);
+  const hb = i.hb, dh = Math.max(i.dh*2.1, 7);
   const katO = VRUTY.find(x=>x.vyrobce==="Hašpl" && x.label===r.kat) || null;
   let s = "";
   /* ---------- POHLED ---------- */
   s += txt(-Wp, -hL-fs*3.2, "POHLED", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
-  s += K.beton(-Wp, Wp, hb) + brkH(-Wp, Wp, hb, C.concS);
+  s += K.beton(-Wp, Wp, hb) + dimV(0, hb, -Wp+fs*1.6, F.n(hb,0), -Wp, "hb", hb);
   s += rect(-Wp, -hL, 2*Wp, hL, C.gfb, "none");
   s += line(-Wp, -i.hP, Wp, -i.hP, C.hid, sw*0.8, `stroke-dasharray="${fs} ${fs*0.5}"`);
   s += txt(-i.lV/2-lw-fs*0.3, -i.hP-fs*0.4, "práh", "end", 0, fs*0.85, C.hid);
@@ -5748,7 +5748,7 @@ function atSmykVykres(i, r){
   /* ---------- ŘEZ (vložkou) ---------- */
   const ox = Wp + 70 + i.tL + i.ti + i.bP, xL=-i.tL, xG=-i.tL-i.ti, xS=xG-i.bP, X=v=>ox+v;
   s += txt(X(xS), -hL-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
-  s += K.beton(X(xS-30), X(110), hb) + brkH(X(xS-30), X(110), hb, C.concS);
+  s += K.beton(X(xS+i.pr), X(110), hb, true) + dimH(X(xS), X(xS+i.pr), hb+fs*2, F.n(i.pr,0), hb, "pr", i.pr) + dimH(X(xS+i.pr), X(i.eK), hb+fs*4.2, `c<tspan baseline-shift="sub" font-size="${fs*0.7}">1</tspan> = ${F.n(i.c,0)}`, hb);
   s += rect(X(xS), -i.hP, i.bP, i.hP, C.wood2, C.woodS) + K.xcross(X(xS), -i.hP, X(xG), 0);
   s += rect(X(xS), -hL, i.bP, hL-i.hP, "#f4f1ea", C.hid, `stroke-dasharray="${fs} ${fs*0.5}"`);
   s += rect(X(xG), -hL, i.ti, hL, C.gfb, C.gfbS);
@@ -5763,8 +5763,8 @@ function atSmykVykres(i, r){
   s += txt(X(xL+i.tL/2), -i.zV-i.hV-fs*0.6, "vložka", "middle", 0, fs*0.9, C.f);
   s += txt(X(xL+i.tL/2), -hL+fs*4.5, "lať", "middle", 0, fs*0.85, C.hid);
   s += txt(X(xG-fs*0.3), -i.zV-i.hV-fs*3.6, `GFB ${F.n(i.ti,1)}`, "start", -90, fs*0.85, C.gfbS);
-  s += dimH(X(xS), X(xG), hb+fs*2, F.n(i.bP,0), hb, "bP", i.bP);
-  s += dimH(X(xL), X(0), hb+fs*2, F.n(i.tL,0), hb, "tL", i.tL);
+  s += dimH(X(xS), X(xG), -hL-fs*1.2, F.n(i.bP,0), -hL, "bP", i.bP);
+  s += dimH(X(xL), X(0), -hL-fs*1.2, F.n(i.tL,0), -hL, "tL", i.tL);
   s += dimV(0, -i.zV-i.hV, X(60), F.n(i.zV+i.hV,0), X(0));
   s += dimH(X(-i.Lv), X(0), -i.zV-i.hV-fs*2.4, `L = ${F.n(i.Lv,0)}`, null, "Lv", i.Lv);
   return atrSvg(s, -Wp-fs*3, -hL-fs*5.5, X(120), hb+fs*6, "Pohled a řez smykovou kotvou");
@@ -5826,7 +5826,7 @@ POSUDKY.push({
       {k:"beton", sym:"beton", unit:"", def:KB_BETON[0], opts:KB_BETON, label:"stav betonu (FBN II jen bez trhlin)"},
       {k:"fck", sym:"f<sub>ck</sub>", unit:"MPa", def:20, step:5, label:"charakteristická válcová pevnost betonu (C20/25)"},
       {k:"hb", sym:"h", unit:"mm", def:150, step:10, label:"tloušťka ŽB podkladní desky"},
-      {k:"c", sym:"c<sub>1</sub>", unit:"mm", def:200, step:10, label:"vzdálenost kotvy od okraje desky"},
+      {k:"pr", sym:"p", unit:"mm", def:32, step:1, label:"přesah rámu stěny přes hranu desky → c<sub>1</sub> = t<sub>L</sub> + t<sub>i</sub> + h<sub>S</sub> − p + 25"},
       {k:"ccrsp", sym:"c<sub>cr,sp</sub>", unit:"mm", def:M10.ccrsp, step:5, label:"vzdálenost od okraje pro rozštěpení (ETA)"},
       {k:"hmin", sym:"h<sub>min</sub>", unit:"mm", def:M10.hmin, step:10, label:"minimální tloušťka betonu (ETA)"},
       {k:"psire", sym:"ψ<sub>re,N</sub>", unit:"", def:"ano", opts:["ano","ne"], label:"hustá výztuž u povrchu (ψ<sub>re,N</sub> = 0,5 + h<sub>ef</sub>/200)"},
@@ -5861,7 +5861,7 @@ POSUDKY.push({
         F.eq("n<sub>ef,v</sub>",i.dv>6?`min(n; n<sup>0,9</sup> (a<sub>1</sub>/13d)<sup>0,25</sup>)`:`n<sup>k<sub>ef</sub></sup>`,`n = ${F.n(i.nv,0)}, a<sub>1</sub> = ${F.n(i.a1v,0)} mm`,F.n(r.nefV,3))+
         F.eq("F<sub>t,Rd,vrut</sub>",`n<sub>ef,v</sub> F<sub>v,d,vrut</sub>`,`${F.v(r.nefV,3)} · ${F.vk(r.v.Fvd)}`,`${F.n(r.FtRdV,2)} kN`)},
       {id:"kotva", nazev:"Kotva do betonu v tahu (EN 1992-4)", tisk:true, vysledek:true, html:({i,r})=>{ const K=r.K, inf=x=>isFinite(x)?F.n(x,2):"neposuzuje se";
-        return F.tbl([
+        return F.eq("c<sub>1</sub>",`t<sub>L</sub> + t<sub>i</sub> + h<sub>S</sub> − p + 25`,`${F.v(i.tL,0)} + ${F.v(i.ti,1)} + ${F.v(i.hS,0)} − ${F.v(i.pr,0)} + 25`,`${F.n(i.c,1)} mm`)+F.tbl([
           ["N<sub>Rd,s</sub>",inf(K.NRds),"kN",`ocel: N<sub>Rk,s</sub>/γ<sub>Ms,N</sub> = ${F.v(i.NRks)}/${F.v(i.gMsN)}`],
           ["N<sub>Rd,p</sub>",inf(K.NRdp),"kN",`vytažení: N<sub>Rk,p</sub>/γ<sub>Mp</sub> = ${F.v(i.NRkp)}/${F.v(i.gMp)}`]])+
           F.eq("N<sup>0</sup><sub>Rk,c</sub>",`k<sub>1</sub> √f<sub>ck</sub> h<sub>ef</sub><sup>1,5</sup>`,`${F.v(K.k1,1)} · √${F.v(i.fck,0)} · ${F.v(i.hef,0)}<sup>1,5</sup>`,`${F.n(K.N0,2)} kN`)+
@@ -5931,7 +5931,7 @@ POSUDKY.push({
       {k:"beton", sym:"beton", unit:"", def:KB_BETON[0], opts:KB_BETON, label:"stav betonu (FBN II jen bez trhlin)"},
       {k:"fck", sym:"f<sub>ck</sub>", unit:"MPa", def:20, step:5, label:"charakteristická válcová pevnost betonu (C20/25)"},
       {k:"hb", sym:"h", unit:"mm", def:150, step:10, label:"tloušťka ŽB podkladní desky"},
-      {k:"c", sym:"c<sub>1</sub>", unit:"mm", def:250, step:10, label:"vzdálenost kotev od okraje desky"},
+      {k:"pr", sym:"p", unit:"mm", def:32, step:1, label:"přesah rámu stěny přes hranu desky → c<sub>1</sub> = t<sub>L</sub> + t<sub>i</sub> + b<sub>P</sub> − p + e"},
       {k:"psire", sym:"ψ<sub>re,N</sub>", unit:"", def:"ano", opts:["ano","ne"], label:"hustá výztuž u povrchu"},
       {k:"gMc", sym:"γ<sub>Mc</sub>", unit:"", def:1.5, step:0.05, label:"dílčí součinitel betonu"},
     ]},
@@ -5966,7 +5966,7 @@ POSUDKY.push({
         `<p class="note-p">Do vložky délky ${F.n(i.lV,0)} mm se v řadě vně kotvy vejde nejvýše ${r.nvMax} vrutů (polovina na každé straně; a<sub>3</sub> = ${F.n(i.a3v,0)}, a<sub>1</sub> = ${F.n(i.a1v,0)} mm); řady ve výšce ${r.yR.map(y=>F.n(y,0)).join(" a ")} mm.</p>`+
         F.eq("F<sub>v,Rd,dř</sub>","min",`${F.n(r.FvRdD,2)} kN`)+`<div class="choice">rozhoduje ${r.rozhD}</div>`},
       {id:"kotva", nazev:"Kotvy do betonu (EN 1992-4)", tisk:true, vysledek:true, html:({i,r})=>{ const K=r.K, inf=x=>isFinite(x)?F.n(x,2):"neposuzuje se";
-        return F.tbl([
+        return F.eq("c<sub>1</sub>",`t<sub>L</sub> + t<sub>i</sub> + b<sub>P</sub> − p + e`,`${F.v(i.tL,0)} + ${F.v(i.ti,1)} + ${F.v(i.bP,0)} − ${F.v(i.pr,0)} + ${F.v(i.eK,0)}`,`${F.n(i.c,1)} mm`)+F.tbl([
           ["V<sub>∥</sub>",F.n(K.vPar,3)+" F<sub>v</sub>","","smyk podél stěny na jednu kotvu = F<sub>v</sub>/n<sub>K</sub>"],
           ["V<sub>⊥</sub>",F.n(K.vKol,3)+" F<sub>v</sub>","",`kolmo ke stěně od momentu F<sub>v</sub> e: e/s = ${F.v(i.eK,0)}/${F.v(i.sK,0)}`],
           ["V<sub>1</sub>",F.n(K.v1,3)+" F<sub>v</sub>","","výslednice na nejvíce namáhanou kotvu"],
