@@ -5170,9 +5170,9 @@ const KB_ATRIUM = [
   {b:"A", st:"obvodová stěna", uh:"AKR205G", nU:1, Lh:120, Lv:200, tL:60, ti:12.5, desk:"Fermacell Vapor 12,5 mm", hS:140, sloup:"100/140", kot:"FBN II 10/10", dK:10, c:200, vyk:[8.1,8.2]},
   {b:"B", st:"obvodová stěna", uh:"AKR165G", nU:1, Lh:120, Lv:0,   tL:60, ti:12.5, desk:"Fermacell Vapor 12,5 mm", hS:140, sloup:"100/140", kot:"FBN II 10/10", dK:10, c:200, vyk:[4.3,4.8]},
   {b:"C", st:"obvodová stěna", uh:"AKR205G", nU:1, Lh:120, Lv:280, tL:60, ti:12.5, desk:"Fermacell Vapor 12,5 mm", hS:220, sloup:"100/220", kot:"FBN II 12/10", dK:12, c:200, vyk:[10.9,11.0]},
-  {b:"D", st:"vnitřní ztužující stěna – jednostranné kotvení", uh:"AKR205G", nU:1, Lh:60, Lv:120, tL:0, ti:15, desk:"Fermacell 15 mm", hS:100, sloup:"100/100", kot:"FBN II 10/10", dK:10, c:500, vyk:[7.6,7.8]},
+  {b:"D", st:"vnitřní stěna – jednostranná kotva", uh:"AKR205G", nU:1, Lh:60, Lv:0, tL:0, ti:15, desk:"Fermacell 15 mm", hS:100, sloup:"100/100", kot:"FBN II 10/10", dK:10, c:500, vyk:[7.6,7.8], diry:true},
   {b:"E", st:"vnitřní ztužující stěna – jednostranné kotvení", uh:"AKR165G", nU:1, Lh:60, Lv:0, tL:0, ti:15, desk:"Fermacell 15 mm", hS:100, sloup:"100/100", kot:"FBN II 10/10", dK:10, c:500, vyk:[4.6,5.1]},
-  {b:"F", st:"vnitřní ztužující stěna – oboustranné kotvení", uh:"AKR205G", nU:2, Lh:60, Lv:60, tL:0, ti:15, desk:"Fermacell 15 mm", hS:100, sloup:"100/100", kot:"FBN II 10/10", dK:10, c:500, vyk:[11.3,11.5]},
+  {b:"F", st:"vnitřní stěna – oboustranná kotva", uh:"AKR205G", nU:2, Lh:60, Lv:0, tL:0, ti:15, desk:"Fermacell 15 mm", hS:100, sloup:"100/100", kot:"FBN II 10/10", dK:10, c:500, vyk:[11.3,11.5], diry:true},
   {b:"G", st:"vnitřní ztužující stěna – oboustranné kotvení", uh:"AKR165G", nU:2, Lh:60, Lv:0, tL:0, ti:15, desk:"Fermacell 15 mm", hS:100, sloup:"100/100", kot:"FBN II 10/10", dK:10, c:500, vyk:[9.1,10.2]},
   {b:"H", st:"vnitřní ztužující stěna – oboustranné kotvení se dvěma sloupy", uh:"AKR205G", nU:2, Lh:60, Lv:120, tL:0, ti:15, desk:"Fermacell 15 mm", hS:100, sloup:"100/100", kot:"FBN II 10/10", dK:10, c:500, vyk:[15.2,15.6]},
 ];
@@ -5227,15 +5227,24 @@ function kbVypocet(i, P){
     }
   } else r.Fv1 = 0;
   /* skupina na jeden úhelník */
+  if (P.diry){   /* hřebíky v otvorech AKR205G podle DXF: nad prahem a konec sloupu a3,t = 15d, okraj sloupu 5d, rozteče 0,7 × tab. 11.16 */
+    r.a3 = 15*i.dh; r.yMin = i.hP + r.a3;
+    const H = atrDiry("akrF").hreb.slice().sort((a,b)=>b.y-a.y || Math.abs(a.x)-Math.abs(b.x) || a.x-b.x);
+    const ok = h=> h.y >= r.yMin-1e-6 && 100/2-Math.abs(h.x) >= 5*i.dh-1e-6;
+    r.nMax = atrVyber(H, 99, ok, 0.7*10*i.dh, 0.7*5*i.dh, true).length;
+    r.sel = atrVyber(H, Math.max(0,Math.round(i.nh)), ok, 0.7*10*i.dh, 0.7*5*i.dh, true);
+    r.nH = r.sel.length; const N = atrNef(r.sel, i.dh, true); r.radyH = N.rady; r.nefT = N.nef;
+    if (r.nH < i.nh) r.kontroly.push(`Do otvorů AKR205G nad výškou ${F.n(r.yMin,0)} mm (práh + a<sub>3,t</sub>) lze umístit nejvýše ${r.nMax} hřebíků – započteno ${r.nH}.`);
+  } else {
   r.nH = i.n1 + 2*i.n2;
   r.kefT = kbKef(i.a1t/i.dh);
-  r.nefT = i.n1 + i.n2*2**r.kefT;       // tah (zvednutí) ∥ vláknům sloupu: řady po 2 ks s roztečí a1
+  r.nefT = i.n1 + i.n2*2**r.kefT; }      // tah (zvednutí) ∥ vláknům sloupu: řady po 2 ks s roztečí a1
   r.nefV = r.nH;                        // smyk ⊥ vláknům: n_ef = n (11.3.4)
   r.FtRdD = i.nU*(r.nefT*r.Fh + r.Fv1)/1000;   // kN
   r.FvRdD = i.nU*(r.nefV*r.Fh + r.Fv1)/1000;
-  if (i.a1t < 0.7*10*i.dh-1e-9) r.kontroly.push(`Rozteč hřebíků po vláknech a<sub>1</sub> = ${F.n(i.a1t,0)} mm &lt; 0,7 · 10d = ${F.n(7*i.dh,0)} mm (tab. 11.16, nepředvrtáno, 11.4.2(5)).`);
+  if (!P.diry && i.a1t < 0.7*10*i.dh-1e-9) r.kontroly.push(`Rozteč hřebíků po vláknech a<sub>1</sub> = ${F.n(i.a1t,0)} mm &lt; 0,7 · 10d = ${F.n(7*i.dh,0)} mm (tab. 11.16, nepředvrtáno, 11.4.2(5)).`);
   { const mx = P.uh==="AKR165G" ? 4 : (r.vrut || i.Lv>0 && i.vrutU===KB_VRUT[1] ? 5 : 9);
-    if (r.nH > mx) r.kontroly.push(`${P.uh}: v otvorech na sloupu (nad prahem 60 mm) lze při dodržení a<sub>3,t</sub> = 15d, a<sub>4,t</sub> = 7d a roztečí 0,7 · tab. 11.16 (11.34) umístit nejvýše ${mx} hřebíků${P.uh==="AKR205G"?(mx===5?" (s vrutem)":" (bez vrutu)"):""}; zadáno ${r.nH}.`); }
+    if (!P.diry && r.nH > mx) r.kontroly.push(`${P.uh}: v otvorech na sloupu (nad prahem 60 mm) lze při dodržení a<sub>3,t</sub> = 15d, a<sub>4,t</sub> = 7d a roztečí 0,7 · tab. 11.16 (11.34) umístit nejvýše ${mx} hřebíků${P.uh==="AKR205G"?(mx===5?" (s vrutem)":" (bez vrutu)"):""}; zadáno ${r.nH}.`); }
   /* kotva – EN 1992-4, jedna kotva na úhelník */
   const K = r.K = {}, trh = i.beton===KB_BETON[1];
   K.k1 = trh ? 7.7 : 11.0; K.k9 = trh ? 1.7 : 2.4;
@@ -5298,7 +5307,7 @@ KB_ATRIUM.forEach(P=>{
     skupina:"Atrium – kotevní body stěn 1.NP",
     nazev:`Kotevní bod ${P.b} – ${P.st} (${P.nU>1?"2× ":""}${P.uh})`,
     titulek:`KOTEVNÍ BOD ${P.b} STĚNY – ATRIUM – EN 1995-1-1, 2. GENERACE + EN 1992-4`,
-    popis:`Kotevní bod ${P.b} stěny dřevostavby ATRIUM, s.r.o. (${P.st}): ${P.nU>1?"2× ":""}úhelník Simpson ${P.uh}, na každý 5 hřebíků Ø4 × ${P.Lh}${P.Lv?` + vrut Hašpl Ø8 × ${P.Lv} s talířovou hlavou`:""} do sloupu ${P.sloup}${P.tL?` přes lať předstěny 100/${P.tL} a ${P.desk}`:` přes ${P.desk}`}, kotva fischer ${P.kot} do ŽB desky. Výsledkem je návrhová únosnost v tahu F<sub>t,Rd</sub>, ve smyku F<sub>v,Rd</sub> a interakce tahu se smykem.`,
+    popis:`Kotevní bod ${P.b} stěny dřevostavby ATRIUM, s.r.o. (${P.st}): ${P.nU>1?"2× ":""}úhelník Simpson ${P.uh}, na každý ${P.diry?"až 9":"5"} hřebíků Ø4 × ${P.Lh}${P.Lv?` + vrut Hašpl Ø8 × ${P.Lv} s talířovou hlavou`:""} do sloupu ${P.sloup}${P.tL?` přes lať předstěny 100/${P.tL} a ${P.desk}`:` přes ${P.desk}`}, kotva fischer ${P.kot} do ŽB desky. Výsledkem je návrhová únosnost v tahu F<sub>t,Rd</sub>, ve smyku F<sub>v,Rd</sub> a interakce tahu se smykem.`,
     vstupy:[
       {skupina:"Síly v kotevním bodě – návrhové", polozky:[
         {k:"FtEd", sym:"F<sub>t,Ed</sub>", unit:"kN", def:4, step:0.1, label:"tah – zvednutí stěny (svisle, ∥ vláknům sloupu)"},
@@ -5310,9 +5319,13 @@ KB_ATRIUM.forEach(P=>{
         {k:"druhH", sym:"dřík", unit:"", def:"vroubkovaný", opts:["hladký","vroubkovaný"], label:"druh hřebíku (Atrium: kroužkové); lanový efekt jen u spoje ocel → lať, přes opláštění (příloha F) se neuvažuje"},
         {k:"dh", sym:"d", unit:"mm", def:4, step:0.1, label:"průměr hřebíku"},
         {k:"Lh", sym:"L<sub>h</sub>", unit:"mm", def:P.Lh, step:5, label:"délka hřebíku"},
+        ...(P.diry ? [
+        {k:"nh", sym:"n<sub>h</sub>", unit:"ks", def:9, step:1, label:"hřebíků na úhelník – otvory AKR205G se obsadí shora při dodržení roztečí (nejvýše 9)"},
+        {k:"hP", sym:"h<sub>P</sub>", unit:"mm", def:60, step:5, label:"výška prahu (hřebíky jen do sloupku nad prahem)"}] : [
         {k:"n1", sym:"n<sub>1</sub>", unit:"řad", def:1, step:1, label:"počet svislých řad s 1 hřebíkem"},
         {k:"n2", sym:"n<sub>2</sub>", unit:"řad", def:2, step:1, label:"počet svislých řad se 2 hřebíky (výkres: 5 ks = 1 + 2 × 2)"},
         {k:"a1t", sym:"a<sub>1</sub>", unit:"mm", def:40, step:5, label:"svislá rozteč hřebíků v řadě (pro n<sub>ef</sub> v tahu, tab. 11.10)"},
+        ]),
         {k:"Lv", sym:"L<sub>v</sub>", unit:"mm", def:P.Lv, step:10, label:"délka vrutu Hašpl Ø8 s talířovou hlavou; 0 = bez vrutu"},
         {k:"vrutU", sym:"vrut", unit:"", def:KB_VRUT[1], opts:KB_VRUT, label:"vrut je v otvoru Ø13,5 mm – bočně nese až po prokluzu, se hřebíky nespolupůsobí"},
       ]},
@@ -5371,8 +5384,8 @@ KB_ATRIUM.forEach(P=>{
       return [
         {...vyb("hlav")},
         {id:"detail", nazev:`Kotevní bod ${P.b} podle výkresu výrobce`, tisk:true, vysledek:true, html:({i,r})=>
-          `<div class="choice">${P.st}; ${i.nU>1?`${i.nU}× `:""}úhelník Simpson ${P.uh}, kotva fischer ${P.kot}.</div>`+KB_SVG[P.b]+
-          `<p class="note-p">Výřez z výkresu „Kotevní body stěn“ firmy ATRIUM, s.r.o., bod ${P.b}, řez stěnou a pohled (popisky vynechány). Únosnosti ve výkresu: F<sub>t,Rd</sub> = ${F.n(P.vyk[0],1)} kN, F<sub>v,Rd</sub> = ${F.n(P.vyk[1],1)} kN.</p>`},
+          `<div class="choice">${P.st}; ${i.nU>1?`${i.nU}× `:""}úhelník Simpson ${P.uh}, kotva fischer ${P.kot}.</div>`+(P.diry ? atVnVykres(i,r,P)+`<p class="note-p">Úhelník a kotva ve skutečné velikosti podle DXF Simpson; ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} přes ${F.n(i.ti,0)} mm Fermacell do sloupku nad prahem. Kóty s modrým popisem lze upravit kliknutím. Původní výkres Atria: F<sub>t,Rd</sub> = ${F.n(P.vyk[0],1)} kN, F<sub>v,Rd</sub> = ${F.n(P.vyk[1],1)} kN.</p>` : KB_SVG[P.b]+
+          `<p class="note-p">Výřez z výkresu „Kotevní body stěn“ firmy ATRIUM, s.r.o., bod ${P.b}, řez stěnou a pohled (popisky vynechány). Únosnosti ve výkresu: F<sub>t,Rd</sub> = ${F.n(P.vyk[0],1)} kN, F<sub>v,Rd</sub> = ${F.n(P.vyk[1],1)} kN.</p>`)},
         {id:"sily", nazev:"Síly a rozdělení na úhelníky a kotvy", tisk:true, vysledek:true, html:({i,r})=>F.tbl([
           ["F<sub>t,Ed</sub>",F.n(r.Ft,2),"kN","tah – zvednutí stěny, ∥ vláknům sloupu → prostředky namáhány bočně ∥ vláknům",1],
           ["F<sub>v,Ed</sub>",F.n(r.Fv,2),"kN","smyk v rovině stěny, ⊥ vláknům sloupu → prostředky namáhány bočně ⊥ vláknům",1],
@@ -5389,10 +5402,12 @@ KB_ATRIUM.forEach(P=>{
                   : subS(r.v1,["otlac","unos"],"ocel – opláštění – sloup (příloha F, F.4.3.1)")) +
           F.eq("F<sub>v,d,vrut</sub>", `${F.kN(r.Fv1)} kN`)+`<div class="choice">rozhoduje ${r.FvRoz}; vrut v otvoru Ø13,5 – započten na žádost zpracovatele</div>`},
         {id:"drevo", nazev:"Únosnost připojení ke sloupu", tisk:true, vysledek:true, html:({i,r})=>
+          (P.diry ? `<div class="choice">Hřebíky v otvorech úhelníku na sloupku (svislé řady ∥ vláknům); nejníže ${F.n(r.yMin,0)} mm nad betonem, do úhelníku se vejde nejvýše ${r.nMax} hřebíků.</div>`+atRadyTbl(r,true)+
+            F.tbl([["n<sub>ef,t</sub>",F.n(r.nefT,3),"","tah ∥ vláknům: Σ n<sup>k<sub>ef</sub></sup> po svislých řadách"],["n<sub>ef,v</sub>",F.n(r.nefV,0),"","smyk ⊥ vláknům: n<sub>ef</sub> = n"]]) :
           F.tbl([["n",F.n(r.nH,0),"ks",`hřebíků na úhelník = n<sub>1</sub> + 2 n<sub>2</sub> = ${F.n(i.n1,0)} + 2 · ${F.n(i.n2,0)}`],
                  ["k<sub>ef</sub>",F.n(r.kefT,3),"",`tab. 11.10, a<sub>1</sub> = ${F.n(i.a1t,0)} mm = ${F.n(i.a1t/i.dh,1)}d, nepředvrtáno`],
                  ["n<sub>ef,t</sub>",F.n(r.nefT,3),"",`tah ∥ vláknům: n<sub>1</sub> + n<sub>2</sub> · 2<sup>k<sub>ef</sub></sup>`],
-                 ["n<sub>ef,v</sub>",F.n(r.nefV,0),"","smyk ⊥ vláknům: n<sub>ef</sub> = n"]])+
+                 ["n<sub>ef,v</sub>",F.n(r.nefV,0),"","smyk ⊥ vláknům: n<sub>ef</sub> = n"]]))+
           F.eq("F<sub>t,Rd,dř</sub>",`n<sub>U</sub> (n<sub>ef,t</sub> F<sub>v,d,hř</sub> + F<sub>v,d,vrut</sub>)`,`${F.n(i.nU,0)} · (${F.v(r.nefT,3)} · ${F.vk(r.Fh)} + ${F.vk(r.Fv1)})`,`${F.n(r.FtRdD,2)} kN`)+
           F.eq("F<sub>v,Rd,dř</sub>",`n<sub>U</sub> (n<sub>ef,v</sub> F<sub>v,d,hř</sub> + F<sub>v,d,vrut</sub>)`,`${F.n(i.nU,0)} · (${F.v(r.nefV,0)} · ${F.vk(r.Fh)} + ${F.vk(r.Fv1)})`,`${F.n(r.FvRdD,2)} kN`)},
         {id:"kotva", nazev:"Kotva do betonu (EN 1992-4)", tisk:true, vysledek:true, html:({i,r})=>{ const K=r.K, inf=x=>isFinite(x)?F.n(x,2):"neposuzuje se";
@@ -5432,8 +5447,8 @@ KB_ATRIUM.forEach(P=>{
             <text x="${m-4}" y="${sy(mx/1.1)+4}" text-anchor="end" font-size="10" fill="currentColor">${F.n(mx/1.1,1)}</text>
             <text x="${sx(mx/1.1)}" y="${Hh-m+14}" text-anchor="middle" font-size="10" fill="currentColor">${F.n(mx/1.1,1)}</text></svg>`;
           return F.tbl([
-            ["F<sub>t,Rd</sub>",`<b>${F.n(r.FtRd,2)}</b>`,"kN",`únosnost v tahu = min(dřevo ${F.n(r.FtRdD,2)}; kotva ${F.n(r.FtRdK,2)}) – výkres ${F.n(P.vyk[0],1)} kN`],
-            ["F<sub>v,Rd</sub>",`<b>${F.n(r.FvRd,2)}</b>`,"kN",`únosnost ve smyku = min(dřevo ${F.n(r.FvRdD,2)}; kotva ${F.n(r.FvRdK,2)}${i.kNv>0?" – vč. tahu v kotvě od smyku":""}) – výkres ${F.n(P.vyk[1],1)} kN`]])+
+            ["F<sub>t,Rd</sub>",`<b>${F.n(r.FtRd,2)}</b>`,"kN",`únosnost v tahu = min(dřevo ${F.n(r.FtRdD,2)}; kotva ${F.n(r.FtRdK,2)}) ${P.diry?"":` – výkres ${F.n(P.vyk[0],1)} kN`}`],
+            ["F<sub>v,Rd</sub>",`<b>${F.n(r.FvRd,2)}</b>`,"kN",`únosnost ve smyku = min(dřevo ${F.n(r.FvRdD,2)}; kotva ${F.n(r.FvRdK,2)}${i.kNv>0?" – vč. tahu v kotvě od smyku":""}) ${P.diry?"":` – výkres ${F.n(P.vyk[1],1)} kN`}`]])+
             `<div class="choice" style="margin-top:8px"><b>Kombinovaná únosnost</b> – největší síla F pod úhlem θ od svislice (F<sub>t</sub> = F cos θ, F<sub>v</sub> = F sin θ):</div>
             <table class="t"><thead><tr><th>θ</th><th>F<sub>t,Rd</sub> [kN]</th><th>F<sub>v,Rd</sub> [kN]</th><th>F<sub>Rd</sub> [kN]</th><th>rozhoduje</th></tr></thead><tbody>${tr}</tbody></table>`+svg+
             `<div class="choice" style="margin-top:8px"><b>Posouzení pro F<sub>t,Ed</sub> = ${F.n(r.Ft,2)} kN a F<sub>v,Ed</sub> = ${F.n(r.Fv,2)} kN</b></div>`+
@@ -6007,6 +6022,48 @@ POSUDKY.push({
   const nove = ["ds-atrium-tah","ds-atrium-tah165","ds-atrium-smyk"].map(id=>POSUDKY.splice(POSUDKY.findIndex(p=>p.id===id),1)[0]);
   POSUDKY.splice(POSUDKY.findIndex(p=>p.id==="ds-atrium-kD"), 0, ...nove);
   const L0 = loadTyp; loadTyp = function(id){ return L0(A[id]||id); }; }
+
+/* ============ body D a F vnitřních stěn – náhled ============ */
+function atVnVykres(i, r, P){
+  const yTop = 300, Wp = 150, fs = 10, K = atrKit(fs, i), {C, sw, line, rect, txt, dimH, dimV} = K;
+  const hb = i.hb, dh = Math.max(i.dh*2.1, 7), ti = i.ti, bS = i.hS, two = i.nU>1;
+  let s = "";
+  /* ---------- POHLED ---------- */
+  s += txt(-Wp, -yTop-fs*3.2, "POHLED", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
+  s += K.beton(-Wp, Wp, hb) + dimV(0, hb, -Wp+fs*1.6, F.n(hb,0), -Wp, "hb", hb);
+  s += rect(-Wp, -yTop, 2*Wp, yTop, C.gfb, "none");
+  const hd = `stroke-dasharray="${fs} ${fs*0.5}"`;
+  s += line(-Wp, -i.hP, Wp, -i.hP, C.hid, sw*0.8, hd);
+  s += line(-50, -yTop, -50, -i.hP, C.hid, sw*0.8, hd) + line(50, -yTop, 50, -i.hP, C.hid, sw*0.8, hd);
+  s += txt(-Wp+fs*0.5, -i.hP/2+fs*0.35, `práh ${F.n(bS,0)}/${F.n(i.hP,0)}`, "start", 0, fs*0.85, C.hid);
+  s += txt(0, -yTop+fs*2.2, `sloupek ${P.sloup} (za Fermacellem)`, "middle", 0, fs*0.85, C.hid);
+  s += K.brkH(-Wp, Wp, -yTop, C.gfbS);
+  s += K.kus("akrF", 0, 0) + K.otvory("akrF", 0);
+  r.sel.forEach(h=>{ s += spojHlavaSvg({typ:"hrebik", x:h.x, y:-h.y, d:i.dh, dh, sw:sw*0.5}); });
+  s += txt(36, -150, "AKR205G", "start", 0, fs, C.f);
+  s += line(-Wp, -r.yMin, -36, -r.yMin, C.dim, sw*0.5, `stroke-dasharray="${fs*0.4} ${fs*0.3}"`) + txt(-Wp+fs*0.5, -r.yMin-fs*0.4, `nejníže ${F.n(r.yMin,0)} (práh + 15d)`, "start", 0, fs*0.8, C.dim);
+  s += dimV(0, -205, Wp-fs*1.2, "205", 33);
+  s += dimV(0, -i.hP, -Wp+fs*1.6, F.n(i.hP,0), -50, "hP", i.hP);
+  s += txt(0, hb+fs*2.2, `${two?"2× ":""}AKR205G · ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)}${two?" na každý":""} · ${two?"2× ":""}FBN II M${F.n(i.dK,0)}`, "middle", 0, fs*0.9, C.f);
+  /* ---------- ŘEZ ---------- */
+  const ox = Wp + 110 + (two?100:0) + 2*ti + bS, X=v=>ox+v, xa=-ti, xb=-ti-bS, xc=-2*ti-bS;
+  s += txt(X(xc-(two?90:0)), -yTop-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
+  s += K.beton(X(xc-(two?100:40)), X(100), hb);
+  s += rect(X(xb), -i.hP, bS, i.hP, C.wood2, C.woodS) + K.xcross(X(xb), -i.hP, X(xa), 0);
+  s += rect(X(xb), -yTop, bS, yTop-i.hP, C.wood, C.woodS) + K.grainV(X(xb), X(xa), -yTop, -i.hP);
+  s += rect(X(xa), -yTop, ti, yTop, C.gfb, C.gfbS) + rect(X(xc), -yTop, ti, yTop, C.gfb, C.gfbS);
+  s += K.brkH(X(xc), X(0), -yTop);
+  const ys = [...new Set(r.sel.map(h=>Math.round(h.y*10)/10))];
+  ys.forEach(y=>{ s += dilySvg(X(4), -y, 180, i.dh, [{t:"hreb", L:i.Lh, dh}], sw*0.5); });
+  s += K.kus("akrS", X(0), 0);
+  if (two){ ys.forEach(y=>{ s += dilySvg(X(xc-4), -y, 0, i.dh, [{t:"hreb", L:i.Lh, dh}], sw*0.5); }); s += K.kus("akrS", X(xc), 0, true); }
+  s += txt(X(xb+bS/2), -i.hP-fs*0.6, `práh ${F.n(bS,0)}/${F.n(i.hP,0)}`, "middle", 0, fs*0.9, C.f);
+  s += txt(X(xb+bS/2), -yTop+fs*2.2, `sloupek ${F.n(bS,0)}`, "middle", 0, fs*0.9, C.f);
+  s += txt(X(xa+ti+fs*1.1), -yTop+fs*1.4, `Fermacell ${F.n(ti,0)}`, "start", 0, fs*0.85, C.gfbS);
+  s += dimH(X(xc), X(xb), -yTop-fs*1.2, F.n(ti,0), -yTop) + dimH(X(xb), X(xa), -yTop-fs*1.2, F.n(bS,0), -yTop, "hS", bS) + dimH(X(xa), X(0), -yTop-fs*1.2, F.n(ti,0), -yTop, "ti", ti);
+  s += dimH(X(0), X(25), hb+fs*2, "25", hb);
+  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(110), hb+fs*6.5, "Pohled a řez kotevním bodem vnitřní stěny");
+}
 function bDleHBS(d, L){
   const o=VRUTY.filter(x=>x.dd && x.rada==="HBS" && x.b>0); if(!o.length||!(L>0)) return {b:Math.max((L||0)-10,0), d, L};
   const dd=o.reduce((b,x)=>Math.abs(x.d-d)<Math.abs(b-d)?x.d:b, o[0].d);
