@@ -5612,7 +5612,8 @@ function atSmykVypocet(i){
   K.V0 = K.k9*i.dK**K.al*K.lf**K.be*Math.sqrt(i.fck)*i.c**1.5/1000;
   K.AcV = Math.min(1, i.hb/(1.5*i.c));
   K.psiH = Math.max(1, Math.sqrt(1.5*i.c/i.hb));
-  K.vPar = 1/nK;
+  r.vypl = String(i.mezK||"").startsWith("vyplněna");
+  K.vPar = r.vypl ? 1/nK : 1;   /* EN 1992-4, 6.2.2.1: otvor větší než d_f (tab. 6.1) → smyk nese nejnepříznivější kotva sama */
   K.vKol = nK>1 ? i.eK/i.sK : 0;
   K.v1 = Math.hypot(K.vPar, K.vKol);
   K.n1 = nK>1 ? zK/i.sK : zK/90;
@@ -5620,7 +5621,6 @@ function atSmykVypocet(i){
   K.psiA = Math.max(1, Math.sqrt(1/(Math.cos(G2.rad(K.alfaV))**2 + (0.5*Math.sin(G2.rad(K.alfaV)))**2)));
   K.VRkc = K.V0*K.AcV*K.psiH*K.psiA;
   K.VRdc = K.VRkc/i.gMc;
-  if (i.dK<12 && nK>1) r.kontroly.push(`Otvor v patce BVN33 (≈ Ø13 pro M12) je pro kotvu M${F.n(i.dK,0)} větší než d<sub>f</sub> podle EN 1992-4 tab. 6.1 – vyplňte mezeru (plnicí podložka), jinak počítejte smyk jen na jednu kotvu (n<sub>K</sub> = 1 → F<sub>v,Rd,kotvy</sub> nižší).`);
   if (nK===1) r.kontroly.push("Jedna kotva nepřenese moment od odsazení e – předpokládá se, že ho přenese opření plechu o beton.");
   if (!(i.NRks>0)) r.kontroly.push("Kotva: N<sub>Rk,s</sub> není zadána – porušení oceli v tahu se neposuzuje (doplňte z ETA).");
   if (!(i.NRkp>0)) r.kontroly.push("Kotva: N<sub>Rk,p</sub> není zadána – vytažení kotvy se neposuzuje (doplňte z ETA).");
@@ -5924,6 +5924,7 @@ POSUDKY.push({
       {k:"eK", sym:"e", unit:"mm", def:16, step:1, label:"odsazení osy kotev od líce dřeva (DXF: 16 mm) – moment F<sub>v</sub> · e"},
       {k:"zK", sym:"z", unit:"mm", def:0, step:1, label:"výška působiště smyku nad betonem; 0 = těžiště hřebíků"},
       {k:"dK", sym:"d<sub>nom</sub>", unit:"mm", def:10, step:1, label:"průměr kotvy (FBN II 10/10 jako u tahové kotvy; Simpson uvádí 12/5 K)"},
+      {k:"mezK", sym:"otvor", unit:"", def:"nevyplněn – smyk nese jedna kotva", opts:["nevyplněn – smyk nese jedna kotva","vyplněna mezera – smyk na všechny kotvy"], label:"otvor v patce ≈ Ø13 > d<sub>f</sub> = 12 mm pro M10 (EN 1992-4 tab. 6.1); standardní podložka Ø19"},
       {k:"hef", sym:"h<sub>ef</sub>", unit:"mm", def:M10.hef, step:1, label:"účinná kotevní hloubka (ETA-07/0211 M10: 40 / 50, M12: 50 / 65 mm)"},
       {k:"NRks", sym:"N<sub>Rk,s</sub>", unit:"kN", def:M10.NRks, step:0.1, label:"porušení oceli v tahu (ETA); 0 = neposuzovat"},
       {k:"gMsN", sym:"γ<sub>Ms,N</sub>", unit:"", def:1.4, step:0.05, label:"dílčí součinitel oceli v tahu"},
@@ -5946,7 +5947,7 @@ POSUDKY.push({
     "Hřebíky kotvy jdou jen do vložky (ocel – dřevo, 11.2.3.3), smyk ∥ vláknům → n<sub>ef</sub> po vodorovných řadách (tab. 11.10). Rozteče v plechu 0,7 × tab. 11.16, okraje vložky a<sub>4,c</sub> = 5d.",
     "Vruty vložka → opláštění → práh: dřevo – dřevo s posuvnou mezivrstvou (F.4.2.1), smyk ∥ vláknům obou prvků, lanový efekt se nezapočítává. Vruty jsou jen vně plechu, mezera 10 mm od jeho okraje.",
     "Návrh na nejvyšší únosnost: plné přibití (13 hřebíků) a vruty Hašpl Ø8 × 200 předvrtané (stejné jako u tahové kotvy) v jedné řadě v ose prahu, 3 na každé straně kotvy, a<sub>1</sub> = 48 mm (6d), a<sub>3,t</sub> = 96 mm (12d). Mezera u kotvy je velká, takže vruty na každé straně tvoří samostatnou řadu pro n<sub>ef</sub> (Robert 2. 12.); volbou lze počítat i jednu řadu přes celou vložku.",
-    "Kotvy: smyk se dělí rovnoměrně, moment od odsazení e dává sílu kolmo ke stěně ±F<sub>v</sub> e/s, tah v kotvě F<sub>v</sub> z/s. Výchozí kotvy FBN II M10 (hodnoty jako u tahové kotvy). Otvor v patce BVN33 je podle DXF pro M12 (≈ Ø13) – pro M10 je větší než Ø12 podle EN 1992-4 tab. 6.1: buď vyplnit mezeru (plnicí podložka), nebo počítat smyk jen na jednu kotvu (n<sub>K</sub> = 1). Pro M12 chybí hodnoty z ETA. Únosnost plechu kotvy se neposuzuje.",
+    "Kotvy: smyk se dělí rovnoměrně, moment od odsazení e dává sílu kolmo ke stěně ±F<sub>v</sub> e/s, tah v kotvě F<sub>v</sub> z/s. Výchozí kotvy FBN II M10 (hodnoty jako u tahové kotvy). Otvor v patce BVN33 je podle DXF pro M12 (≈ Ø13) – pro M10 je větší než Ø12 podle EN 1992-4 tab. 6.1: výchozí výpočet proto předpokládá, že celý smyk nese jedna kotva (bez plnicí podložky, se standardní podložkou Ø19); moment F<sub>v</sub> e přenáší dvojice kotev. Pro M12 chybí hodnoty z ETA. Únosnost plechu kotvy se neposuzuje.",
   ],
   vypocet(i){ return atSmykVypocet(i); },
   sekce:(()=>{ const B = POSUDKY.find(x=>x.id==="g2-vrut-drevo-drevo").sekce, vyb=k=>B.find(x=>x.id===k);
@@ -5971,7 +5972,7 @@ POSUDKY.push({
         F.eq("F<sub>v,Rd,dř</sub>","min",`${F.n(r.FvRdD,2)} kN`)+`<div class="choice">rozhoduje ${r.rozhD}</div>`},
       {id:"kotva", nazev:"Kotvy do betonu (EN 1992-4)", tisk:true, vysledek:true, html:({i,r})=>{ const K=r.K, inf=x=>isFinite(x)?F.n(x,2):"neposuzuje se";
         return F.eq("c<sub>1</sub>",`t<sub>L</sub> + t<sub>i</sub> + b<sub>P</sub> − p + e`,`${F.v(i.tL,0)} + ${F.v(i.ti,1)} + ${F.v(i.bP,0)} − ${F.v(i.pr,0)} + ${F.v(i.eK,0)}`,`${F.n(i.c,1)} mm`)+F.tbl([
-          ["V<sub>∥</sub>",F.n(K.vPar,3)+" F<sub>v</sub>","","smyk podél stěny na jednu kotvu = F<sub>v</sub>/n<sub>K</sub>"],
+          ["V<sub>∥</sub>",F.n(K.vPar,3)+" F<sub>v</sub>","",r.vypl?"smyk podél stěny na jednu kotvu = F<sub>v</sub>/n<sub>K</sub>":"otvor větší než d<sub>f</sub> (tab. 6.1) → celý smyk nese nejnepříznivější kotva (6.2.2.1)"],
           ["V<sub>⊥</sub>",F.n(K.vKol,3)+" F<sub>v</sub>","",`kolmo ke stěně od momentu F<sub>v</sub> e: e/s = ${F.v(i.eK,0)}/${F.v(i.sK,0)}`],
           ["V<sub>1</sub>",F.n(K.v1,3)+" F<sub>v</sub>","","výslednice na nejvíce namáhanou kotvu"],
           ["α<sub>V</sub>",F.n(K.alfaV,1),"°","úhel výslednice ke kolmici k okraji"],
