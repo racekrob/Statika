@@ -6035,13 +6035,13 @@ function atVnVykres(i, r, P){
   const hd = `stroke-dasharray="${fs} ${fs*0.5}"`;
   s += line(-Wp, -i.hP, Wp, -i.hP, C.hid, sw*0.8, hd);
   s += line(-50, -yTop, -50, -i.hP, C.hid, sw*0.8, hd) + line(50, -yTop, 50, -i.hP, C.hid, sw*0.8, hd);
-  s += txt(-Wp+fs*0.5, -i.hP/2+fs*0.35, `práh ${F.n(bS,0)}/${F.n(i.hP,0)}`, "start", 0, fs*0.85, C.hid);
+  s += txt(-Wp+fs*3, -i.hP/2+fs*0.35, `práh ${F.n(bS,0)}/${F.n(i.hP,0)}`, "start", 0, fs*0.85, C.hid);
   s += txt(0, -yTop+fs*2.2, `sloupek ${P.sloup} (za Fermacellem)`, "middle", 0, fs*0.85, C.hid);
   s += K.brkH(-Wp, Wp, -yTop, C.gfbS);
   s += K.kus("akrF", 0, 0) + K.otvory("akrF", 0);
   r.sel.forEach(h=>{ s += spojHlavaSvg({typ:"hrebik", x:h.x, y:-h.y, d:i.dh, dh, sw:sw*0.5}); });
   s += txt(36, -150, "AKR205G", "start", 0, fs, C.f);
-  s += line(-Wp, -r.yMin, -36, -r.yMin, C.dim, sw*0.5, `stroke-dasharray="${fs*0.4} ${fs*0.3}"`) + txt(-Wp+fs*0.5, -r.yMin-fs*0.4, `nejníže ${F.n(r.yMin,0)} (práh + 15d)`, "start", 0, fs*0.8, C.dim);
+  s += line(-Wp, -r.yMin, -36, -r.yMin, C.dim, sw*0.5, `stroke-dasharray="${fs*0.4} ${fs*0.3}"`) + txt(-Wp+fs*3, -r.yMin-fs*0.4, `nejníže ${F.n(r.yMin,0)} (práh + 15d)`, "start", 0, fs*0.8, C.dim);
   s += dimV(0, -205, Wp-fs*1.2, "205", 33);
   s += dimV(0, -i.hP, -Wp+fs*1.6, F.n(i.hP,0), -50, "hP", i.hP);
   s += txt(0, hb+fs*2.2, `${two?"2× ":""}AKR205G · ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)}${two?" na každý":""} · ${two?"2× ":""}FBN II M${F.n(i.dK,0)}`, "middle", 0, fs*0.9, C.f);
