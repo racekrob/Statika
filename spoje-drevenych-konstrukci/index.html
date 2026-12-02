@@ -886,7 +886,7 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
       if (!fitDD(rr,n,a1) && !(rr===1&&n===1)) break;
       const FR = rr*g2Nef(i,r,nefTyp,n,a1)*r.Fvd, c={rady:rr,nRada:n,a1, tot:rr*n, FR, L:(n-1)*a1, H:(rr-1)*a2u};
       if (!maxi || FR>maxi.FR+1e-9 || (Math.abs(FR-maxi.FR)<=1e-9 && c.tot<maxi.tot)) maxi=c;
-      if (FR >= i.FEd){ const key=[c.tot, Math.max(c.L,c.H), c.rady, c.a1];
+      if (FR >= (i._FEdA||i.FEd)){ const key=[c.tot, Math.max(c.L,c.H), c.rady, c.a1];
         const better=(x,y)=>{ for(let k=0;k<x.length;k++){ if(x[k]<y[k]-1e-9) return true; if(x[k]>y[k]+1e-9) return false; } return false; };
         if (!best || better(key,best.key)) best={...c,key};
         break; } }
@@ -900,7 +900,7 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
     const search = (rFrom, rTo) => { let best=null;
       for (let rr=rFrom; rr<=rTo; rr++) for (const a1 of cands) for (let n=1;n<=60;n++){
         const nef=g2Nef(i,r,nefTyp,n,a1);
-        if (rr*nef*r.Fvd >= i.FEd){
+        if (rr*nef*r.Fvd >= (i._FEdA||i.FEd)){
           const c={rady:rr,nRada:n,a1, tot:rr*n, L:(n-1)*a1, H:(rr-1)*a2u};
           const key=[c.tot, Math.max(c.L,c.H), c.rady, c.a1];
           const better=(x,y)=>{ for(let k=0;k<x.length;k++){ if(x[k]<y[k]-1e-9) return true; if(x[k]>y[k]+1e-9) return false; } return false; };
@@ -3149,7 +3149,7 @@ function cepTah(i, r, M, MA, fca, sb, cb){
     {txt:`vrut v pásku: těžiště závitu od líců pásku ≥ a<sub>4,ct</sub> = ${tk(T22.a4)}`, val:`${n0(V.a4B)} ≥ ${dd(T22.a4)} mm`, ok:V.a4B>=T22.a4*d-1e-9},
     {txt:`vrut: výstup z čela pásku v ploše osazení, h<sub>B</sub> − t<sub>1</sub> cos β ≥ d (vzdálenosti tab. 11.22 se měří k těžišti závitu, viz výše)`, val:`${n0(V.dF)} ≥ ${F.n(d,0)} mm`, ok:V.dF>=d-1e-9},
     V.vedle ? {txt:`vruty v půdorysu vedle dlabu: (b<sub>B</sub> − b<sub>ten</sub>)/2 − e ≥ a<sub>4,ct</sub>`, val:`${n0(V.cPl)} ≥ ${dd(T22.a4)} mm`, ok:true}
-      : {txt:`vrut v rovině čepu – ve sloupu za koncem dlabu: těžiště závitu od konce dlabu podél vláken ≥ a<sub>3,ct</sub> = ${tk(T22.a3)}`, val:`${n0(V.a3A)} ≥ ${dd(T22.a3)} mm`, ok:V.a3A>=T22.a3*d-1e-9},
+      : {txt:`vrut v rovině čepu: vzdálenost od oválného dlabu se neposuzuje (Robert 2. 12.)`, val:`${V.a3A>=0 ? n0(V.a3A)+" mm od konce dlabu" : "vrut prochází oblastí dlabu"}`, ok:true},
     {txt:"vrut: závit ve sloupu l<sub>ef</sub> &gt; 0 (t<sub>2</sub> = L − t<sub>1</sub>)", val:`t<sub>2</sub> = ${n0(V.t2)} mm`, ok:V.lef>0},
   ];
   if (!(d>0 && L>0)) V.chyba = "Zadejte vrut (d, L).";
@@ -3532,7 +3532,7 @@ POSUDKY.push({
       h += `<div class="eq"><span>(F<sub>ax,Ed</sub>/F<sub>ax,Rd</sub>)<sup>p</sup> + (F<sub>v,Ed</sub>/F<sub>v,Rd</sub>)<sup>p</sup> = ${F.n(V.etaAx0,3)}<sup>${F.n(V.p,1)}</sup> + ${F.n(V.etaV0,3)}<sup>${F.n(V.p,1)}</sup> = ${F.n(V.etaAx,3)} ${V.etaAx<=1?"≤":"&gt;"} 1</span><span class="res">${F.n(V.etaAx*100,0)} %</span></div>`;
       { const T=V.T22, dd=k=>F.n(k*V.d,0);
         h += `<p class="note-p" style="margin-top:8px"><b>Rozmístění vrutů</b> – tab. 11.22, ${T.txt}: a<sub>2,ct</sub> = ${dd(T.a2)} mm, a<sub>3,ct</sub> = ${dd(T.a3)} mm, a<sub>4,ct</sub> = ${dd(T.a4)} mm (vzdálenosti těžiště závitové části l<sub>w</sub> v každém prvku). `+
-          (V.vedle ? `Vruty jsou v půdorysu vedle dlabu (osa ${F.n(V.cPl,0)} mm od stěny dlabu).` : `Vruty jsou v rovině čepu, proto jsou umístěny ve sloupu za koncem dlabu: osa vrutu na líci sloupu ${F.n(V.xm-V.xT2,0)} mm za koncem čepu, těžiště závitu ve sloupu ${F.n(V.a3A,0)} mm od konce dlabu podél vláken.`)+
+          (V.vedle ? `Vruty jsou v půdorysu vedle dlabu (osa ${F.n(V.cPl,0)} mm od stěny dlabu).` : `Vruty jsou v rovině čepu: osa vrutu na líci sloupu ${F.n(V.xm-V.xT2,0)} mm od konce čepu (vzdálenost od oválného dlabu se neposuzuje).`)+
           ` V pásku: těžiště závitu ${F.n(V.a3B,0)} mm od čela pásku podél vláken, ${F.n(V.a4B,0)} mm od líce.</p>`; }
       return h; }},
     {id:"stipani", nazev:"Štípání prvku A s dlabem (11.11.2(2), 11.6)", tisk:true, vysledek:true, html:({i,r})=>{ const s=r.stip;
@@ -4878,9 +4878,16 @@ function g2OsovaInterakce(i, r){
     h += `<div class="eq"><span>F<sub>ax,Ed</sub> = ${F.kN(A.FaxEd)} kN ${A.etaAx<=1?"≤":"&gt;"} F<sub>ax,Rd</sub> = n<sub>ef,ax</sub> F<sub>ax,d</sub> = ${F.n(A.nef,2)} · ${F.kN(A.Faxd)} = ${F.kN(A.FaxRd)} kN</span><span class="res">${F.n(A.etaAx*100,0)} %</span></div><div class="choice" style="margin-top:-2px">(11.20)</div>`;
     h += `<div class="eq"><span>F<sub>v,Ed</sub> = ${F.kN(A.FvEd)} kN, F<sub>v,Rd</sub> bez lanového efektu = ${F.kN(A.FvRd0)} kN</span><span class="res">${F.n(A.etaV*100,0)} %</span></div><div class="choice" style="margin-top:-2px">11.3.7(3): boční únosnost spoje bez příspěvku lanového efektu F<sub>rp</sub> (F<sub>D,k</sub> = ${F.kN(A.FD0)} kN na vrut)</div>`;
     h += F.eq("η",`(F<sub>ax,Ed</sub>/F<sub>ax,Rd</sub>)<sup>p</sup> + (F<sub>v,Ed</sub>/F<sub>v,Rd</sub>)<sup>p</sup>`,`${F.n(A.etaAx,3)}<sup>${F.n(A.p,1)}</sup> + ${F.n(A.etaV,3)}<sup>${F.n(A.p,1)}</sup>`,`${F.n(A.eta,3)} ${A.eta<=1?"≤":"&gt;"} 1`)+`<div class="choice" style="margin-top:-2px">(11.22), p = ${F.n(A.p,1)} podle tab. 11.11, způsob porušení ${A.mode}</div>`;
-    return h+`<p class="note-p"><b>Interakce: ${F.n(A.eta*100,0)} % ${F.pass(A.eta<=1+1e-9)}</b></p>`; }});
-  const orig=t.vypocet; t.vypocet=function(i){ const r=orig.call(this,i); if (r && i.sit===G2SIT[1] && isFinite(r.eta)){ try{
-      r.osova=g2OsovaInterakce(i, r); r.eta=Math.max(r.eta, r.osova.eta); r.ok = r.ok && r.osova.eta<=1+1e-9;
+    return h+`<p class="note-p"><b>Interakce: ${F.n(A.eta*100,0)} % ${F.pass(A.eta<=1+1e-9)}</b></p>`+(r.osaAuto?`<p class="note-p">Automatický návrh zvětšil kvůli interakci počet vrutů z ${r.osaAuto.n0} na ${r.osaAuto.n} ks (samotná boční síla by vyžadovala ${r.osaAuto.n0} ks).</p>`:""); }});
+  const orig=t.vypocet; t.vypocet=function(i){ let r=orig.call(this,i); if (r && i.sit===G2SIT[1] && isFinite(r.eta)){ try{
+      r.osova=g2OsovaInterakce(i, r);
+      if (i.navrh==="automaticky" && r.osova.eta>1+1e-9 && r.FRd>0){   /* Robert 2. 12.: návrh počtu vrutů i s interakcí (na stranu bezpečnou) */
+        const n0=(r.rady||1)*(r.nRada||1); let T=r.FRd, R=r;
+        for (let k=0; k<80 && R.osova.eta>1+1e-9; k++){ T = Math.max(T*1.02, R.FRd*1.0001);
+          const R2=orig.call(this,{...i, _FEdA:T}); if (!R2 || !(R2.FRd>0) || R2.nevejde) break;
+          R2.osova=g2OsovaInterakce(i, R2); R=R2; }
+        if (R!==r){ R.osaAuto={n0, n:(R.rady||1)*(R.nRada||1)}; r=R;
+          (r.kontroly=r.kontroly||[]).push(`Automatický návrh: kvůli interakci s osovou silou (11.22) zvětšen počet vrutů z ${r.osaAuto.n0} na ${r.osaAuto.n} ks.`); } } r.eta=Math.max(r.eta, r.osova.eta); r.ok = r.ok && r.osova.eta<=1+1e-9;
       if (r.souhrn) r.souhrn += ` · s F<sub>ax,Ed</sub> = ${F.kN(r.osova.FaxEd)} kN: interakce ${F.n(r.osova.eta*100,0)} %`;
     }catch(e){ r.kontroly=(r.kontroly||[]); r.kontroly.push("Osová síla: chyba výpočtu – "+e.message); } }
     return r; };
