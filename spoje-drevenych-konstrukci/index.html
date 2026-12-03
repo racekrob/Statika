@@ -6421,6 +6421,531 @@ function dxfExport(S){
 const DXF_TPL = {"t": "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1027\n  9\n$ACADMAINTVER\n 70\n105\n  9\n$DWGCODEPAGE\n  3\nANSI_1252\n  9\n$LASTSAVEDBY\n  1\nezdxf\n  9\n$REQUIREDVERSIONS\n160\n0\n  9\n$INSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$EXTMIN\n 10\n@@X0@@\n 20\n@@Y0@@\n 30\n1e+20\n  9\n$EXTMAX\n 10\n@@X1@@\n 20\n@@Y1@@\n 30\n-1e+20\n  9\n$LIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$LIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$ORTHOMODE\n 70\n0\n  9\n$REGENMODE\n 70\n1\n  9\n$FILLMODE\n 70\n1\n  9\n$QTEXTMODE\n 70\n0\n  9\n$MIRRTEXT\n 70\n1\n  9\n$LTSCALE\n 40\n1.0\n  9\n$ATTMODE\n 70\n1\n  9\n$TEXTSIZE\n 40\n2.5\n  9\n$TRACEWID\n 40\n1.0\n  9\n$TEXTSTYLE\n  7\npopis 1_50\n  9\n$CLAYER\n  8\n0\n  9\n$CELTYPE\n  6\nByLayer\n  9\n$CECOLOR\n 62\n256\n  9\n$CELTSCALE\n 40\n1.0\n  9\n$DISPSILH\n 70\n0\n  9\n$DIMSCALE\n 40\n1.0\n  9\n$DIMASZ\n 40\n2.5\n  9\n$DIMEXO\n 40\n0.625\n  9\n$DIMDLI\n 40\n3.75\n  9\n$DIMRND\n 40\n0.0\n  9\n$DIMDLE\n 40\n0.0\n  9\n$DIMEXE\n 40\n1.25\n  9\n$DIMTP\n 40\n0.0\n  9\n$DIMTM\n 40\n0.0\n  9\n$DIMTXT\n 40\n2.5\n  9\n$DIMCEN\n 40\n2.5\n  9\n$DIMTSZ\n 40\n0.0\n  9\n$DIMTOL\n 70\n0\n  9\n$DIMLIM\n 70\n0\n  9\n$DIMTIH\n 70\n0\n  9\n$DIMTOH\n 70\n0\n  9\n$DIMSE1\n 70\n0\n  9\n$DIMSE2\n 70\n0\n  9\n$DIMTAD\n 70\n1\n  9\n$DIMZIN\n 70\n8\n  9\n$DIMBLK\n  1\n\n  9\n$DIMASO\n 70\n1\n  9\n$DIMSHO\n 70\n1\n  9\n$DIMPOST\n  1\n\n  9\n$DIMAPOST\n  1\n\n  9\n$DIMALT\n 70\n0\n  9\n$DIMALTD\n 70\n3\n  9\n$DIMALTF\n 40\n0.03937007874\n  9\n$DIMLFAC\n 40\n1.0\n  9\n$DIMTOFL\n 70\n1\n  9\n$DIMTVP\n 40\n0.0\n  9\n$DIMTIX\n 70\n0\n  9\n$DIMSOXD\n 70\n0\n  9\n$DIMSAH\n 70\n0\n  9\n$DIMBLK1\n  1\n\n  9\n$DIMBLK2\n  1\n\n  9\n$DIMSTYLE\n  2\n1_10\n  9\n$DIMCLRD\n 70\n0\n  9\n$DIMCLRE\n 70\n0\n  9\n$DIMCLRT\n 70\n0\n  9\n$DIMTFAC\n 40\n1.0\n  9\n$DIMGAP\n 40\n0.625\n  9\n$DIMJUST\n 70\n0\n  9\n$DIMSD1\n 70\n0\n  9\n$DIMSD2\n 70\n0\n  9\n$DIMTOLJ\n 70\n0\n  9\n$DIMTZIN\n 70\n8\n  9\n$DIMALTZ\n 70\n0\n  9\n$DIMALTTZ\n 70\n0\n  9\n$DIMUPT\n 70\n0\n  9\n$DIMDEC\n 70\n2\n  9\n$DIMTDEC\n 70\n2\n  9\n$DIMALTU\n 70\n2\n  9\n$DIMALTTD\n 70\n3\n  9\n$DIMTXSTY\n  7\nT50 d\n  9\n$DIMAUNIT\n 70\n0\n  9\n$DIMADEC\n 70\n0\n  9\n$DIMALTRND\n 40\n0.0\n  9\n$DIMAZIN\n 70\n0\n  9\n$DIMDSEP\n 70\n44\n  9\n$DIMATFIT\n 70\n3\n  9\n$DIMFRAC\n 70\n0\n  9\n$DIMLDRBLK\n  1\n\n  9\n$DIMLUNIT\n 70\n2\n  9\n$DIMLWD\n 70\n-2\n  9\n$DIMLWE\n 70\n-2\n  9\n$DIMTMOVE\n 70\n0\n  9\n$DIMFXL\n 40\n1.0\n  9\n$DIMFXLON\n 70\n0\n  9\n$DIMJOGANG\n 40\n0.785398163397\n  9\n$DIMTFILL\n 70\n0\n  9\n$DIMTFILLCLR\n 70\n0\n  9\n$DIMARCSYM\n 70\n0\n  9\n$DIMLTYPE\n  6\n\n  9\n$DIMLTEX1\n  6\n\n  9\n$DIMLTEX2\n  6\n\n  9\n$DIMTXTDIRECTION\n 70\n0\n  9\n$LUNITS\n 70\n2\n  9\n$LUPREC\n 70\n4\n  9\n$SKETCHINC\n 40\n1.0\n  9\n$FILLETRAD\n 40\n10.0\n  9\n$AUNITS\n 70\n0\n  9\n$AUPREC\n 70\n2\n  9\n$MENU\n  1\n.\n  9\n$ELEVATION\n 40\n0.0\n  9\n$PELEVATION\n 40\n0.0\n  9\n$THICKNESS\n 40\n0.0\n  9\n$LIMCHECK\n 70\n0\n  9\n$CHAMFERA\n 40\n0.0\n  9\n$CHAMFERB\n 40\n0.0\n  9\n$CHAMFERC\n 40\n0.0\n  9\n$CHAMFERD\n 40\n0.0\n  9\n$SKPOLY\n 70\n0\n  9\n$TDCREATE\n 40\n2461378.2156828702\n  9\n$TDUCREATE\n 40\n2458532.153996898\n  9\n$TDUPDATE\n 40\n2461378.2156828702\n  9\n$TDUUPDATE\n 40\n2458532.1544311\n  9\n$TDINDWG\n 40\n0.0\n  9\n$TDUSRTIMER\n 40\n0.0\n  9\n$USRTIMER\n 70\n1\n  9\n$ANGBASE\n 50\n0.0\n  9\n$ANGDIR\n 70\n0\n  9\n$PDMODE\n 70\n0\n  9\n$PDSIZE\n 40\n0.0\n  9\n$PLINEWID\n 40\n0.0\n  9\n$SPLFRAME\n 70\n0\n  9\n$SPLINETYPE\n 70\n6\n  9\n$SPLINESEGS\n 70\n8\n  9\n$HANDSEED\n  5\n@@SEED@@\n  9\n$SURFTAB1\n 70\n6\n  9\n$SURFTAB2\n 70\n6\n  9\n$SURFTYPE\n 70\n6\n  9\n$SURFU\n 70\n6\n  9\n$SURFV\n 70\n6\n  9\n$UCSBASE\n  2\n\n  9\n$UCSNAME\n  2\n\n  9\n$UCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$UCSORTHOREF\n  2\n\n  9\n$UCSORTHOVIEW\n 70\n0\n  9\n$UCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSBASE\n  2\n\n  9\n$PUCSNAME\n  2\n\n  9\n$PUCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$PUCSORTHOREF\n  2\n\n  9\n$PUCSORTHOVIEW\n 70\n0\n  9\n$PUCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$USERI1\n 70\n0\n  9\n$USERI2\n 70\n0\n  9\n$USERI3\n 70\n0\n  9\n$USERI4\n 70\n0\n  9\n$USERI5\n 70\n0\n  9\n$USERR1\n 40\n0.0\n  9\n$USERR2\n 40\n0.0\n  9\n$USERR3\n 40\n0.0\n  9\n$USERR4\n 40\n0.0\n  9\n$USERR5\n 40\n0.0\n  9\n$WORLDVIEW\n 70\n1\n  9\n$SHADEDGE\n 70\n3\n  9\n$SHADEDIF\n 70\n70\n  9\n$TILEMODE\n 70\n1\n  9\n$MAXACTVP\n 70\n64\n  9\n$PINSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PLIMCHECK\n 70\n0\n  9\n$PEXTMIN\n 10\n1e+20\n 20\n1e+20\n 30\n1e+20\n  9\n$PEXTMAX\n 10\n-1e+20\n 20\n-1e+20\n 30\n-1e+20\n  9\n$PLIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$PLIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$UNITMODE\n 70\n0\n  9\n$VISRETAIN\n 70\n1\n  9\n$PLINEGEN\n 70\n0\n  9\n$PSLTSCALE\n 70\n1\n  9\n$TREEDEPTH\n 70\n3020\n  9\n$CMLSTYLE\n  2\nStandard\n  9\n$CMLJUST\n 70\n0\n  9\n$CMLSCALE\n 40\n20.0\n  9\n$PROXYGRAPHICS\n 70\n1\n  9\n$MEASUREMENT\n 70\n1\n  9\n$CELWEIGHT\n370\n-1\n  9\n$ENDCAPS\n280\n0\n  9\n$JOINSTYLE\n280\n0\n  9\n$LWDISPLAY\n290\n0\n  9\n$INSUNITS\n 70\n4\n  9\n$HYPERLINKBASE\n  1\n\n  9\n$STYLESHEET\n  1\n\n  9\n$XEDIT\n290\n1\n  9\n$CEPSNTYPE\n380\n0\n  9\n$PSTYLEMODE\n290\n1\n  9\n$FINGERPRINTGUID\n  2\n{DD90713B-428F-4B16-B7CC-8856FF38D54B}\n  9\n$VERSIONGUID\n  2\n{4C066009-B7F2-476D-8956-6054AA50B372}\n  9\n$EXTNAMES\n290\n1\n  9\n$PSVPSCALE\n 40\n0.0\n  9\n$OLESTARTUP\n290\n0\n  9\n$SORTENTS\n280\n127\n  9\n$INDEXCTL\n280\n0\n  9\n$HIDETEXT\n280\n1\n  9\n$XCLIPFRAME\n280\n1\n  9\n$HALOGAP\n280\n0\n  9\n$OBSCOLOR\n 70\n257\n  9\n$OBSLTYPE\n280\n0\n  9\n$INTERSECTIONDISPLAY\n280\n0\n  9\n$INTERSECTIONCOLOR\n 70\n257\n  9\n$DIMASSOC\n280\n2\n  9\n$PROJECTNAME\n  1\n\n  9\n$CAMERADISPLAY\n290\n0\n  9\n$LENSLENGTH\n 40\n50.0\n  9\n$CAMERAHEIGHT\n 40\n0.0\n  9\n$STEPSPERSEC\n 40\n24.0\n  9\n$STEPSIZE\n 40\n100.0\n  9\n$3DDWFPREC\n 40\n2.0\n  9\n$PSOLWIDTH\n 40\n0.005\n  9\n$PSOLHEIGHT\n 40\n0.08\n  9\n$LOFTANG1\n 40\n1.570796326795\n  9\n$LOFTANG2\n 40\n1.570796326795\n  9\n$LOFTMAG1\n 40\n0.0\n  9\n$LOFTMAG2\n 40\n0.0\n  9\n$LOFTPARAM\n 70\n7\n  9\n$LOFTNORMALS\n280\n1\n  9\n$LATITUDE\n 40\n37.795\n  9\n$LONGITUDE\n 40\n-122.394\n  9\n$NORTHDIRECTION\n 40\n0.0\n  9\n$TIMEZONE\n 70\n-8000\n  9\n$LIGHTGLYPHDISPLAY\n280\n1\n  9\n$TILEMODELIGHTSYNCH\n280\n1\n  9\n$CMATERIAL\n347\n20\n  9\n$SOLIDHIST\n280\n0\n  9\n$SHOWHIST\n280\n1\n  9\n$DWFFRAME\n280\n2\n  9\n$DGNFRAME\n280\n2\n  9\n$REALWORLDSCALE\n290\n1\n  9\n$INTERFERECOLOR\n 62\n256\n  9\n$CSHADOW\n280\n0\n  9\n$SHADOWPLANELOCATION\n 40\n0.0\n  0\nENDSEC\n  0\nSECTION\n  2\nCLASSES\n  0\nCLASS\n  1\nACDBDICTIONARYWDFLT\n  2\nAcDbDictionaryWithDefault\n  3\nObjectDBX Classes\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nSUN\n  2\nAcDbSun\n  3\nSCENEOE\n 90\n1153\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nVISUALSTYLE\n  2\nAcDbVisualStyle\n  3\nObjectDBX Classes\n 90\n4095\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nMATERIAL\n  2\nAcDbMaterial\n  3\nObjectDBX Classes\n 90\n1153\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nSCALE\n  2\nAcDbScale\n  3\nObjectDBX Classes\n 90\n1153\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nTABLESTYLE\n  2\nAcDbTableStyle\n  3\nObjectDBX Classes\n 90\n4095\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nMLEADERSTYLE\n  2\nAcDbMLeaderStyle\n  3\nACDB_MLEADERSTYLE_CLASS\n 90\n4095\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nDICTIONARYVAR\n  2\nAcDbDictionaryVar\n  3\nObjectDBX Classes\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nCELLSTYLEMAP\n  2\nAcDbCellStyleMap\n  3\nObjectDBX Classes\n 90\n1152\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nMENTALRAYRENDERSETTINGS\n  2\nAcDbMentalRayRenderSettings\n  3\nSCENEOE\n 90\n1024\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBDETAILVIEWSTYLE\n  2\nAcDbDetailViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBSECTIONVIEWSTYLE\n  2\nAcDbSectionViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nRASTERVARIABLES\n  2\nAcDbRasterVariables\n  3\nISM\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBPLACEHOLDER\n  2\nAcDbPlaceHolder\n  3\nObjectDBX Classes\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nLAYOUT\n  2\nAcDbLayout\n  3\nObjectDBX Classes\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nENDSEC\n  0\nSECTION\n  2\nTABLES\n  0\nTABLE\n  2\nVPORT\n  5\n8\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n  0\nVPORT\n  5\n23\n330\n8\n100\nAcDbSymbolTableRecord\n100\nAcDbViewportTableRecord\n  2\n*Active\n 70\n0\n 10\n0.0\n 20\n0.0\n 11\n1.0\n 21\n1.0\n 12\n0.0\n 22\n0.0\n 13\n0.0\n 23\n0.0\n 14\n0.5\n 24\n0.5\n 15\n0.5\n 25\n0.5\n 16\n0.0\n 26\n0.0\n 36\n1.0\n 17\n0.0\n 27\n0.0\n 37\n0.0\n 40\n1000.0\n 41\n1.34\n 42\n50.0\n 43\n0.0\n 44\n0.0\n 50\n0.0\n 51\n0.0\n 71\n0\n 72\n1000\n 73\n1\n 74\n3\n 75\n0\n 76\n0\n 77\n0\n 78\n0\n281\n0\n 65\n0\n146\n0.0\n  0\nENDTAB\n  0\nTABLE\n  2\nLTYPE\n  5\n2\n330\n0\n100\nAcDbSymbolTable\n 70\n21\n  0\nLTYPE\n  5\n24\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByBlock\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n25\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByLayer\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n26\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nContinuous\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n2F\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nCENTER\n 70\n0\n  3\nCenter ____ _ ____ _ ____ _ ____ _ ____ _ ____\n 72\n65\n 73\n4\n 40\n5.08\n 49\n3.175\n 74\n0\n 49\n-0.635\n 74\n0\n 49\n0.635\n 74\n0\n 49\n-0.635\n 74\n0\n  0\nLTYPE\n  5\n30\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nCENTERX2\n 70\n0\n  3\nCenter (2x) ________  __  ________  __  ________\n 72\n65\n 73\n4\n 40\n8.89\n 49\n6.35\n 74\n0\n 49\n-0.635\n 74\n0\n 49\n1.27\n 74\n0\n 49\n-0.635\n 74\n0\n  0\nLTYPE\n  5\n31\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nCENTER2\n 70\n0\n  3\nCenter (.5x) ____ _ ____ _ ____ _ ____ _ ____\n 72\n65\n 73\n4\n 40\n2.54\n 49\n1.587\n 74\n0\n 49\n-0.318\n 74\n0\n 49\n0.318\n 74\n0\n 49\n-0.318\n 74\n0\n  0\nLTYPE\n  5\n32\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDASHED\n 70\n0\n  3\nDashed __ __ __ __ __ __ __ __ __ __ __ __ __ _\n 72\n65\n 73\n2\n 40\n1.524\n 49\n1.27\n 74\n0\n 49\n-0.254\n 74\n0\n  0\nLTYPE\n  5\n33\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDASHEDX2\n 70\n0\n  3\nDashed (2x) ____  ____  ____  ____  ____  ____\n 72\n65\n 73\n2\n 40\n3.048\n 49\n2.54\n 74\n0\n 49\n-0.508\n 74\n0\n  0\nLTYPE\n  5\n34\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDASHED2\n 70\n0\n  3\nDashed (.5x) _ _ _ _ _ _ _ _ _ _ _ _ _ _\n 72\n65\n 73\n2\n 40\n0.762\n 49\n0.635\n 74\n0\n 49\n-0.127\n 74\n0\n  0\nLTYPE\n  5\n35\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nPHANTOM\n 70\n0\n  3\nPhantom ______  __  __  ______  __  __  ______\n 72\n65\n 73\n6\n 40\n6.35\n 49\n3.175\n 74\n0\n 49\n-0.635\n 74\n0\n 49\n0.635\n 74\n0\n 49\n-0.635\n 74\n0\n 49\n0.635\n 74\n0\n 49\n-0.635\n 74\n0\n  0\nLTYPE\n  5\n36\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nPHANTOMX2\n 70\n0\n  3\nPhantom (2x)____________    ____    ____    ____________\n 72\n65\n 73\n6\n 40\n10.795\n 49\n6.35\n 74\n0\n 49\n-0.635\n 74\n0\n 49\n1.27\n 74\n0\n 49\n-0.635\n 74\n0\n 49\n1.27\n 74\n0\n 49\n-0.635\n 74\n0\n  0\nLTYPE\n  5\n37\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nPHANTOM2\n 70\n0\n  3\nPhantom (.5x) ___ _ _ ___ _ _ ___ _ _ ___ _ _ ___\n 72\n65\n 73\n6\n 40\n3.175\n 49\n1.587\n 74\n0\n 49\n-0.318\n 74\n0\n 49\n0.318\n 74\n0\n 49\n-0.318\n 74\n0\n 49\n0.318\n 74\n0\n 49\n-0.318\n 74\n0\n  0\nLTYPE\n  5\n38\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDASHDOT\n 70\n0\n  3\nDash dot __ . __ . __ . __ . __ . __ . __ . __\n 72\n65\n 73\n4\n 40\n3.556\n 49\n2.54\n 74\n0\n 49\n-0.508\n 74\n0\n 49\n0.0\n 74\n0\n 49\n-0.508\n 74\n0\n  0\nLTYPE\n  5\n39\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDASHDOTX2\n 70\n0\n  3\nDash dot (2x) ____  .  ____  .  ____  .  ____\n 72\n65\n 73\n4\n 40\n6.096\n 49\n5.08\n 74\n0\n 49\n-0.508\n 74\n0\n 49\n0.0\n 74\n0\n 49\n-0.508\n 74\n0\n  0\nLTYPE\n  5\n3A\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDASHDOT2\n 70\n0\n  3\nDash dot (.5x) _ . _ . _ . _ . _ . _ . _ . _\n 72\n65\n 73\n4\n 40\n1.778\n 49\n1.27\n 74\n0\n 49\n-0.254\n 74\n0\n 49\n0.0\n 74\n0\n 49\n-0.254\n 74\n0\n  0\nLTYPE\n  5\n3B\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDOT\n 70\n0\n  3\nDot .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .\n 72\n65\n 73\n2\n 40\n0.508\n 49\n0.0\n 74\n0\n 49\n-0.508\n 74\n0\n  0\nLTYPE\n  5\n3C\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDOTX2\n 70\n0\n  3\nDot (2x) .    .    .    .    .    .    .    . \n 72\n65\n 73\n2\n 40\n1.016\n 49\n0.0\n 74\n0\n 49\n-1.016\n 74\n0\n  0\nLTYPE\n  5\n3D\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDOT2\n 70\n0\n  3\nDot (.5) . . . . . . . . . . . . . . . . . . . \n 72\n65\n 73\n2\n 40\n0.254\n 49\n0.0\n 74\n0\n 49\n-0.254\n 74\n0\n  0\nLTYPE\n  5\n3E\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDIVIDE\n 70\n0\n  3\nDivide __ . . __ . . __ . . __ . . __ . . __\n 72\n65\n 73\n6\n 40\n4.064\n 49\n2.54\n 74\n0\n 49\n-0.508\n 74\n0\n 49\n0.0\n 74\n0\n 49\n-0.508\n 74\n0\n 49\n0.0\n 74\n0\n 49\n-0.508\n 74\n0\n  0\nLTYPE\n  5\n3F\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDIVIDEX2\n 70\n0\n  3\nDivide (2x) ____  . .  ____  . .  ____  . .  ____\n 72\n65\n 73\n6\n 40\n6.604\n 49\n5.08\n 74\n0\n 49\n-0.508\n 74\n0\n 49\n0.0\n 74\n0\n 49\n-0.508\n 74\n0\n 49\n0.0\n 74\n0\n 49\n-0.508\n 74\n0\n  0\nLTYPE\n  5\n40\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nDIVIDE2\n 70\n0\n  3\nDivide(.5x) _ . _ . _ . _ . _ . _ . _ . _\n 72\n65\n 73\n6\n 40\n2.032\n 49\n1.27\n 74\n0\n 49\n-0.254\n 74\n0\n 49\n0.0\n 74\n0\n 49\n-0.254\n 74\n0\n 49\n0.0\n 74\n0\n 49\n-0.254\n 74\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nLAYER\n  5\n1\n330\n0\n100\nAcDbSymbolTable\n 70\n12\n  0\nLAYER\n  5\n27\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\n0\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n28\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nDefpoints\n 70\n0\n 62\n7\n  6\nContinuous\n290\n0\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n41\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nkoty\n 70\n0\n 62\n5\n  6\nContinuous\n370\n9\n390\n13\n347\n21\n  0\nLAYER\n  5\n42\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\npopisy\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n43\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nOCEL\n 70\n0\n 62\n1\n  6\nContinuous\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n44\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nDREVO\n 70\n0\n 62\n30\n  6\nContinuous\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n45\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nDREVO_VLAKNA\n 70\n0\n 62\n9\n  6\nDASHED\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n46\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nDESKY\n 70\n0\n 62\n8\n  6\nContinuous\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n47\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nBETON\n 70\n0\n 62\n8\n  6\nContinuous\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n48\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nSKRYTE\n 70\n0\n 62\n8\n  6\nDASHED\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n49\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nSPOJOVACI_PROSTREDKY\n 70\n0\n 62\n6\n  6\nContinuous\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n4A\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nOBRYS\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n347\n21\n  0\nENDTAB\n  0\nTABLE\n  2\nSTYLE\n  5\n5\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nSTYLE\n  5\n29\n330\n5\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n  2\nStandard\n 70\n0\n 40\n0.0\n 41\n1.0\n 50\n0.0\n 71\n0\n 42\n2.5\n  3\ntxt\n  4\n\n  0\nSTYLE\n  5\n4B\n330\n5\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n  2\nT50 d\n 70\n0\n 40\n0.0\n 41\n0.75\n 50\n0.0\n 71\n0\n 42\n2.5\n  3\nromans.shx\n  4\n\n  0\nSTYLE\n  5\n4C\n330\n5\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n  2\npopis 1_50\n 70\n0\n 40\n0.0\n 41\n1.0\n 50\n0.0\n 71\n0\n 42\n2.5\n  3\narial.ttf\n  4\n\n  0\nENDTAB\n  0\nTABLE\n  2\nVIEW\n  5\n7\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nUCS\n  5\n6\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nAPPID\n  5\n3\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nAPPID\n  5\n2A\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nACAD\n 70\n0\n  0\nAPPID\n  5\n4E\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nHATCHBACKGROUNDCOLOR\n 70\n0\n  0\nAPPID\n  5\n4F\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nEZDXF\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nDIMSTYLE\n  5\n4\n330\n0\n100\nAcDbSymbolTable\n 70\n2\n100\nAcDbDimStyleTable\n  0\nDIMSTYLE\n105\n2B\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbDimStyleTableRecord\n  2\nStandard\n 70\n0\n 40\n1.0\n 41\n2.5\n 42\n0.625\n 43\n3.75\n 44\n1.25\n 45\n0.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n2.5\n140\n2.5\n141\n2.5\n142\n0.0\n143\n0.03937007874\n144\n1.0\n145\n0.0\n146\n1.0\n147\n0.625\n148\n0.0\n 69\n0\n 70\n0\n 71\n0\n 72\n0\n 73\n0\n 74\n0\n 75\n0\n 76\n0\n 77\n1\n 78\n8\n 79\n3\n170\n0\n171\n3\n172\n1\n173\n0\n174\n0\n175\n0\n176\n0\n177\n0\n178\n0\n179\n2\n271\n2\n272\n2\n273\n2\n274\n3\n275\n0\n276\n0\n277\n2\n278\n44\n279\n0\n280\n0\n281\n0\n282\n0\n283\n0\n284\n8\n285\n0\n286\n0\n288\n0\n289\n3\n290\n0\n371\n-2\n372\n-2\n  0\nDIMSTYLE\n105\n4D\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbDimStyleTableRecord\n  2\n1_10\n 70\n0\n 40\n1.0\n 41\n@@TSZ@@\n 42\n@@EXO@@\n 43\n@@DLI@@\n 44\n@@EXE@@\n 45\n0.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n2.5\n140\n@@TXT@@\n141\n2.5\n142\n@@TSZ@@\n143\n0.03937007874\n144\n@@LFAC@@\n145\n0.0\n146\n1.0\n147\n@@GAP@@\n148\n0.0\n 69\n0\n 70\n0\n 71\n0\n 72\n0\n 73\n0\n 74\n0\n 75\n0\n 76\n0\n 77\n1\n 78\n8\n 79\n3\n170\n0\n171\n3\n172\n1\n173\n0\n174\n0\n175\n0\n176\n256\n177\n256\n178\n256\n179\n2\n271\n0\n272\n2\n273\n2\n274\n3\n275\n0\n276\n0\n277\n2\n278\n44\n279\n0\n280\n0\n281\n0\n282\n0\n283\n0\n284\n8\n285\n0\n286\n0\n288\n0\n289\n3\n290\n0\n340\n4B\n371\n9\n372\n9\n  0\nENDTAB\n  0\nTABLE\n  2\nBLOCK_RECORD\n  5\n9\n330\n0\n100\nAcDbSymbolTable\n 70\n2\n  0\nBLOCK_RECORD\n  5\n17\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Model_Space\n340\n1A\n 70\n0\n280\n1\n281\n0\n  0\nBLOCK_RECORD\n  5\n1B\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Paper_Space\n340\n1E\n 70\n0\n280\n1\n281\n0\n@@BR@@  0\nENDTAB\n  0\nENDSEC\n  0\nSECTION\n  2\nBLOCKS\n  0\nBLOCK\n  5\n18\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Model_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Model_Space\n  1\n\n  0\nENDBLK\n  5\n19\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n  0\nBLOCK\n  5\n1C\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Paper_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Paper_Space\n  1\n\n  0\nENDBLK\n  5\n1D\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n@@BLK@@  0\nENDSEC\n  0\nSECTION\n  2\nENTITIES\n@@ENT@@  0\nENDSEC\n  0\nSECTION\n  2\nOBJECTS\n  0\nDICTIONARY\n  5\nA\n330\n0\n100\nAcDbDictionary\n281\n1\n  3\nACAD_COLOR\n350\nB\n  3\nACAD_GROUP\n350\nC\n  3\nACAD_LAYOUT\n350\nD\n  3\nACAD_MATERIAL\n350\nE\n  3\nACAD_MLEADERSTYLE\n350\nF\n  3\nACAD_MLINESTYLE\n350\n10\n  3\nACAD_PLOTSETTINGS\n350\n11\n  3\nACAD_PLOTSTYLENAME\n350\n12\n  3\nACAD_SCALELIST\n350\n14\n  3\nACAD_TABLESTYLE\n350\n15\n  3\nACAD_VISUALSTYLE\n350\n16\n  3\nEZDXF_META\n350\n2D\n  0\nDICTIONARY\n  5\nB\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nC\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nD\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nModel\n350\n1A\n  3\nLayout1\n350\n1E\n  0\nDICTIONARY\n  5\nE\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nByBlock\n350\n1F\n  3\nByLayer\n350\n20\n  3\nGlobal\n350\n21\n  0\nDICTIONARY\n  5\nF\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n2C\n  0\nDICTIONARY\n  5\n10\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n22\n  0\nDICTIONARY\n  5\n11\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nACDBDICTIONARYWDFLT\n  5\n12\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nNormal\n350\n13\n100\nAcDbDictionaryWithDefault\n340\n13\n  0\nACDBPLACEHOLDER\n  5\n13\n330\n12\n  0\nDICTIONARY\n  5\n14\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n15\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n16\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nLAYOUT\n  5\n1A\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n1024\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nModel\n 70\n1\n 71\n0\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n17\n  0\nLAYOUT\n  5\n1E\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n0\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nLayout1\n 70\n1\n 71\n1\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n1B\n  0\nMATERIAL\n  5\n1F\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByBlock\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n20\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByLayer\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n21\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nGlobal\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMLINESTYLE\n  5\n22\n102\n{ACAD_REACTORS\n330\n10\n102\n}\n330\n10\n100\nAcDbMlineStyle\n  2\nStandard\n 70\n0\n  3\n\n 62\n256\n 51\n90.0\n 52\n90.0\n 71\n2\n 49\n0.5\n 62\n256\n  6\nBYLAYER\n 49\n-0.5\n 62\n256\n  6\nBYLAYER\n  0\nMLEADERSTYLE\n  5\n2C\n102\n{ACAD_REACTORS\n330\nF\n102\n}\n330\nF\n100\nAcDbMLeaderStyle\n179\n2\n170\n2\n171\n1\n172\n0\n 90\n2\n 40\n0.0\n 41\n0.0\n173\n1\n 91\n-1056964608\n 92\n-2\n290\n1\n 42\n2.0\n291\n1\n 43\n8.0\n  3\nStandard\n 44\n4.0\n300\n\n342\n29\n174\n1\n175\n1\n176\n0\n178\n1\n 93\n-1056964608\n 45\n4.0\n292\n0\n297\n0\n 46\n4.0\n 94\n-1056964608\n 47\n1.0\n 49\n1.0\n140\n1.0\n294\n1\n141\n0.0\n177\n0\n142\n1.0\n295\n0\n296\n0\n143\n3.75\n271\n0\n272\n9\n273\n9\n  0\nDICTIONARY\n  5\n2D\n330\nA\n100\nAcDbDictionary\n280\n1\n281\n1\n  3\nCREATED_BY_EZDXF\n350\n2E\n  3\nWRITTEN_BY_EZDXF\n350\n50\n  0\nDICTIONARYVAR\n  5\n2E\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.5 @ 2026-12-03T05:10:35.014082+00:00\n  0\nDICTIONARYVAR\n  5\n50\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.5 @ 2026-12-03T05:10:35.015633+00:00\n  0\nENDSEC\n  0\nEOF\n", "msp": "17", "brt": "9", "seed": 81};
 const DXF_DIM = {tsz:0.7, exo:1.0, exe:0.6, gap:0.35};   /* poměry k výšce textu kóty (výkres Atria: 70, 100, 60, 35 při textu 100) */
 
+/* ============ Atrium 2.NP – kotevní body K–N (Robert 3. 12.) a bod J (1.NP) ============
+   Strop 2.NP je dřevěný: deska podlahy t_D (22 mm) na stropnici / výměně (min. 80–100/220). Dolní práh 2.NP 100 mm.
+   K = krajní tahová kotva obvodové stěny (AKR205G na lati předstěny, HBS PLATE do stropu)
+   L = střední smyková kotva obvodové stěny (Simpson ABCLT210 na vložce předstěny, hřebíky do stropu)
+   M = krajní tahová kotva vnitřní stěny (AKR205G v otvoru Fermacellu přímo na sloupku, HBS PLATE do stropu)
+   N = střední smyková kotva vnitřní stěny (ABCLT210 v otvoru Fermacellu přímo na prahu, hřebíky do stropu)
+   ABCLT210 podle DXF Simpson (bloky ABCLT210-Front/Left/Top): 210 × 68,6 × 68,6, t = 3 mm, otvory Ø5 v rastru 24/12 mm,
+   2 otvory Ø14 v každém rameni. y otvoru = vzdálenost od líce dřeva (svislé rameno: výška nad deskou podlahy). */
+const ABC_GEO = (()=>{ const c=[];
+  [14.5,38.5,62.5].forEach(y=>{ for (let x=-96; x<=96; x+=24) c.push({x, y, r:2.5}); });
+  [26.5,50.5].forEach(y=>{ for (let x=-84; x<=84; x+=24) c.push({x, y, r:(y===26.5 && Math.abs(x)===60) ? 7 : 2.5}); });
+  return {c, L:210, H:68.6, t:3}; })();
+const ABC_HREB = ABC_GEO.c.filter(q=>q.r<=2.8);
+const AT2_SKUP = "Atrium – kotevní body stěn 2.NP";
+function at2Kat(d, L){ return VRUTY.find(v=>v.rada==="HBS PLATE" && Math.abs(v.d-d)<1e-6 && v.L===Math.round(L)) || null; }
+
+/* vrut HBS PLATE do stropnice – osové namáhání (vytažení, ETA-11/0030: F_ax,k = k_ax f_ax,k d l_ef (ρ_k/350)^0,8, ε = 90° → k_ax = 1) */
+function at2StropVrut(i, r){
+  const S = r.S = {kat:at2Kat(i.dS, i.LS)};
+  S.E = VRUTY_ETA[`HBS PLATE|${Math.round(i.dS)}`] || {fax:11.7, ftens:0};
+  S.t = i.LS - i.td - i.tD;
+  S.b = S.kat ? S.kat.b : S.t;
+  S.lthr = Math.max(0, Math.min(S.b, S.t)); S.lef = Math.max(S.lthr - i.dS, 0);
+  S.kmod = (KMOD_TAB[i.tp]||KMOD_TAB["1"])[i.ztz];
+  S.Faxk = S.E.fax*i.dS*S.lef*(i.rho/350)**0.8/1000;
+  S.Faxd = S.kmod*S.Faxk/i.gM;
+  S.Ftk = (S.E.ftens||0)/1000; S.Ftd = S.Ftk>0 ? S.Ftk/i.gM : Infinity;
+  S.NRd = Math.min(S.Faxd, S.Ftd);
+  S.rozh = S.NRd===S.Faxd ? "vytažení závitu ze stropnice" : "tah oceli vrutu";
+  if (!S.kat) r.kontroly.push(`Vrut HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)} není v katalogu Rothoblaas (Ø10: 80–180, Ø12: 100–200 mm) – délka závitu b = délka ve stropnici.`);
+  if (S.t > i.hB - 10) r.kontroly.push(`Vrut ${F.n(i.dS,0)} × ${F.n(i.LS,0)} zasahuje ${F.n(S.t,0)} mm do stropnice výšky ${F.n(i.hB,0)} mm – hrot má zůstat aspoň 10 mm nad spodním lícem.`);
+  if (i.eS < 4*i.dS - 1e-9) r.kontroly.push(`Osa vrutu je ${F.n(i.eS,0)} mm od hrany stropnice &lt; 4d = ${F.n(4*i.dS,0)} mm (a<sub>2,CG</sub>, ETA-11/0030) – stropnice musí být širší nebo posunutá.`);
+  if (i.dS > 12.5) r.kontroly.push("Otvor Ø13,5 v patce AKR205G připouští vrut nejvýše Ø12.");
+  r.FtRdK1 = S.NRd/i.kNt;
+}
+
+/* ============ K, M – tahová kotva AKR205G do stropu ============ */
+function at2TahVypocet(i, P){
+  const r = {kontroly:[], P};
+  const C = {mat:i.mat, rho:i.rho, tp:i.tp, ztz:i.ztz, gM:i.gM, navrh:"ručně", rady:1, nRada:1, a1:45};
+  r.nU = P.vnitrni ? Math.max(1, Math.round(i.nU)) : 1;
+  r.pres = P.vnitrni && String(i.pod||"").startsWith("přes");
+  r.a1 = 0.7*10*i.dh; r.a2 = 0.7*5*i.dh; r.a3 = 15*i.dh; r.a4 = 5*i.dh;
+  if (P.vnitrni){
+    if (r.pres){ r.t1h = Math.max(i.Lh - i.td - i.ti, 0);
+      r.h = kbSub("g2-mezivrstva-ocel-drevo", {...C, druh:"hřebík", d:i.dh, L:i.Lh, td:i.td, ti:i.ti, t1:r.t1h, mezi:i.mezi, rhoi:i.rhoi,
+              spoj:"nespojená s dřevem (F.4.3.1)", alfa:0, FEk:1, red:"ne"}); }
+    else { r.t1h = Math.min(i.Lh - i.td, i.hS);
+      r.h = kbSub("g2-hrebik-ocel-drevo-1s", {...C, druh:i.druhH, katalog:"vlastní rozměr", d:i.dh, td:i.td, t1:r.t1h, h:i.bS, b:i.hS,
+              sila:"výslednice F a úhel α", FEk:1, alfa:0, NEk:1, VEk:0, red:"ne"}); }
+    r.yMin = i.hP + r.a3; r.bW = i.bS;
+    if (r.t1h < 8*i.dh) r.kontroly.push(`Hloubka vniku hřebíku do sloupku ${F.n(r.t1h,1)} mm &lt; 8d.`);
+    if (r.nU>1 && 2*(i.Lh - i.td) > i.hS - 1e-9 && !r.pres) r.kontroly.push(`U oboustranné kotvy se hřebíky z obou stran míjejí v sloupku hloubky ${F.n(i.hS,0)} mm (2 × ${F.n(i.Lh-i.td,0)} mm) – otvory úhelníků jsou proti sobě, zvažte kratší hřebíky.`);
+  } else {
+    r.t1h = Math.min(i.Lh - i.td, i.tL);
+    r.h = kbSub("g2-hrebik-ocel-drevo-1s", {...C, druh:i.druhH, katalog:"vlastní rozměr", d:i.dh, td:i.td, t1:r.t1h, h:i.bL, b:i.tL,
+            sila:"výslednice F a úhel α", FEk:1, alfa:0, NEk:1, VEk:0, red:"ne"});
+    r.yMin = i.zL + r.a3; r.bW = i.bL;
+    if (i.Lh - i.td > i.tL) r.kontroly.push(`Hřebík prochází latí do opláštění – v posudku započtena jen délka v lati.`);
+  }
+  const H = atrDiry("akrF").hreb.slice().sort((a,b)=>b.y-a.y || Math.abs(a.x)-Math.abs(b.x) || a.x-b.x);
+  const ok = h=> h.y >= r.yMin-1e-6 && r.bW/2-Math.abs(h.x) >= r.a4-1e-6;
+  r.nMax = atrVyber(H, 99, ok, r.a1, r.a2, true).length;
+  r.sel = atrVyber(H, Math.max(0,Math.round(i.nh)), ok, r.a1, r.a2, true);
+  r.nH = r.sel.length;
+  if (r.nH < i.nh) r.kontroly.push(`Do otvorů AKR205G lze nad výškou ${F.n(r.yMin,0)} mm (${P.vnitrni?"práh":"konec latě"} + a<sub>3,t</sub> = 15d) při roztečích a<sub>1</sub> = ${F.n(r.a1,0)}, a<sub>2</sub> = ${F.n(r.a2,0)} mm umístit nejvýše ${r.nMax} hřebíků – započteno ${r.nH}.`);
+  const N = atrNef(r.sel, i.dh, true); r.radyH = N.rady; r.nefH = N.nef;
+  r.FtRdH1 = r.nefH*r.h.Fvd/1000; r.FtRdH = r.nU*r.FtRdH1;
+  r.cast = [[P.vnitrni ? (r.pres?"hřebíky přes Fermacell do sloupku":"hřebíky úhelník → sloupek") : "hřebíky úhelník → lať", r.FtRdH]];
+  if (!P.vnitrni){
+    const kat = `konstrukční talířová ${F.n(i.dv,1)} × ${i.Lv}`; r.kat = kat;
+    r.v = kbSub("g2-vrut-drevo-drevo", {...C, vyrobce:"Hašpl", vrutkat:kat, t1:i.tL, t2:i.hS,
+            mv:MV_DD[1], mezi:i.mezi, til:i.ti, rhoi:i.rhoi, sila:"výslednice F a úhel α₁", FEk:1, alfa:0, h:i.bL, eps:90, lano:"nezapočítat", pred:i.pred});
+    if (!(r.v.Fvd>0)) r.kontroly.push(`Vrut „${kat}“ není v katalogu Hašpl – zvolte jinou délku.`);
+    r.nefV = i.nv<1 ? 0 : (i.dv>6 ? G2.nefBolt(i.nv, i.a1v, i.dv) : i.nv**G2.kef(i.a1v/i.dv, i.pred==="ano"));
+    r.FtRdV = r.nefV*(r.v.Fvd||0)/1000;
+    r.vyV = Array.from({length:Math.max(0,Math.round(i.nv))},(_,k)=>i.y1+k*i.a1v);
+    { const R=r.v.r.R||{}; r.Rv = {a1:R.a1||0, a3t:R.a3t||0};
+      if (r.Rv.a1 && i.a1v < r.Rv.a1-1e-9) r.kontroly.push(`Rozteč vrutů a<sub>1</sub> = ${F.n(i.a1v,0)} mm &lt; ${F.n(r.Rv.a1,0)} mm.`);
+      r.lL = (r.vyV.length ? r.vyV[r.vyV.length-1] : 205) + Math.max(r.Rv.a3t, 80) - i.zL; }
+    if (i.y1 < 205 + 20) r.kontroly.push(`První vrut (${F.n(i.y1,0)} mm) má být nad horním okrajem úhelníku (205 mm).`);
+    if (i.Lv - i.tL - i.ti > i.hS) r.kontroly.push(`Vrut ${F.n(i.dv,0)} × ${F.n(i.Lv,0)} prochází sloupem.`);
+    r.cast.push(["vruty lať → opláštění → sloup", r.FtRdV]);
+  } else r.vyV = [];
+  at2StropVrut(i, r);
+  r.FtRdK = r.nU*r.FtRdK1;
+  r.cast.push([`vrut${r.nU>1?"y":""} HBS PLATE do stropnice`, r.FtRdK]);
+  r.FtRd = Math.min(...r.cast.map(c=>c[1]));
+  r.rozh = r.cast.find(c=>c[1]===r.FtRd)[0];
+  r.Ft = Math.abs(i.FtEd);
+  r.eta = r.Ft/r.FtRd; r.ok = r.eta <= 1+1e-9;
+  r.souhrn = `Atrium – kotevní bod ${P.b} (tah): F<sub>t,Rd</sub> = ${F.n(r.FtRd,2)} kN · využití ${F.n(r.eta*100,0)} %`;
+  return r;
+}
+
+/* ============ L, N – smyková kotva ABCLT210 do stropu ============ */
+function at2SmykVypocet(i, P){
+  const r = {kontroly:[], P};
+  const C = {mat:i.mat, rho:i.rho, tp:i.tp, ztz:i.ztz, gM:i.gM, navrh:"ručně", rady:1, nRada:1, a1:45};
+  const td = ABC_GEO.t;
+  r.pres = P.vnitrni && String(i.pod||"").startsWith("přes");
+  r.a1 = 0.7*10*i.dh; r.a2 = 0.7*5*i.dh; r.a4 = 5*i.dh;
+  /* svislé rameno → vložka (L) / práh (N); smyk ∥ vláknům */
+  const tW = P.vnitrni ? i.bP : i.tL, hW = P.vnitrni ? i.hP : i.hV, zW = P.vnitrni ? 0 : i.zV;
+  if (r.pres){ r.t1h = Math.max(i.Lh - td - i.ti, 0);
+    r.h = kbSub("g2-mezivrstva-ocel-drevo", {...C, druh:"hřebík", d:i.dh, L:i.Lh, td, ti:i.ti, t1:r.t1h, mezi:i.mezi, rhoi:i.rhoi,
+            spoj:"nespojená s dřevem (F.4.3.1)", alfa:0, FEk:1, red:"ne"}); }
+  else { r.t1h = Math.min(i.Lh - td, tW);
+    r.h = kbSub("g2-hrebik-ocel-drevo-1s", {...C, druh:i.druhH, katalog:"vlastní rozměr", d:i.dh, td, t1:r.t1h, h:hW, b:tW,
+            sila:"výslednice F a úhel α", FEk:1, alfa:0, NEk:1, VEk:0, red:"ne"}); }
+  const pri = h=> Math.abs(h.y-38.5)<1 ? 0 : (Math.abs(h.y-50.5)<1||Math.abs(h.y-26.5)<1 ? 1 : 2);
+  const H = ABC_HREB.slice().sort((a,b)=>pri(a)-pri(b) || a.y-b.y || Math.abs(a.x)-Math.abs(b.x) || a.x-b.x);
+  const ok = h=> h.y-zW >= r.a4-1e-6 && zW+hW-h.y >= r.a4-1e-6;
+  r.nMax = atrVyber(H, 99, ok, r.a1, r.a2, false).length;
+  r.sel = atrVyber(H, Math.max(0,Math.round(i.nh)), ok, r.a1, r.a2, false);
+  r.nH = r.sel.length;
+  if (r.nH < i.nh) r.kontroly.push(`Do svislého ramene ABCLT210 lze ${P.vnitrni?"v prahu":"ve vložce"} výšky ${F.n(hW,0)} mm (a<sub>4,c</sub> = 5d) při roztečích a<sub>1</sub> = ${F.n(r.a1,0)}, a<sub>2</sub> = ${F.n(r.a2,0)} mm umístit nejvýše ${r.nMax} hřebíků – započteno ${r.nH}.`);
+  const N = atrNef(r.sel, i.dh, false); r.radyH = N.rady; r.nefH = N.nef;
+  r.FvRdH = r.nefH*r.h.Fvd/1000;
+  r.cast = [[P.vnitrni ? (r.pres?"hřebíky přes Fermacell do prahu":"hřebíky kotva → práh") : "hřebíky kotva → vložka", r.FvRdH]];
+  if (!P.vnitrni){
+    /* vruty vložka → GFB → práh (jako bod C 1.NP) */
+    const kat = `konstrukční talířová ${F.n(i.dv,1)} × ${i.Lv}`; r.kat = kat;
+    r.v = kbSub("g2-vrut-drevo-drevo", {...C, vyrobce:"Hašpl", vrutkat:kat, t1:i.tL, t2:i.bP,
+            mv:MV_DD[1], mezi:i.mezi, til:i.ti, rhoi:i.rhoi, sila:"výslednice F a úhel α₁", FEk:1, alfa:0, h:i.hP, eps:90, lano:"nezapočítat", pred:i.pred});
+    if (!(r.v.Fvd>0)) r.kontroly.push(`Vrut „${kat}“ není v katalogu Hašpl – zvolte jinou délku.`);
+    r.nV = i.nRv*i.nv;
+    const nef1 = n => n<1 ? 0 : (i.dv>6 ? G2.nefBolt(n, n>=2 ? Math.min(i.a1v, i.a3v) : i.a3v, i.dv) : n**G2.kef(i.a1v/i.dv, i.pred==="ano"));
+    r.nL = Math.ceil(i.nv/2); r.nP = Math.max(0, Math.round(i.nv) - r.nL);
+    r.nefV1 = nef1(r.nL) + nef1(r.nP); r.nefV = i.nRv*r.nefV1;
+    r.FvRdV = r.nefV*(r.v.Fvd||0)/1000;
+    r.lVol = (i.lV - ABC_GEO.L)/2 - 10;
+    r.nvMax = 2*Math.max(0, Math.floor((r.lVol - i.a3v)/i.a1v + 1e-9) + 1);
+    if (i.nv > r.nvMax) r.kontroly.push(`Do vložky délky ${F.n(i.lV,0)} mm se vně kotvy vejde v řadě nejvýše ${r.nvMax} vrutů; zadáno ${F.n(i.nv,0)}.`);
+    { const R=r.v.r.R||{}, a2=R.a2||0, a4=R.a4c||0, a1=R.a1||0, a3=R.a3t||0;
+      r.Rv = {a1, a2, a3, a4};
+      r.yR = Array.from({length:Math.max(1,Math.round(i.nRv))},(_,a)=>i.hP/2+(a-(i.nRv-1)/2)*Math.max(a2, i.a2v||0, 20));
+      const potreba = (i.nRv-1)*Math.max(a2, i.a2v||0) + 2*a4;
+      if (potreba > i.hP + 1e-9) r.kontroly.push(`Řady vrutů v prahu výšky ${F.n(i.hP,0)} mm: (n<sub>r</sub> − 1) a<sub>2</sub> + 2 a<sub>4,c</sub> = ${F.n(potreba,0)} mm &gt; ${F.n(i.hP,0)} mm.`);
+      if (a1 && i.a1v < a1-1e-9) r.kontroly.push(`Rozteč vrutů a<sub>1</sub> = ${F.n(i.a1v,0)} mm &lt; ${F.n(a1,0)} mm.`);
+      if (a3 && i.a3v < a3-1e-9) r.kontroly.push(`Vzdálenost krajního vrutu od konce vložky a<sub>3,t</sub> = ${F.n(i.a3v,0)} mm &lt; ${F.n(a3,0)} mm.`); }
+    { const nl=r.nL; r.xV = Array.from({length:Math.max(0,Math.round(i.nv))},(_,b)=> b<nl ? -i.lV/2+i.a3v+b*i.a1v : i.lV/2-i.a3v-(b-nl)*i.a1v); }
+    if (i.Lv - i.tL - i.ti > i.bP) r.kontroly.push(`Vrut prochází prahem (${F.n(i.Lv-i.tL-i.ti,1)} &gt; ${F.n(i.bP,0)} mm).`);
+    r.cast.push(["vruty vložka → opláštění → práh", r.FvRdV]);
+  }
+  /* vodorovné rameno → deska podlahy → stropnice (příloha F, F.4.3.1), smyk ∥ vláknům stropnice */
+  r.t1b = Math.max(i.Lb - td - i.tD, 0);
+  r.hb = kbSub("g2-mezivrstva-ocel-drevo", {...C, druh:"hřebík", d:i.dh, L:i.Lb, td, ti:i.tD, t1:r.t1b, mezi:i.deska, rhoi:i.rhoD,
+          spoj:"nespojená s dřevem (F.4.3.1)", alfa:0, FEk:1, red:"ne"});
+  if (r.t1b < 8*i.dh) r.kontroly.push(`Hloubka vniku hřebíku do stropnice ${F.n(r.t1b,1)} mm &lt; 8d = ${F.n(8*i.dh,0)} mm.`);
+  r.a4b = 5*i.dh;
+  const okB = h=> h.y - i.xB >= r.a4b-1e-6 && i.xB + i.bB - h.y >= r.a4b-1e-6;
+  const HB = ABC_HREB.slice().sort((a,b)=>a.y-b.y || Math.abs(a.x)-Math.abs(b.x) || a.x-b.x);
+  r.nMaxB = atrVyber(HB, 99, okB, r.a1, r.a2, false).length;
+  r.selB = atrVyber(HB, Math.max(0,Math.round(i.nb)), okB, r.a1, r.a2, false);
+  r.nB = r.selB.length;
+  if (r.nB < i.nb) r.kontroly.push(`Nad stropnicí šířky ${F.n(i.bB,0)} mm (hrana ${F.n(i.xB,0)} mm od líce, a<sub>4,c</sub> = 5d) lze do vodorovného ramene umístit nejvýše ${r.nMaxB} hřebíků – započteno ${r.nB}.`);
+  const NB = atrNef(r.selB, i.dh, false); r.radyB = NB.rady; r.nefB = NB.nef;
+  r.FvRdB = r.nefB*r.hb.Fvd/1000;
+  r.cast.push(["hřebíky kotva → deska → stropnice", r.FvRdB]);
+  r.FvRd = Math.min(...r.cast.map(c=>c[1]));
+  r.rozh = r.cast.find(c=>c[1]===r.FvRd)[0];
+  r.Fv = Math.abs(i.FvEd);
+  r.eta = r.Fv/r.FvRd; r.ok = r.eta <= 1+1e-9;
+  r.souhrn = `Atrium – kotevní bod ${P.b} (smyk): F<sub>v,Rd</sub> = ${F.n(r.FvRd,2)} kN · využití ${F.n(r.eta*100,0)} %`;
+  return r;
+}
+
+/* ============ výkresy 2.NP ============ */
+function at2Strop(K, x1, x2, i, hBeam, xb1, xb2){ /* deska podlahy 0…t_D, stropnice t_D…t_D+h_B (y dolů) */
+  const {C, sw, line, rect} = K;
+  let s = rect(x1, 0, x2-x1, i.tD, "#efe4cc", C.woodS) + line(x1, i.tD/2, x2, i.tD/2, C.grain, sw*0.6, `stroke-dasharray="${sw*12} ${sw*6}"`);
+  s += rect(xb1, i.tD, xb2-xb1, hBeam, C.wood2, C.woodS);
+  s += K.brkH(xb1, xb2, i.tD+hBeam);
+  return s; }
+function at2AbcF(K, x0){ const {C, sw, f} = K, G=ABC_GEO;
+  return `<rect x="${f(x0-G.L/2)}" y="${f(-G.H)}" width="${G.L}" height="${G.H}" fill="${C.steel}" fill-opacity="0.9" stroke="${C.steelS}" stroke-width="${f(sw*0.55)}"/>`+
+    G.c.map(c=>`<circle cx="${f(x0+c.x)}" cy="${f(-c.y)}" r="${c.r}" fill="#f7f9fa" stroke="${C.steelS}" stroke-width="${f(sw*0.5)}"/>`).join(""); }
+function at2AbcS(K, x0, sgn=1){ const {C, sw, f} = K, G=ABC_GEO, t=G.t, X=v=>f(x0+sgn*v);
+  return `<polygon points="${X(0)},0 ${X(G.H)},0 ${X(G.H)},${-t} ${X(t)},${-t} ${X(t)},${-G.H} ${X(0)},${-G.H}" fill="${C.steel}" stroke="${C.steelS}" stroke-width="${f(sw*0.55)}"/>`; }
+function at2AbcT(K, x0, y0){ /* půdorys vodorovného ramene: y0 = líc dřeva, rameno směrem dolů (+y) */
+  const {C, sw, f} = K, G=ABC_GEO;
+  return `<rect x="${f(x0-G.L/2)}" y="${f(y0)}" width="${G.L}" height="${G.H}" fill="${C.steel}" fill-opacity="0.9" stroke="${C.steelS}" stroke-width="${f(sw*0.55)}"/>`+
+    G.c.map(c=>`<circle cx="${f(x0+c.x)}" cy="${f(y0+c.y)}" r="${c.r}" fill="#f7f9fa" stroke="${C.steelS}" stroke-width="${f(sw*0.5)}"/>`).join(""); }
+
+function at2TahVykres(i, r, P){
+  const yTop = P.vnitrni ? 300 : (r.vyV.length ? r.vyV[0] : 205) + 95;
+  const Wp = 150, fs = 11, K = atrKit(fs, i), {C, sw, line, rect, txt, dimH, dimV, brkH} = K;
+  const dh = Math.max(i.dh*2.1, 7), hBv = Math.min(i.hB, 230), yB = i.tD + hBv;
+  const katS = r.S.kat, katO = r.kat ? VRUTY.find(x=>x.vyrobce==="Hašpl" && x.label===r.kat) : null;
+  const hd = `stroke-dasharray="${fs} ${fs*0.5}"`;
+  const bW = P.vnitrni ? i.bS : i.bL;
+  let s = "";
+  /* ---------- POHLED ---------- */
+  s += txt(-Wp, -yTop-fs*3.2, "POHLED", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
+  s += at2Strop(K, -Wp, Wp, i, hBv, -Wp, Wp) + txt(-Wp+fs*0.6, i.tD+fs*1.6, `stropnice / výměna ${F.n(i.bB,0)}/${F.n(i.hB,0)}`, "start", 0, fs*0.85, C.f);
+  s += rect(-Wp, -yTop, 2*Wp, yTop, C.gfb, "none");
+  s += line(-Wp, -i.hP, Wp, -i.hP, C.hid, sw*0.8, hd) + txt(-Wp+fs*0.5, -i.hP/2+fs*0.35, P.vnitrni?`práh ${F.n(i.hP,0)}`:"práh (za GFB)", "start", 0, fs*0.85, C.hid);
+  if (P.vnitrni){
+    s += rect(-bW/2, -yTop, bW, yTop-i.hP, C.wood, C.woodS) + K.grainV(-bW/2, bW/2, -yTop, -i.hP);
+    s += rect(-bW/2-10, -(r.yMin+60), bW+20, r.yMin+60, "none", C.gfbS, `stroke-dasharray="${fs*0.5} ${fs*0.4}"`);
+    s += txt(bW/2+fs*0.8, -yTop+fs*2.2, `sloupek ${F.n(i.bS,0)}/${F.n(i.hS,0)}`, "start", 0, fs, C.f);
+    s += txt(bW/2+fs*0.8, -yTop+fs*3.5, r.pres ? `přes Fermacell ${F.n(i.ti,0)}` : "otvor ve Fermacellu (čárkovaně)", "start", 0, fs*0.85, C.gfbS);
+  } else {
+    s += line(-50, -yTop, -50, -i.hP, C.hid, sw*0.8, hd) + line(50, -yTop, 50, -i.hP, C.hid, sw*0.8, hd);
+    s += rect(-bW/2, -yTop, bW, yTop-i.zL, C.wood, C.woodS) + K.grainV(-bW/2, bW/2, -yTop, -i.zL);
+    s += txt(bW/2+fs*0.6, -yTop+fs*2.2, `lať ${F.n(i.bL,0)}/${F.n(i.tL,0)}`, "start", 0, fs, C.f);
+    r.vyV.filter(y=>y<yTop-20).forEach(y=>{ s += vrutHlavaSvg({kat:katO, d:i.dv, druh:"dřevo", x:0, y:-y, sw:sw*0.5}); });
+    if (r.vyV.length) s += dimV(0, -r.vyV[0], -Wp+fs*1.6, `${F.n(r.vyV[0],0)}`, -bW/2, "y1", i.y1);
+  }
+  s += brkH(-Wp, Wp, -yTop);
+  s += vrutSvg({kat:katS, d:i.dS, L:i.LS, b:r.S.b, druh:"dřevo", x:0, y:-i.td, ang:90, sw:sw*0.5, op:0.8});
+  s += K.kus("akrF", 0, 0) + K.otvory("akrF", 0);
+  r.sel.forEach(h=>{ s += spojHlavaSvg({typ:"hrebik", x:h.x, y:-h.y, d:i.dh, dh, sw:sw*0.5}); });
+  s += txt(36, -150, "AKR205G", "start", 0, fs, C.f);
+  s += dimH(-bW/2, bW/2, -yTop-fs*1.2, F.n(bW,0), -yTop, P.vnitrni?"bS":"bL", bW);
+  s += dimV(0, -205, Wp-fs*1.2, "205", 33) + dimV(0, -i.hP, Wp-fs*3.2, F.n(i.hP,0), bW/2, "hP", i.hP);
+  if (r.nH) s += line(-Wp+fs*3.4, -r.yMin, -bW/2, -r.yMin, C.dim, sw*0.5, `stroke-dasharray="${fs*0.4} ${fs*0.3}"`) + dimV(0, -r.yMin, -Wp+fs*3.4, F.n(r.yMin,0), null);
+  s += dimV(0, i.tD, -Wp+fs*1.6, F.n(i.tD,0), -Wp, "tD", i.tD);
+  s += txt(0, yB+fs*2.4, `${r.nU>1?"2× ":""}AKR205G · ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)}${r.nU>1?" na každý":""} · ${r.nU>1?"2× ":""}HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)} do stropu`, "middle", 0, fs*0.9, C.f);
+  /* ---------- ŘEZ ---------- */
+  const ti = P.vnitrni ? (r.pres ? i.ti : 0) : i.ti, tl = P.vnitrni ? 0 : i.tL, hS = i.hS;
+  const xL=-tl, xG=xL-ti, xS=xG-hS, ox = Wp + 80 + hS + ti + tl + (r.nU>1?90:0), X=v=>ox+v;
+  const xB2 = 25 + i.eS, xB1 = xB2 - i.bB;
+  s += txt(X(xS-(r.nU>1?60:0)), -yTop-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
+  s += at2Strop(K, X(xS-(r.nU>1?95:40)), X(130), i, hBv, X(xB1), X(xB2));
+  s += rect(X(xS), -i.hP, hS, i.hP, C.wood2, C.woodS) + K.xcross(X(xS), -i.hP, X(xG), 0);
+  s += rect(X(xS), -yTop, hS, yTop-i.hP, C.wood, C.woodS) + K.grainV(X(xS), X(xG), -yTop, -i.hP);
+  if (P.vnitrni){
+    const tf = i.ti, yo = r.yMin+60;
+    s += rect(X(xS-tf), -yTop, tf, yTop, C.gfb, C.gfbS);
+    if (r.pres) s += rect(X(xG), -yTop, tf, yTop, C.gfb, C.gfbS);
+    else s += rect(X(0), -yTop, tf, yTop-yo, C.gfb, C.gfbS) + rect(X(i.td), -yo, 10, yo, C.gfb, C.gfbS, `stroke-dasharray="${fs*0.4} ${fs*0.3}" fill-opacity="0.5"`);
+  } else {
+    s += rect(X(xG), -yTop, ti, yTop, C.gfb, C.gfbS);
+    s += rect(X(xL), -yTop, tl, yTop-i.zL, C.wood, C.woodS) + K.grainV(X(xL), X(0), -yTop, -i.zL);
+    r.vyV.filter(y=>y<yTop-20).forEach(y=>{ s += vrutSvg({kat:katO, d:i.dv, L:i.Lv, b:vrutBKresba(katO,i.dv,i.Lv), druh:"dřevo", x:X(0), y:-y, ang:180, sw:sw*0.5}); });
+  }
+  s += brkH(X(xS), X(P.vnitrni?i.ti:0), -yTop);
+  const ys = [...new Set(r.sel.map(h=>Math.round(h.y*10)/10))];
+  ys.forEach(y=>{ s += dilySvg(X(i.td), -y, 180, i.dh, [{t:"hreb", L:i.Lh, dh}], sw*0.5); });
+  s += vrutSvg({kat:katS, d:i.dS, L:i.LS, b:r.S.b, druh:"dřevo", x:X(25), y:-i.td, ang:90, sw:sw*0.5});
+  s += K.kus("akrS", X(0), 0);
+  if (r.nU>1){ const xm = X(xS-(r.pres?i.ti:0));
+    ys.forEach(y=>{ s += dilySvg(xm-i.td, -y, 0, i.dh, [{t:"hreb", L:i.Lh, dh}], sw*0.5); });
+    s += vrutSvg({kat:katS, d:i.dS, L:i.LS, b:r.S.b, druh:"dřevo", x:xm-25, y:-i.td, ang:90, sw:sw*0.5});
+    s += K.kus("akrS", xm, 0, true); }
+  s += txt(X(xS+hS/2), -i.hP-fs*0.6, `práh ${F.n(i.hP,0)}`, "middle", 0, fs*0.9, C.f);
+  s += txt(X(xS+hS/2), -yTop+fs*2.2, P.vnitrni?`sloupek ${F.n(hS,0)}`:`sloup ${F.n(hS,0)}`, "middle", 0, fs*0.9, C.f);
+  if (!P.vnitrni) s += txt(X(xG-fs*0.3), -yTop+fs*9.5, `GFB ${F.n(i.ti,1)}`, "end", -90, fs*0.85, C.gfbS);
+  s += txt(X(xB1+fs*0.4), yB-fs*1.2, "stropnice", "start", 0, fs*0.85, C.f);
+  s += txt(X(35), -125, "AKR205G", "start", 0, fs, C.f);
+  s += dimH(X(xS), X(xG), -yTop-fs*1.2, F.n(hS,0), -yTop, "hS", hS);
+  if (!P.vnitrni) s += dimH(X(xL), X(0), -yTop-fs*1.2, F.n(tl,0), -yTop, "tL", tl);
+  s += dimH(X(0), X(25), yB+fs*1.4, "25", i.tD) + dimH(X(25), X(xB2), yB+fs*3.2, `e<tspan baseline-shift="sub" font-size="${fs*0.7}">S</tspan> = ${F.n(i.eS,0)}`, i.tD, "eS", i.eS);
+  s += dimV(i.tD, i.tD+r.S.t, X(xB2)+fs*1.6, `${F.n(r.S.t,0)}`, X(xB2)) + dimV(0, i.tD, X(xB2)+fs*1.6, F.n(i.tD,0), X(xB2));
+  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(150), yB+fs*5, `Pohled a řez kotevním bodem ${P.b}`);
+}
+
+function at2SmykVykres(i, r, P){
+  const lw = 40, W = P.vnitrni ? 150 : Math.max(150, i.lV/2 + lw + 20), fs = Math.max(10, W/26), K = atrKit(fs, i), {C, sw, line, rect, txt, dimH, dimV, brkH} = K;
+  const hL = 200, dh = Math.max(i.dh*2.1, 7), hBv = Math.min(i.hB, 230), yB = i.tD + hBv, G = ABC_GEO, hd = `stroke-dasharray="${fs} ${fs*0.5}"`;
+  const katO = r.kat ? VRUTY.find(x=>x.vyrobce==="Hašpl" && x.label===r.kat) : null;
+  let s = "";
+  /* ---------- POHLED ---------- */
+  s += txt(-W, -hL-fs*3.2, "POHLED", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
+  s += at2Strop(K, -W, W, i, hBv, -W, W) + txt(-W+fs*0.6, yB-fs*1.2, `stropnice / výměna ${F.n(i.bB,0)}/${F.n(i.hB,0)} (∥ stěně)`, "start", 0, fs*0.85, C.f);
+  s += rect(-W, -hL, 2*W, hL, C.gfb, "none");
+  if (P.vnitrni){
+    s += rect(-W, -i.hP, 2*W, i.hP, C.wood2, C.woodS) + K.grainH(-W, W, -i.hP, 0, 3);
+    s += txt(-W+fs*0.6, -i.hP-fs*0.5, `práh ${F.n(i.bP,0)}/${F.n(i.hP,0)}`, "start", 0, fs*0.85, C.f);
+    if (!r.pres) s += rect(-G.L/2-10, -G.H-25, G.L+20, G.H+25, "none", C.gfbS, `stroke-dasharray="${fs*0.5} ${fs*0.4}"`);
+  } else {
+    s += line(-W, -i.hP, W, -i.hP, C.hid, sw*0.8, hd) + txt(-i.lV/2-lw-fs*0.3, -i.hP-fs*0.4, "práh", "end", 0, fs*0.85, C.hid);
+    [-i.lV/2-lw, i.lV/2].forEach(x=>{ s += rect(x, -hL, lw, hL, C.wood, C.woodS) + K.grainV(x, x+lw, -hL, 0); });
+    s += rect(-i.lV/2, -i.zV-i.hV, i.lV, i.hV, C.wood, C.woodS) + K.grainH(-i.lV/2, i.lV/2, -i.zV-i.hV, -i.zV, 3);
+    r.yR.forEach(y=>r.xV.forEach(x=>{ s += vrutHlavaSvg({kat:katO, d:i.dv, druh:"dřevo", x, y:-y, sw:sw*0.5}); }));
+    s += txt(-i.lV/2+fs*0.6, -i.zV-i.hV+fs*1.3, `vložka ${F.n(i.hV,0)}/${F.n(i.tL,0)}`, "start", 0, fs*0.9, C.f);
+  }
+  s += K.brkH(-W, W, -hL, C.gfbS);
+  [...new Set(r.selB.map(h=>h.x))].forEach(x=>{ s += dilySvg(x, -G.t, 90, i.dh, [{t:"hreb", L:i.Lb, dh}], sw*0.5); });
+  s += at2AbcF(K, 0);
+  r.sel.forEach(h=>{ s += spojHlavaSvg({typ:"hrebik", x:h.x, y:-h.y, d:i.dh, dh, sw:sw*0.5}); });
+  s += dimH(-G.L/2, G.L/2, -G.H-fs*1.6, String(G.L), -G.H) + dimV(0, -G.H, G.L/2+fs*1.6, F.n(G.H,1), G.L/2);
+  if (!P.vnitrni) s += dimH(-i.lV/2, i.lV/2, -hL+fs*4.5, `l<tspan baseline-shift="sub" font-size="${fs*0.7}">V</tspan> = ${F.n(i.lV,0)}`, null, "lV", i.lV);
+  s += txt(0, yB+fs*2.4, `ABCLT210 · ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} do ${P.vnitrni?"prahu":"vložky"} · ${r.nB}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lb,0)} do stropu${P.vnitrni?"":` · ${F.n(r.nV,0)}× vrut Ø${F.n(i.dv,0)} × ${F.n(i.Lv,0)} vložka → práh`}`, "middle", 0, fs*0.9, C.f);
+  /* ---------- PŮDORYS vodorovného ramene ---------- */
+  const yP = yB + fs*5.5 + Math.max(0, -i.xB);
+  s += txt(-W, yP-Math.max(0,-i.xB)-fs*0.6, "PŮDORYS PATKY", "start", 0, fs*1.5, C.f, ` font-weight="700"`);
+  s += rect(-W, yP+i.xB, 2*W, i.bB, C.wood2, C.woodS) + K.grainH(-W, W, yP+i.xB, yP+i.xB+i.bB, 3);
+  s += line(-W, yP, W, yP, C.f, sw*1.4) + txt(G.L/2+fs*0.6, yP-fs*0.3, "líc dřeva", "start", 0, fs*0.8, C.f);
+  s += at2AbcT(K, 0, yP);
+  r.selB.forEach(h=>{ s += spojHlavaSvg({typ:"hrebik", x:h.x, y:yP+h.y, d:i.dh, dh, sw:sw*0.5}); });
+  s += dimV(yP, yP+i.xB, W-fs*1.2, F.n(i.xB,0), null, "xB", i.xB) + dimV(yP+i.xB, yP+i.xB+i.bB, W-fs*3.2, F.n(i.bB,0), null, "bB", i.bB);
+  s += txt(-W+fs*0.5, yP+i.xB+i.bB-fs*0.5, "stropnice (pod deskou)", "start", 0, fs*0.8, C.f);
+  const yEnd = yP + Math.max(G.H, i.xB+i.bB) + fs*2;
+  /* ---------- ŘEZ ---------- */
+  const ti = P.vnitrni ? (r.pres ? i.ti : 0) : i.ti, tl = P.vnitrni ? 0 : i.tL, bP = i.bP;
+  const xL=-tl, xG=xL-ti, xS=xG-bP, ox = W + 90 + bP + ti + tl, X=v=>ox+v;
+  s += txt(X(xS), -hL-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
+  s += at2Strop(K, X(xS-40), X(120), i, hBv, X(i.xB), X(i.xB+i.bB));
+  s += rect(X(xS), -i.hP, bP, i.hP, C.wood2, C.woodS) + K.xcross(X(xS), -i.hP, X(xG), 0);
+  s += rect(X(xS), -hL, bP, hL-i.hP, "#f4f1ea", C.hid, hd);
+  if (P.vnitrni){
+    s += rect(X(xS-i.ti), -hL, i.ti, hL, C.gfb, C.gfbS);
+    if (r.pres) s += rect(X(xG), -hL, i.ti, hL, C.gfb, C.gfbS);
+    else s += rect(X(0), -hL, i.ti, hL-G.H-25, C.gfb, C.gfbS) + rect(X(G.t), -G.H-25, 10, G.H+25, C.gfb, C.gfbS, `stroke-dasharray="${fs*0.4} ${fs*0.3}" fill-opacity="0.5"`);
+  } else {
+    s += rect(X(xG), -hL, ti, hL, C.gfb, C.gfbS);
+    s += rect(X(xL), -hL, tl, hL-i.zV-i.hV, "#f6ecd6", C.hid, hd);
+    s += rect(X(xL), -i.zV-i.hV, tl, i.hV, C.wood2, C.woodS) + K.xcross(X(xL), -i.zV-i.hV, X(0), -i.zV);
+    r.yR.forEach(y=>{ s += vrutSvg({kat:katO, d:i.dv, L:i.Lv, b:vrutBKresba(katO,i.dv,i.Lv), druh:"dřevo", x:X(0), y:-y, ang:180, sw:sw*0.5, op:0.85}); });
+  }
+  s += brkH(X(xS), X(P.vnitrni?i.ti:0), -hL);
+  [...new Set(r.sel.map(h=>Math.round(h.y*10)/10))].forEach(y=>{ s += dilySvg(X(G.t), -y, 180, i.dh, [{t:"hreb", L:i.Lh, dh}], sw*0.5); });
+  [...new Set(r.selB.map(h=>Math.round(h.y*10)/10))].forEach(y=>{ s += dilySvg(X(y), -G.t, 90, i.dh, [{t:"hreb", L:i.Lb, dh}], sw*0.5); });
+  s += at2AbcS(K, X(0));
+  s += txt(X(xS+bP/2), -i.hP-fs*0.6, `práh ${F.n(bP,0)}/${F.n(i.hP,0)}`, "middle", 0, fs*0.9, C.f);
+  s += txt(X(xS+bP/2), -hL+fs*2.2, "stěna", "middle", 0, fs*0.9, C.hid);
+  if (!P.vnitrni) s += txt(X(xL+tl/2), -i.zV-i.hV-fs*0.6, "vložka", "middle", 0, fs*0.9, C.f);
+  s += txt(X(G.H+fs*0.5), -G.H*0.6, "ABCLT210", "start", 0, fs, C.f);
+  s += dimH(X(xS), X(xG), -hL-fs*1.2, F.n(bP,0), -hL, "bP", bP);
+  if (!P.vnitrni) s += dimH(X(xL), X(0), -hL-fs*1.2, F.n(tl,0), -hL, "tL", tl);
+  s += dimV(0, -i.hP, X(xS)-fs*1.6, F.n(i.hP,0), X(xS), "hP", i.hP) + dimV(0, i.tD, X(xS)-fs*1.6, F.n(i.tD,0), X(xS-40), "tD", i.tD);
+  s += dimH(X(0), X(i.xB), yB+fs*1.4, F.n(i.xB,0), i.tD) + dimH(X(i.xB), X(i.xB+i.bB), yB+fs*3.2, F.n(i.bB,0), i.tD);
+  return atrSvg(s, -W-fs*2, -hL-fs*5.5, X(185), yEnd, `Pohled, půdorys patky a řez kotevním bodem ${P.b}`);
+}
+
+/* ============ typy posudků K–N ============ */
+const AT2_STROP = [
+  {k:"tD", sym:"t<sub>D</sub>", unit:"mm", def:22, step:1, label:"tloušťka desky podlahy na stropnicích"},
+  {k:"hB", sym:"h<sub>B</sub>", unit:"mm", def:220, step:10, label:"výška stropnice / výměny pod kotvou"}];
+const AT2_POD = {k:"pod", sym:"plech", unit:"", def:"přímo na dřevě – otvor ve Fermacellu, zaslepení 10 mm", opts:["přímo na dřevě – otvor ve Fermacellu, zaslepení 10 mm","přes Fermacell (bez otvoru)"], label:"poloha plechu vůči opláštění (otvor = vyšší únosnost, Robert: zaslepení Fermacell 10 mm)"};
+const AT2_FERM = [
+  {k:"mezi", sym:"opláštění", unit:"", def:"sádrovláknitá deska (GFB)", opts:Object.keys(KMOD_DESKY), label:"materiál opláštění"},
+  {k:"ti", sym:"t<sub>i</sub>", unit:"mm", def:15, step:0.5, label:"tloušťka opláštění (Fermacell 15 mm)"},
+  {k:"rhoi", sym:"ρ<sub>k,i</sub>", unit:"kg/m³", def:1150, label:"hustota opláštění"}];
+const at2Res = (r, sym, Ed, popEd) => F.tbl(r.cast.map(c=>[c[0]===r.rozh?`<b>${c[0]}</b>`:c[0], F.n(c[1],2), "kN", c[0]===r.rozh?"rozhoduje":""]).concat([
+    [sym,`<b>${F.n(Math.min(...r.cast.map(c=>c[1])),2)}</b>`,"kN",`rozhoduje ${r.rozh}`], [sym.replace("Rd","Ed"),F.n(Ed,2),"kN",popEd]]))+
+  `<p style="margin:8px 0 0">Využití ${sym.replace("Rd","Ed")}/${sym} = ${F.n(r.eta*100,0)} % ${F.pass(r.ok)}</p>`+
+  (r.kontroly.length?`<div class="choice" style="margin-top:6px">${r.kontroly.map(x=>"• "+x).join("<br>")}</div>`:"");
+const at2SekceVrutS = {id:"strop", nazev:"Vrut HBS PLATE do stropnice – vytažení", tisk:true, vysledek:true, html:({i,r})=>{ const S=r.S;
+  return `<div class="choice">Rothoblaas HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)} (délka závitu b = ${F.n(S.b,0)} mm) otvorem v patce AKR205G přes desku podlahy ${F.n(i.tD,0)} mm svisle do stropnice (ε = 90°, k<sub>ax</sub> = 1); f<sub>ax,k</sub> = ${F.n(S.E.fax,1)} MPa, f<sub>tens,k</sub> = ${F.n(S.Ftk,1)} kN (ETA-11/0030).</div>`+
+    F.eq("t",`L − t<sub>d</sub> − t<sub>D</sub>`,`${F.v(i.LS,0)} − ${F.v(i.td,0)} − ${F.v(i.tD,0)}`,`${F.n(S.t,0)} mm`)+
+    F.eq("l<sub>ef</sub>",`min(b; t) − d`,`min(${F.v(S.b,0)}; ${F.v(S.t,0)}) − ${F.v(i.dS,0)}`,`${F.n(S.lef,0)} mm`)+
+    F.eq("F<sub>ax,k</sub>",`f<sub>ax,k</sub> d l<sub>ef</sub> (ρ<sub>k</sub>/350)<sup>0,8</sup>`,`${F.v(S.E.fax,1)} · ${F.v(i.dS,0)} · ${F.v(S.lef,0)} · (${F.v(i.rho,0)}/350)<sup>0,8</sup>`,`${F.n(S.Faxk,2)} kN`)+
+    F.eq("F<sub>ax,d</sub>",`k<sub>mod</sub> F<sub>ax,k</sub>/γ<sub>R</sub>`,`${F.v(S.kmod,2)} · ${F.v(S.Faxk)}/${F.v(i.gM)}`,`${F.n(S.Faxd,2)} kN`)+
+    F.eq("F<sub>t,d</sub>",`f<sub>tens,k</sub>/γ<sub>R</sub>`,`${F.v(S.Ftk,1)}/${F.v(i.gM)}`,`${isFinite(S.Ftd)?F.n(S.Ftd,2):"–"} kN`)+
+    F.eq("F<sub>t,Rd,strop</sub>",`${r.nU>1?"n<sub>U</sub> ":""}min(F<sub>ax,d</sub>; F<sub>t,d</sub>)/k<sub>N,t</sub>`,`${r.nU>1?r.nU+" · ":""}${F.v(S.NRd)}/${F.v(i.kNt)}`,`${F.n(r.FtRdK,2)} kN`)+
+    `<div class="choice">rozhoduje ${S.rozh}</div>`; }};
+
+[{b:"K", id:"ds-atrium-tahK", vnitrni:false}, {b:"M", id:"ds-atrium-tahM", vnitrni:true}].forEach(P=>{
+  const nazevSt = P.vnitrni ? "vnitřní stěny" : "obvodové stěny";
+  POSUDKY.push({
+  id:P.id, kategorie:"drevostavby", vyrobceStavby:"Atrium", skupina:AT2_SKUP,
+  nazev:`Kotevní bod ${P.b} – ${P.vnitrni?"vnitřní stěna, ":""}tahová kotva 2.NP (AKR205G)`,
+  titulek:`KOTEVNÍ BOD ${P.b} – KRAJNÍ TAHOVÁ KOTVA ${nazevSt.toUpperCase()} 2.NP (SIMPSON AKR205G + ROTHOBLAAS HBS PLATE) – ATRIUM – EN 1995-1-1, 2. GENERACE`,
+  popis: P.vnitrni
+    ? "Krajní tahová kotva vnitřní stěny 2.NP (rám 100, Fermacell 15 oboustranně, dolní práh 100): úhelník Simpson AKR205G v otvoru Fermacellu přímo na sloupku (otvor se zaslepí Fermacellem 10 mm), kroužkové hřebíky do sloupku nad prahem; patka je přišroubována vrutem Rothoblaas HBS PLATE přes desku podlahy do stropnice / výměny. Volitelně úhelníky z obou stran stěny. Přenáší jen tah."
+    : "Krajní tahová kotva obvodové stěny 2.NP: úhelník Simpson AKR205G přibitý kroužkovými hřebíky do svislé latě předstěny 100/60 (v otvoru obkladu, zaslepení Fermacell 10 mm), lať připojena vruty Hašpl s talířovou hlavou přes GFB do sloupu (jako bod A); patka přišroubována vrutem Rothoblaas HBS PLATE přes desku podlahy do výměny 100/220. Přenáší jen tah.",
+  vstupy:[
+    {skupina:"Síla – návrhová", polozky:[
+      {k:"FtEd", sym:"F<sub>t,Ed</sub>", unit:"kN", def:8, step:0.1, label:"tah – zvednutí stěny v místě kotevního bodu"}]},
+    {skupina:"Úhelník AKR205G a hřebíky", polozky:[
+      ...(P.vnitrni ? [{k:"nU", sym:"n<sub>U</sub>", unit:"ks", def:1, step:1, label:"počet úhelníků v bodě (2 = z obou stran stěny)"}, AT2_POD] : []),
+      {k:"td", sym:"t<sub>d</sub>", unit:"mm", def:4, step:0.5, label:"tloušťka plechu úhelníku (AKR205G: 4 mm)"},
+      {k:"druhH", sym:"dřík", unit:"", def:"vroubkovaný", opts:["hladký","vroubkovaný"], label:"druh hřebíku (kroužkový = vroubkovaný)"},
+      {k:"dh", sym:"d", unit:"mm", def:4, step:0.1, label:"průměr hřebíku"},
+      {k:"Lh", sym:"L<sub>h</sub>", unit:"mm", def:P.vnitrni?80:60, step:5, label:P.vnitrni?"délka hřebíku (do sloupku)":"délka hřebíku (jen do latě)"},
+      {k:"nh", sym:"n<sub>h</sub>", unit:"ks", def:P.vnitrni?5:12, step:1, label:"hřebíků na úhelník – otvory se obsadí shora při dodržení roztečí a a<sub>3,t</sub> = 15d"}]},
+    P.vnitrni
+    ? {skupina:"Stěna", polozky:[...AT2_FERM,
+        {k:"bS", sym:"b<sub>S</sub>", unit:"mm", def:100, step:10, label:"šířka sloupku podél stěny"},
+        {k:"hS", sym:"h<sub>S</sub>", unit:"mm", def:100, step:10, label:"hloubka sloupku (= tloušťka rámu)"},
+        {k:"hP", sym:"h<sub>P</sub>", unit:"mm", def:100, step:5, label:"výška dolního prahu 2.NP (konec sloupku → a<sub>3,t</sub> hřebíků)"}]}
+    : {skupina:"Lať předstěny a vruty do sloupu", polozky:[
+        {k:"tL", sym:"t<sub>L</sub>", unit:"mm", def:60, step:5, label:"tloušťka latě"},
+        {k:"bL", sym:"b<sub>L</sub>", unit:"mm", def:100, step:10, label:"šířka latě (v místě kotvy 100 mm)"},
+        {k:"zL", sym:"z<sub>L</sub>", unit:"mm", def:0, step:5, label:"spodní konec latě nad deskou podlahy"},
+        {k:"dv", sym:"d<sub>v</sub>", unit:"mm", def:8, step:2, label:"průměr vrutu Hašpl s talířovou hlavou"},
+        {k:"Lv", sym:"L<sub>v</sub>", unit:"mm", def:200, step:20, label:"délka vrutu (lať + GFB + sloup)"},
+        {k:"pred", sym:"předvrtání", unit:"", def:"ano", opts:["ne","ano"], label:"vruty předvrtané"},
+        {k:"nv", sym:"n<sub>v</sub>", unit:"ks", def:8, step:1, label:"počet vrutů po výšce latě"},
+        {k:"y1", sym:"y<sub>1</sub>", unit:"mm", def:300, step:10, label:"výška prvního vrutu nad deskou podlahy"},
+        {k:"a1v", sym:"a<sub>1,v</sub>", unit:"mm", def:300, step:10, label:"rozteč vrutů po výšce"},
+        ...AT_GFB,
+        {k:"hS", sym:"h<sub>S</sub>", unit:"mm", def:140, step:10, label:"hloubka sloupu stěny (100/140)"},
+        {k:"hP", sym:"h<sub>P</sub>", unit:"mm", def:100, step:5, label:"výška dolního prahu 2.NP (jen obrázek)"}]},
+    {skupina:"Dřevo a součinitele", polozky:AT_DREVO},
+    {skupina:"Strop – vrut Rothoblaas HBS PLATE do stropnice", polozky:[
+      {k:"dS", sym:"d<sub>S</sub>", unit:"mm", def:10, step:2, label:"průměr vrutu HBS PLATE (otvor v patce Ø13,5 → nejvýše Ø12)"},
+      {k:"LS", sym:"L<sub>S</sub>", unit:"mm", def:180, step:20, label:"délka vrutu (katalog: Ø10 80–180, Ø12 100–200 mm)"},
+      ...AT2_STROP,
+      {k:"bB", sym:"b<sub>B</sub>", unit:"mm", def:P.vnitrni?80:100, step:10, label:"šířka stropnice / výměny pod kotvou"},
+      {k:"eS", sym:"e<sub>S</sub>", unit:"mm", def:P.vnitrni?40:42, step:1, label:"vzdálenost osy vrutu od bližší hrany stropnice (osa vrutu 25 mm od líce dřeva)"},
+      {k:"kNt", sym:"k<sub>N,t</sub>", unit:"", def:1.0, step:0.05, label:"síla ve vrutu N = k<sub>N,t</sub> F<sub>t</sub> (páčení patky jako u kotvy do betonu)"}]},
+  ],
+  poznamky:[
+    "Zdroj: ČSN EN 1995-1-1:2026 (EN 1995-1-1:2025); AKR205G a geometrie podle DXF Simpson Strong-Tie, vrut HBS PLATE podle ETA-11/0030 a katalogu Rothoblaas. Výkres Spoje ATRIUM (Simpson, 2.NP) od Roberta 3. 12.",
+    P.vnitrni
+      ? "Hřebíky jdou přímo do sloupku (otvor ve Fermacellu, zaslepení 10 mm); rozteče v plechu 0,7 × tab. 11.16, konec sloupku (horní líc prahu) a<sub>3,t</sub> = 15d – proto se obsazují jen otvory nad h<sub>P</sub> + 15d. Volba „přes Fermacell“ počítá ocel – opláštění – dřevo podle přílohy F (F.4.3.1)."
+      : "Hřebíky jdou jen do latě (ocel – dřevo), lať sahá až na desku podlahy (a<sub>3,t</sub> = 15d od jejího konce). Lať je připojena vruty Hašpl Ø8 přes GFB do sloupu (posuvná mezivrstva F.4.2.1), jako u bodu A.",
+    "Vrut do stropu: osově namáhaný, vytažení podle ETA-11/0030 (f<sub>ax,k</sub> = 11,7 MPa, k<sub>ax</sub> = 1 pro ε = 90°), do l<sub>ef</sub> se počítá jen závit ve stropnici minus délka hrotu (1d). Deska podlahy se nezapočítává. Síla ve vrutu = k<sub>N,t</sub> F<sub>t</sub> (páčení patky stejně jako u kotvy do betonu – ověřte u Simpson). Únosnost úhelníku (ocel) a stropu jako celku se neposuzuje.",
+    "Vrut Ø13,5 do stěny (HBS 10 × 160 / 10 × 100 ve výkresu) se nezapočítává – otvor má vůli 3,5 mm a vrut by se zapojil až po prokluzu hřebíků.",
+  ],
+  vypocet(i){ return at2TahVypocet(i, P); },
+  sekce:(()=>{ const B = POSUDKY.find(x=>x.id==="g2-vrut-drevo-drevo").sekce, vyb=k=>B.find(x=>x.id===k);
+    return [
+      {...vyb("hlav")},
+      {id:"detail", nazev:`Náhled kotevního bodu ${P.b}`, tisk:true, vysledek:true, html:({i,r})=>
+        `<div class="choice">${r.nU>1?"2× ":""}Simpson AKR205G, ${r.nH}× kroužkový hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} ${P.vnitrni?(r.pres?`přes Fermacell do sloupku`:"přímo do sloupku (otvor ve Fermacellu)"):`do latě ${F.n(i.bL,0)}/${F.n(i.tL,0)}; lať ${F.n(i.nv,0)}× vrut Hašpl Ø${F.n(i.dv,0)} × ${F.n(i.Lv,0)} á ${F.n(i.a1v,0)} mm do sloupu`}; patka ${r.nU>1?"každého úhelníku ":""}vrutem Rothoblaas HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)} do stropnice.</div>`+at2TahVykres(i,r,P)+
+        `<p class="note-p">Kóty s modrým popisem lze upravit kliknutím.${P.vnitrni?"":` Lať musí mít délku aspoň ${F.n(r.lL,0)} mm.`}</p>`},
+      {id:"hrebik", nazev:`Únosnost hřebíku – úhelník → ${P.vnitrni?"sloupek":"lať"}`, tisk:true, html:({i,r})=>
+        atSubS(r.h, r.pres?["otlac","unos"]:["otlac","my","kolik","unosnost"], r.pres?`ocel – opláštění – dřevo (příloha F, F.4.3.1), t<sub>1</sub> = ${F.n(r.t1h,1)} mm`:`ocel – dřevo, jednostřižný, t<sub>1</sub> = ${F.n(r.t1h,1)} mm, síla ∥ vláknům`)+
+        F.eq("F<sub>v,d,hř</sub>",`${F.kN(r.h.Fvd)} kN`)},
+      ...(P.vnitrni ? [] : [{id:"vrut", nazev:"Únosnost vrutu – lať → opláštění → sloup", tisk:true, html:({i,r})=>
+        atSubS(r.v,["otlac","my","kolik","unosnost"],`dřevo – dřevo s posuvnou mezivrstvou (F.4.2.1), vrut Hašpl ${r.kat}, síla ∥ vláknům`)+
+        F.eq("F<sub>v,d,vrut</sub>",`${F.kN(r.v.Fvd)} kN`)}]),
+      {id:"drevo", nazev:"Únosnost připojení ke stěně", tisk:true, vysledek:true, html:({i,r})=>
+        `<div class="choice">Hřebíky v otvorech úhelníku (svislé řady ∥ vláknům); a<sub>1</sub> ≥ ${F.n(r.a1,0)} mm, a<sub>2</sub> ≥ ${F.n(r.a2,0)} mm, nejníže ${F.n(r.yMin,0)} mm nad deskou podlahy; vejde se nejvýše ${r.nMax} hřebíků.</div>`+
+        atRadyTbl(r,true)+
+        F.eq("F<sub>t,Rd,hř</sub>",`${r.nU>1?"n<sub>U</sub> ":""}Σn<sub>ef</sub> F<sub>v,d,hř</sub>`,`${r.nU>1?r.nU+" · ":""}${F.v(r.nefH,3)} · ${F.vk(r.h.Fvd)}`,`${F.n(r.FtRdH,2)} kN`)+
+        (P.vnitrni ? "" : F.eq("n<sub>ef,v</sub>",i.dv>6?`min(n; n<sup>0,9</sup> (a<sub>1</sub>/13d)<sup>0,25</sup>)`:`n<sup>k<sub>ef</sub></sup>`,`n = ${F.n(i.nv,0)}, a<sub>1</sub> = ${F.n(i.a1v,0)} mm`,F.n(r.nefV,3))+
+          F.eq("F<sub>t,Rd,vrut</sub>",`n<sub>ef,v</sub> F<sub>v,d,vrut</sub>`,`${F.v(r.nefV,3)} · ${F.vk(r.v.Fvd)}`,`${F.n(r.FtRdV,2)} kN`))},
+      at2SekceVrutS,
+      {id:"vysledek", nazev:`Únosnost kotevního bodu ${P.b} v tahu`, tisk:true, vysledek:true, html:({i,r})=> at2Res(r, "F<sub>t,Rd</sub>", r.Ft, "návrhový tah")},
+    ]; })(),
+  }); });
+
+[{b:"L", id:"ds-atrium-smykL", vnitrni:false}, {b:"N", id:"ds-atrium-smykN", vnitrni:true}].forEach(P=>{
+  const nazevSt = P.vnitrni ? "vnitřní stěny" : "obvodové stěny";
+  POSUDKY.push({
+  id:P.id, kategorie:"drevostavby", vyrobceStavby:"Atrium", skupina:AT2_SKUP,
+  nazev:`Kotevní bod ${P.b} – ${P.vnitrni?"vnitřní stěna, ":""}smyková kotva 2.NP (ABCLT210)`,
+  titulek:`KOTEVNÍ BOD ${P.b} – STŘEDNÍ SMYKOVÁ KOTVA ${nazevSt.toUpperCase()} 2.NP (SIMPSON ABCLT210) – ATRIUM – EN 1995-1-1, 2. GENERACE`,
+  popis: P.vnitrni
+    ? "Střední smyková kotva vnitřní stěny 2.NP: úhelník Simpson ABCLT210 (t = 3 mm) v otvoru Fermacellu přímo na dolním prahu 100 (zaslepení Fermacell 10 mm), kroužkové hřebíky do prahu; vodorovné rameno přibito přes desku podlahy do stropnice / výměny pod stěnou. Přenáší jen smyk v rovině stěny."
+    : "Střední smyková kotva obvodové stěny 2.NP: úhelník Simpson ABCLT210 (t = 3 mm) přibitý do vodorovné vložky předstěny v zóně podlahy (jako bod C), vložka připojena vruty Hašpl přes GFB do dolního prahu 100 (2 řady); vodorovné rameno přibito přes desku podlahy do výměny 100/220. Přenáší jen smyk v rovině stěny.",
+  vstupy:[
+    {skupina:"Síla – návrhová", polozky:[
+      {k:"FvEd", sym:"F<sub>v,Ed</sub>", unit:"kN", def:6, step:0.1, label:"smyk v rovině stěny na kotevní bod (∥ vláknům prahu i stropnice)"}]},
+    {skupina:"Úhelník ABCLT210 a hřebíky", polozky:[
+      ...(P.vnitrni ? [AT2_POD] : []),
+      {k:"druhH", sym:"dřík", unit:"", def:"vroubkovaný", opts:["hladký","vroubkovaný"], label:"druh hřebíku do stěny (kroužkový = vroubkovaný)"},
+      {k:"dh", sym:"d", unit:"mm", def:4, step:0.1, label:"průměr hřebíku (otvory Ø5)"},
+      {k:"Lh", sym:"L<sub>h</sub>", unit:"mm", def:60, step:5, label:P.vnitrni?"délka hřebíku do prahu":"délka hřebíku (jen do vložky)"},
+      {k:"nh", sym:"n<sub>h</sub>", unit:"ks", def:16, step:1, label:"hřebíků do svislého ramene – otvory se obsadí při dodržení roztečí a a<sub>4,c</sub> = 5d"},
+      {k:"Lb", sym:"L<sub>b</sub>", unit:"mm", def:80, step:5, label:"délka hřebíku do stropu (přes desku podlahy)"},
+      {k:"nb", sym:"n<sub>b</sub>", unit:"ks", def:P.vnitrni?13:14, step:1, label:"hřebíků do vodorovného ramene – jen otvory nad stropnicí"}]},
+    P.vnitrni
+    ? {skupina:"Stěna", polozky:[...AT2_FERM,
+        {k:"hP", sym:"h<sub>P</sub>", unit:"mm", def:100, step:5, label:"výška dolního prahu 2.NP"},
+        {k:"bP", sym:"b<sub>P</sub>", unit:"mm", def:100, step:10, label:"šířka prahu (= tloušťka rámu)"}]}
+    : {skupina:"Vložka předstěny a vruty do prahu", polozky:[
+        {k:"tL", sym:"t<sub>L</sub>", unit:"mm", def:60, step:5, label:"tloušťka vložky (= tloušťka latí předstěny)"},
+        {k:"hV", sym:"h<sub>V</sub>", unit:"mm", def:100, step:10, label:"výška vložky (podlaha 130 mm)"},
+        {k:"zV", sym:"z<sub>V</sub>", unit:"mm", def:0, step:5, label:"spodní líc vložky nad deskou podlahy"},
+        {k:"lV", sym:"l<sub>V</sub>", unit:"mm", def:585, step:5, label:"délka vložky mezi latěmi (rozteč 625 − lať 40)"},
+        {k:"dv", sym:"d<sub>v</sub>", unit:"mm", def:8, step:2, label:"průměr vrutu Hašpl s talířovou hlavou"},
+        {k:"Lv", sym:"L<sub>v</sub>", unit:"mm", def:200, step:20, label:"délka vrutu (vložka + GFB + práh)"},
+        {k:"pred", sym:"předvrtání", unit:"", def:"ano", opts:["ne","ano"], label:"vruty předvrtané"},
+        {k:"nRv", sym:"n<sub>r,v</sub>", unit:"řad", def:2, step:1, label:"počet řad vrutů v prahu (práh 100 → 2 řady)"},
+        {k:"a2v", sym:"a<sub>2,v</sub>", unit:"mm", def:40, step:1, label:"vzdálenost řad vrutů"},
+        {k:"nv", sym:"n<sub>v</sub>", unit:"ks", def:4, step:1, label:"vrutů v řadě – polovina na každé straně kotvy"},
+        {k:"a1v", sym:"a<sub>1,v</sub>", unit:"mm", def:48, step:1, label:"rozteč vrutů v řadě"},
+        {k:"a3v", sym:"a<sub>3,v</sub>", unit:"mm", def:96, step:1, label:"vzdálenost krajního vrutu od konce vložky"},
+        ...AT_GFB,
+        {k:"hP", sym:"h<sub>P</sub>", unit:"mm", def:100, step:5, label:"výška dolního prahu 2.NP"},
+        {k:"bP", sym:"b<sub>P</sub>", unit:"mm", def:140, step:10, label:"šířka prahu (hloubka pro vrut)"}]},
+    {skupina:"Dřevo a součinitele", polozky:AT_DREVO},
+    {skupina:"Strop – deska podlahy a stropnice", polozky:[
+      ...AT2_STROP,
+      {k:"deska", sym:"deska", unit:"", def:"OSB/3, OSB/4", opts:Object.keys(KMOD_DESKY), label:"materiál desky podlahy (mezivrstva, příloha F)"},
+      {k:"rhoD", sym:"ρ<sub>k,D</sub>", unit:"kg/m³", def:550, label:"hustota desky podlahy"},
+      {k:"bB", sym:"b<sub>B</sub>", unit:"mm", def:P.vnitrni?80:100, step:10, label:"šířka stropnice / výměny pod kotvou (∥ stěně)"},
+      {k:"xB", sym:"x<sub>B</sub>", unit:"mm", def:P.vnitrni?0:-33, step:1, label:"poloha bližší hrany stropnice od líce dřeva pod plechem (záporná = pod stěnou)"}]},
+  ],
+  poznamky:[
+    "Zdroj: ČSN EN 1995-1-1:2026 (EN 1995-1-1:2025); ABCLT210 podle DXF Simpson Strong-Tie (t = 3 mm, otvory Ø5 v rastru 24/12 mm), výkres Spoje ATRIUM (Simpson, 2.NP) od Roberta 3. 12.",
+    P.vnitrni
+      ? "Hřebíky svislého ramene jdou přímo do prahu (otvor ve Fermacellu, zaslepení 10 mm) – ocel – dřevo, smyk ∥ vláknům, n<sub>ef</sub> po vodorovných řadách; rozteče v plechu 0,7 × tab. 11.16, okraje prahu a<sub>4,c</sub> = 5d. Volba „přes Fermacell“ počítá podle přílohy F (F.4.3.1)."
+      : "Hřebíky svislého ramene jdou jen do vložky (ocel – dřevo), vložka je připojena vruty Hašpl přes GFB do prahu (posuvná mezivrstva F.4.2.1), vruty jen vně plechu, na každé straně kotvy samostatná řada pro n<sub>ef</sub> (jako bod C).",
+    "Hřebíky vodorovného ramene: ocel – deska podlahy – stropnice podle přílohy F (F.4.3.1, deska nespojená), smyk ∥ vláknům stropnice; obsazují se jen otvory nad stropnicí s a<sub>4,c</sub> = 5d od obou hran. Model F.4.3.1 je pro hladké hřebíky – kroužkové jsou na straně bezpečné.",
+    "Únosnost plechu ABCLT210 (ETA Simpson) a moment od výšky působiště smyku se neposuzují.",
+  ],
+  vypocet(i){ return at2SmykVypocet(i, P); },
+  sekce:(()=>{ const B = POSUDKY.find(x=>x.id==="g2-vrut-drevo-drevo").sekce, vyb=k=>B.find(x=>x.id===k);
+    return [
+      {...vyb("hlav")},
+      {id:"detail", nazev:`Náhled kotevního bodu ${P.b}`, tisk:true, vysledek:true, html:({i,r})=>
+        `<div class="choice">Simpson ABCLT210, ${r.nH}× kroužkový hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} ${P.vnitrni?(r.pres?"přes Fermacell do prahu":"přímo do prahu (otvor ve Fermacellu)"):`do vložky ${F.n(i.hV,0)}/${F.n(i.tL,0)} × ${F.n(i.lV,0)}; vložka ${F.n(r.nV,0)}× vrut Hašpl Ø${F.n(i.dv,0)} × ${F.n(i.Lv,0)} do prahu`}; ${r.nB}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lb,0)} přes desku ${F.n(i.tD,0)} mm do stropnice.</div>`+at2SmykVykres(i,r,P)+
+        `<p class="note-p">Úhelník ve skutečné velikosti podle DXF Simpson. Kóty s modrým popisem lze upravit kliknutím.</p>`},
+      {id:"hrebik", nazev:`Únosnost hřebíku – kotva → ${P.vnitrni?"práh":"vložka"}`, tisk:true, html:({i,r})=>
+        atSubS(r.h, r.pres?["otlac","unos"]:["otlac","my","kolik","unosnost"], r.pres?`ocel – opláštění – dřevo (příloha F), t<sub>1</sub> = ${F.n(r.t1h,1)} mm`:`ocel – dřevo, jednostřižný, t<sub>d</sub> = 3 mm, t<sub>1</sub> = ${F.n(r.t1h,1)} mm, síla ∥ vláknům`)+
+        F.eq("F<sub>v,d,hř</sub>",`${F.kN(r.h.Fvd)} kN`)},
+      ...(P.vnitrni ? [] : [{id:"vrut", nazev:"Únosnost vrutu – vložka → opláštění → práh", tisk:true, html:({i,r})=>
+        atSubS(r.v,["otlac","my","kolik","unosnost"],`dřevo – dřevo s posuvnou mezivrstvou (F.4.2.1), vrut Hašpl ${r.kat}, síla ∥ vláknům`)+
+        F.eq("F<sub>v,d,vrut</sub>",`${F.kN(r.v.Fvd)} kN`)}]),
+      {id:"hrebikB", nazev:"Únosnost hřebíku – kotva → deska podlahy → stropnice", tisk:true, html:({i,r})=>
+        atSubS(r.hb,["otlac","unos"],`ocel – deska – dřevo (příloha F, F.4.3.1), t<sub>D</sub> = ${F.n(i.tD,0)} mm, t<sub>1</sub> = L<sub>b</sub> − t<sub>d</sub> − t<sub>D</sub> = ${F.n(r.t1b,1)} mm`)+
+        F.eq("F<sub>v,d,hř,B</sub>",`${F.kN(r.hb.Fvd)} kN`)},
+      {id:"drevo", nazev:"Únosnost připojení ke stěně a ke stropu", tisk:true, vysledek:true, html:({i,r})=>{ const B={radyH:r.radyB};
+        return `<div class="choice"><b>Svislé rameno</b> – vodorovné řady ∥ vláknům; vejde se nejvýše ${r.nMax} hřebíků.</div>`+atRadyTbl(r,false)+
+        F.eq("F<sub>v,Rd,hř</sub>",`Σn<sub>ef</sub> F<sub>v,d,hř</sub>`,`${F.v(r.nefH,3)} · ${F.vk(r.h.Fvd)}`,`${F.n(r.FvRdH,2)} kN`)+
+        (P.vnitrni ? "" : F.eq("n<sub>ef,v</sub>",`n<sub>r,v</sub> · (n<sub>ef</sub> vlevo + n<sub>ef</sub> vpravo)`,`${F.n(i.nRv,0)} · ${F.v(r.nefV1,3)}`,F.n(r.nefV,3))+
+          F.eq("F<sub>v,Rd,vrut</sub>",`n<sub>ef,v</sub> F<sub>v,d,vrut</sub>`,`${F.v(r.nefV,3)} · ${F.vk(r.v.Fvd)}`,`${F.n(r.FvRdV,2)} kN`)+
+          `<p class="note-p">Vložka délky ${F.n(i.lV,0)} mm: vně kotvy se v řadě vejde nejvýše ${r.nvMax} vrutů; řady ve výšce ${r.yR.map(y=>F.n(y,0)).join(" a ")} mm.</p>`)+
+        `<div class="choice" style="margin-top:8px"><b>Vodorovné rameno</b> – řady ∥ vláknům stropnice; nad stropnicí se vejde nejvýše ${r.nMaxB} hřebíků.</div>`+atRadyTbl(B,false)+
+        F.eq("F<sub>v,Rd,B</sub>",`Σn<sub>ef</sub> F<sub>v,d,hř,B</sub>`,`${F.v(r.nefB,3)} · ${F.vk(r.hb.Fvd)}`,`${F.n(r.FvRdB,2)} kN`); }},
+      {id:"vysledek", nazev:`Únosnost kotevního bodu ${P.b} ve smyku`, tisk:true, vysledek:true, html:({i,r})=> at2Res(r, "F<sub>v,Rd</sub>", r.Fv, "návrhový smyk")},
+    ]; })(),
+  }); });
+
+/* ============ bod J – oboustranná smyková kotva vnitřní stěny 1.NP (2× bod H) ============ */
+{ const H = POSUDKY.find(x=>x.id==="ds-atrium-smykV");
+  const J = {...H, id:"ds-atrium-smykJ",
+    nazev:"Kotevní bod J – vnitřní stěna, oboustranná smyková kotva (2× BVN33)",
+    titulek:"KOTEVNÍ BOD J – OBOUSTRANNÁ SMYKOVÁ KOTVA VNITŘNÍ STĚNY (2× SIMPSON BVN33) – ATRIUM – EN 1995-1-1, 2. GENERACE + EN 1992-4",
+    popis:"Oboustranná smyková kotva vnitřní stěny 1.NP (2× bod H): dvě kotvy Simpson BVN33 z obou stran stěny, každá přibitá kroužkovými hřebíky přes Fermacell do prahu a kotvená dvěma kotvami fischer FBN II 10/10 do ŽB desky. Jen smyk v rovině stěny.",
+    vstupy:H.vstupy.map(g=>({...g, polozky:g.polozky.map(q=> q.k==="nU" ? {...q, def:2, label:"počet kotev BVN33 v bodě (bod J = 2, z obou stran stěny)"} : (q.k==="FvEd" ? {...q, def:6} : q))})),
+    vypocet(i){ const r = atVnSmykVypocet(i); r.souhrn = r.souhrn.replace("bod H","bod J"); if (i.nU>1 && 2*(i.Lh-i.td-i.ti) > i.bP-1e-9) r.kontroly.push(`Hřebíky z obou stran se v prahu šířky ${F.n(i.bP,0)} mm míjejí (2 × ${F.n(i.Lh-i.td-i.ti,0)} mm) – otvory obou BVN33 nesmí být proti sobě.`); return r; }};
+  POSUDKY.splice(POSUDKY.findIndex(p=>p.id==="ds-atrium-smykV")+1, 0, J);
+  const nove = ["ds-atrium-tahK","ds-atrium-smykL","ds-atrium-tahM","ds-atrium-smykN"].map(id=>POSUDKY.splice(POSUDKY.findIndex(p=>p.id===id),1)[0]);
+  POSUDKY.splice(POSUDKY.findIndex(p=>p.id==="ds-atrium-smykJ")+1, 0, ...nove); }
+
 function bDleHBS(d, L){
   const o=VRUTY.filter(x=>x.dd && x.rada==="HBS" && x.b>0); if(!o.length||!(L>0)) return {b:Math.max((L||0)-10,0), d, L};
   const dd=o.reduce((b,x)=>Math.abs(x.d-d)<Math.abs(b-d)?x.d:b, o[0].d);
