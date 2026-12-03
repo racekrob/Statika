@@ -6325,9 +6325,9 @@ function dxfExport(S, ramecek){
   const svgs = [...document.querySelectorAll("main.preview svg.drw, main.preview svg[font-family]")].filter(s=>!s.closest("[data-nodxf]"));
   if (!svgs.length) return null;
   const E = [], B = [], BR = [];   // entity, bloky, záznamy bloků (DXF R2013 podle šablony DXF_TPL)
-  let Hc = DXF_TPL.seed; const nh = () => (Hc++).toString(16).toUpperCase(), MS = DXF_TPL.msp;
+  const MU = window.DXF_MULTI || null; let Hc = (MU && MU.Hc) || DXF_TPL.seed; const nh = () => (Hc++).toString(16).toUpperCase(), MS = DXF_TPL.msp;
   const zakl = (typ, owner, lay, sub, extra="") => `0\n${typ}\n5\n${nh()}\n330\n${owner}\n100\nAcDbEntity\n8\n${lay}\n${extra}100\n${sub}\n`;
-  let nDim = 0, ext = [Infinity, Infinity, -Infinity, -Infinity];
+  let nDim = (MU && MU.nDim) || 0, ext = [Infinity, Infinity, -Infinity, -Infinity];
   const f = v => (Math.round(v*1e4)/1e4).toString();
   const enc = t => String(t).replace(/[\r\n]+/g," ").replace(/[Ø⌀]/g,"%%c").replace(/±/g,"%%p");
   const textOf = el => { let t=""; el.childNodes.forEach(n=>{ if (n.nodeType===3) t+=n.nodeValue; else if (n.nodeType===1 && n.tagName.toLowerCase()!=="title") t+=textOf(n); }); return t; };
@@ -6415,7 +6415,7 @@ function dxfExport(S, ramecek){
   svgs.forEach(svg=>{
     const vb = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : {x:0, y:0, width:svg.getBBox ? svg.getBBox().width : 500};
     const ox = kurzor - vb.x*S; curSvg = SV.length; SV.push({x0:kurzor}); kurzor += (vb.width + 100)*S; SV[curSvg].x1 = kurzor;
-    const P = (m, x, y) => { const p = m.transformPoint(new DOMPoint(x, y)); return [p.x*S + ox, -p.y*S]; };
+    const P = (m, x, y) => { const p = m.transformPoint(new DOMPoint(x, y)); return [p.x*S + ox + (MU ? MU.off[0] : 0), -p.y*S + (MU ? MU.off[1] : 0)]; };
     const vypis = (el) => {
       if (el.nodeType!==1) return;
       const tag = el.tagName.toLowerCase();
@@ -6557,7 +6557,7 @@ function dxfExport(S, ramecek){
     const fit = (W,H) => w <= W-1000-400 && h <= H-1000-1000-hUn-400;
     const [W,H] = fit(10500,14850) ? [10500,14850] : [14850,10500];
     const cx = (ext[0]+ext[2])/2, cy = (ext[1]+ext[3])/2, aY0 = 1500 + hUn, aY1 = H-500;   /* kreslicí plocha nad popisovým polem */
-    const X0 = cx - W/2, Y0 = cy - (aY0+aY1)/2, Q = (x,y) => [X0+x, Y0+y];
+    const X0 = cx - W/2, Y0 = cy - (aY0+aY1)/2, Q = (x,y) => [X0+x, Y0+y]; if (MU) MU.list = [X0, Y0, W, H];
     const obd = (x1,y1,x2,y2,lay) => pline([Q(x1,y1),Q(x2,y1),Q(x2,y2),Q(x1,y2)], lay, true);
     obd(0,0,W,H,"tisk"); obd(500,500,W-500,H-500,"rámeček");
     const xm = W-1750, xs = W-1000;   /* sloupce „měřítko“ a „str.č.“ (podklad: 8750 a 9500 u A4 na výšku) */
@@ -6571,9 +6571,19 @@ function dxfExport(S, ramecek){
     E.push(mtext(Q(xs+52,1301), 125, "str.č.:", 1, "koty"));
     if (un.length) E.push(mtext(Q(1231,1500+200), 100, ["Únosnost kotevního bodu:", ...un].join("||"), 7, "koty"));
   }
+  if (MU){ Object.assign(MU, {BR, B, E, Hc, nDim, ext}); return "multi"; }
   const h0 = 20*S, DS = {txt:h0, tsz:DXF_DIM.tsz*h0/2, exo:DXF_DIM.exo*h0*0.25, exe:DXF_DIM.exe*h0, gap:DXF_DIM.gap*h0};
   if (!isFinite(ext[0])) ext=[0,0,1,1];
   const rep = {"@@BR@@":BR.join(""), "@@BLK@@":B.join(""), "@@ENT@@":E.join(""), "@@SEED@@":Hc.toString(16).toUpperCase(),
+    "@@TXT@@":f(DS.txt), "@@TSZ@@":f(DS.tsz), "@@EXO@@":f(DS.exo), "@@EXE@@":f(DS.exe), "@@GAP@@":f(DS.gap), "@@LFAC@@":f(1/S), "@@DLI@@":f(1.5*h0),
+    "@@X0@@":f(ext[0]), "@@Y0@@":f(ext[1]), "@@X1@@":f(ext[2]), "@@Y1@@":f(ext[3])};
+  return DXF_TPL.t.replace(/@@[A-Z0-9]+@@/g, k => rep[k] ?? k);
+}
+/* sloučení více exportů (DXF_MULTI) do jednoho souboru: casti = [{BR, B, E, ext}], Hc = poslední handle */
+function dxfSloucit(S, casti, Hc){
+  const f = v => (Math.round(v*1e4)/1e4).toString(), h0 = 20*S, DS = {txt:h0, tsz:DXF_DIM.tsz*h0/2, exo:DXF_DIM.exo*h0*0.25, exe:DXF_DIM.exe*h0, gap:DXF_DIM.gap*h0};
+  const ext = [Math.min(...casti.map(c=>c.ext[0])), Math.min(...casti.map(c=>c.ext[1])), Math.max(...casti.map(c=>c.ext[2])), Math.max(...casti.map(c=>c.ext[3]))];
+  const rep = {"@@BR@@":casti.map(c=>c.BR.join("")).join(""), "@@BLK@@":casti.map(c=>c.B.join("")).join(""), "@@ENT@@":casti.map(c=>c.E.join("")).join(""), "@@SEED@@":Hc.toString(16).toUpperCase(),
     "@@TXT@@":f(DS.txt), "@@TSZ@@":f(DS.tsz), "@@EXO@@":f(DS.exo), "@@EXE@@":f(DS.exe), "@@GAP@@":f(DS.gap), "@@LFAC@@":f(1/S), "@@DLI@@":f(1.5*h0),
     "@@X0@@":f(ext[0]), "@@Y0@@":f(ext[1]), "@@X1@@":f(ext[2]), "@@Y1@@":f(ext[3])};
   return DXF_TPL.t.replace(/@@[A-Z0-9]+@@/g, k => rep[k] ?? k);
@@ -6891,7 +6901,7 @@ function at2SmykVykres(i, r, P){
   const two = r.nU>1;
   s += txt(0, yB+fs*2.4, `${two?"2× ":""}ABCLT210 · ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} do ${P.vnitrni?"prahu":"vložky"} · ${r.nB}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lb,0)} do stropu${P.vnitrni?"":` · ${F.n(r.nV,0)}× vrut Ø${F.n(i.dv,0)} × ${F.n(i.Lv,0)} vložka → práh`}`, "middle", 0, fs*0.9, C.f);
   /* ---------- PŮDORYS vodorovného ramene ---------- */
-  const yP = yB + fs*5.5 + Math.max(0, -i.xB);
+  const yP = yB + Math.max(fs*5.5, 90) + Math.max(0, -i.xB);
   s += txt(-W, yP-Math.max(0,-i.xB)-fs*0.6, "PŮDORYS PATKY", "start", 0, fs*1.5, C.f, ` font-weight="700"`);
   s += rect(-W, yP+i.xB, 2*W, i.bB, C.wood2, C.woodS) + K.grainH(-W, W, yP+i.xB, yP+i.xB+i.bB, 3);
   s += line(-W, yP, W, yP, C.f, sw*1.4) + txt(G.L/2+fs*0.6, yP-fs*0.3, "líc dřeva", "start", 0, fs*0.8, C.f);
