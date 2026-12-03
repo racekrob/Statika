@@ -5788,7 +5788,7 @@ function atTahVykres(i, r, U=AT_UH[205]){
   const Pd = atrPudorys(K, {fs, D:DP, yT:hb+fs*12, x1:-Wp, x2:Wp,
     vrstvy:[atrPudDrevo(C, -DP, vG, `práh ${F.n(i.hS,0)}/${F.n(i.hP,0)}`), {v1:-DP, v2:vG, x1:-50, x2:50, fill:C.wood2, st:C.woodS, lbl:`sloup ${F.n(i.hS,0)}`, lx:30},
       atrPudDeska(C, vG, -i.tL, `GFB ${F.n(i.ti,1)}`), atrPudDrevo(C, -i.tL, 0, `lať ${F.n(i.bL,0)}/${F.n(i.tL,0)}`, -i.bL/2, i.bL/2, -i.bL/2+8)],
-    kusy:[{g:"akrT", x:0, v:0}],
+    kusy:[{g:"akrT", x:0, v:0}], kotvy:[{x:0, v:25, d:i.dK}],
     hreb:atrHrebX(r.sel).map(x=>({x, v:i.td, ang:270, d:i.dh, L:Math.min(i.Lh, i.tL+i.td), dh})),
     popisy:[{x:-20, v:62, t:`úhelník Simpson ${U.uh}`}, {x:0, v:25, t:`kotva fischer FBN II M${F.n(i.dK,0)}${ATR_FBN_L(i.dK)}`},
       ...(r.sel.length?[{x:r.sel[0].x, v:-i.tL*0.45, t:`${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[])],
@@ -5855,7 +5855,7 @@ function atSmykVykres(i, r){
     vrstvy:[atrPudDrevo(C, -DP, vG, `práh ${F.n(i.bP,0)}/${F.n(i.hP,0)}`), atrPudDeska(C, vG, -i.tL, `GFB ${F.n(i.ti,1)}`),
       atrPudDrevo(C, -i.tL, 0, `vložka ${F.n(i.hV,0)}/${F.n(i.tL,0)}`, -i.lV/2, i.lV/2, -i.lV/2+8),
       atrPudDrevo(C, -i.tL, 0, `lať ${lw}/${F.n(i.tL,0)}`, -i.lV/2-lw, -i.lV/2, -i.lV/2-lw/2), atrPudDrevo(C, -i.tL, 0, "", i.lV/2, i.lV/2+lw)],
-    kusy:[{g:"abcT", x:0, v:0}],
+    kusy:[{g:"abcT", x:0, v:0}], kotvy:[-60, 60].map(x=>({x, v:26.5, d:i.dK})),
     hreb:atrHrebX(r.sel).map(x=>({x, v:i.td, ang:270, d:i.dh, L:i.Lh, dh})),
     vruty:r.xV.map(x=>({kat:katO, d:i.dv, L:i.Lv, b:vrutBKresba(katO,i.dv,i.Lv), druh:"dřevo", x, v:0, ang:270, sw:sw*0.5, op:0.85})),
     popisy:[{x:-90, v:45, t:"úhelník Simpson ABCLT210"}, {x:-60, v:26.5, t:`2× kotva fischer FBN II M${F.n(i.dK,0)}${ATR_FBN_L(i.dK)}`},
@@ -6004,7 +6004,7 @@ POSUDKY.push({
       {k:"pred", sym:"předvrtání", unit:"", def:"ano", opts:["ne","ano"], label:"vruty předvrtané (menší rozteče a vzdálenosti)"},
       {k:"nRv", sym:"n<sub>r,v</sub>", unit:"řad", def:1, step:1, label:"počet řad vrutů v prahu (1 řada v ose prahu)"},
       {k:"nv", sym:"n<sub>v</sub>", unit:"ks", def:6, step:1, label:"vrutů v řadě – polovina na každé straně kotvy, žádný za plechem"},
-      {k:"a1v", sym:"a<sub>1,v</sub>", unit:"mm", def:48, step:1, label:"rozteč vrutů v řadě"},
+      {k:"a1v", sym:"a<sub>1,v</sub>", unit:"mm", def:40, step:1, label:"rozteč vrutů v řadě (40 = min. a<sub>1</sub>, aby 3 vruty byly vně úhelníku)"},
       {k:"a3v", sym:"a<sub>3,v</sub>", unit:"mm", def:96, step:1, label:"vzdálenost krajního vrutu od konce vložky"},
       {k:"skupV", sym:"n<sub>ef</sub> vrutů", unit:"", def:"dvě skupiny – po každé straně kotvy", opts:["dvě skupiny – po každé straně kotvy","jedna řada přes celou vložku"], label:"velká mezera u kotvy → vruty na každé straně tvoří samostatnou řadu"},
       ...AT_GFB,
@@ -6151,7 +6151,7 @@ function atVnVykres(i, r, P){
     vrstvy:[...desk(-DW+sh, -DW+ti+sh, r.vyrez && two, `Fermacell ${F.n(ti,0)}`, undefined, x2), atrPudDrevo(C, -ti-bS+sh, -ti+sh, `práh ${F.n(bS,0)}/${F.n(i.hP,0)}`),
       {v1:-ti-bS+sh, v2:-ti+sh, x1:-50, x2:50, fill:C.wood2, st:C.woodS, lbl:`sloupek ${P.sloup}`, lx:30},
       ...(vys ? [{v1:-ti-bS+sh, v2:-ti+sh, x1:50, x2:150, fill:C.wood2, st:C.woodS}] : []), ...desk(-ti+sh, sh, r.vyrez, `Fermacell ${F.n(ti,0)}${r.vyrez?" (výřez)":""}`, r.vyrez ? -Wp+8 : undefined)],
-    kusy:[{g:"akrT", x:0, v:0}, ...(two?[{g:"akrT", x:x2, v:vZ, zrc:true}]:[])],
+    kusy:[{g:"akrT", x:0, v:0}, ...(two?[{g:"akrT", x:x2, v:vZ, zrc:true}]:[])], kotvy:[{x:0, v:25, d:i.dK}, ...(two?[{x:x2, v:vZ-25, d:i.dK}]:[])],
     hreb:[...atrHrebX(r.sel).map(x=>({x, v:4, ang:270, d:i.dh, L:i.Lh, dh})), ...(two?atrHrebX(r.sel).map(x=>({x:x+x2, v:vZ-4, ang:90, d:i.dh, L:i.Lh, dh})):[])],
     popisy:[{x:-20, v:62, t:`${two?"2× ":""}úhelník Simpson ${U.uh}`}, {x:0, v:25, t:`${two?"2× ":""}kotva fischer FBN II M${F.n(i.dK,0)}${ATR_FBN_L(i.dK)}`},
       ...(r.sel.length?[{x:r.sel[0].x, v:-ti-bS*0.3+sh, t:`${two?"2 × ":""}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[])],
@@ -6235,7 +6235,7 @@ function atVnSmykVykres(i, r){
   const DW = 2*ti+bS, DP = DW + (two?45:0);
   const Pd = atrPudorys(K, {fs, D:DP, yT:hb+fs*12, x1:-Wp, x2:Wp,
     vrstvy:[atrPudDeska(C, -DW, -DW+ti, `Fermacell ${F.n(ti,0)}`, -Wp, Wp, -Wp+40), atrPudDrevo(C, -ti-bS, -ti, `práh ${F.n(bS,0)}/${F.n(i.hP,0)}`), atrPudDeska(C, -ti, 0, `Fermacell ${F.n(ti,0)}`, -Wp, Wp, -Wp+15)],
-    kusy:[{g:"abcT", x:0, v:0}, ...(two?[{g:"abcT", x:0, v:-DW, zrc:true}]:[])],
+    kusy:[{g:"abcT", x:0, v:0}, ...(two?[{g:"abcT", x:0, v:-DW, zrc:true}]:[])], kotvy:[-60, 60].flatMap(x=>[{x, v:26.5, d:i.dK}, ...(two?[{x, v:-DW-26.5, d:i.dK}]:[])]),
     hreb:[...atrHrebX(r.sel).map(x=>({x, v:i.td, ang:270, d:i.dh, L:i.Lh, dh})), ...(two?atrHrebX(r.sel).map(x=>({x, v:-DW-i.td, ang:90, d:i.dh, L:i.Lh, dh})):[])],
     popisy:[{x:-90, v:45, t:`${two?"2× ":""}úhelník Simpson ABCLT210`}, {x:-60, v:26.5, t:`${two?"2 × ":""}${F.n(i.nK,0)}× kotva fischer FBN II M${F.n(i.dK,0)}${ATR_FBN_L(i.dK)}`},
       ...(r.sel.length?[{x:r.sel[0].x, v:-ti-bS*0.3, t:`${two?"2 × ":""}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[])],
@@ -6442,11 +6442,11 @@ function dxfExport(S, ramecek){
         if (Math.abs(rot) < 1 && (txt.length <= 35 || el.hasAttribute("data-t")) && !el.hasAttribute("data-nolead")){
           let bb = null; try{ bb = el.getBBox(); }catch(e){}
           const c = bb && bb.width ? P(m, bb.x+bb.width/2, bb.y+bb.height/2) : p, dt = cisla(el.getAttribute("data-t"));
-          LAB.push({si:curSvg, t:txt, c, A: dt.length>1 ? P(m, dt[0], dt[1]) : c}); return; }
+          LAB.push({si:curSvg, t:txt.replace(/(?<![\p{L}\d,.])(?:Ø)?\d+(?:,\d+)?(?:\s*[\/×]\s*\d+(?:,\d+)?)*(?![\d,.]|\s*[×\/]|\s*(?:mm|kN|°|%)|\s*\p{L}|\p{L})/gu, m=>m+" mm"), c, A: dt.length>1 ? P(m, dt[0], dt[1]) : c}); return; }
         if (Math.abs(rot) < 1) return;
         E.push(mtext(p, hh, txt, 7+h, lay, rot));
         rozsah(...p); return; }
-      const stroke = hex(zded(el,"stroke",svg)); if (!stroke) return;
+      const stroke = hex(zded(el,"stroke",svg)); if (!stroke || stroke==="#d8c08f") return;
       const da = zded(el,"stroke-dasharray",svg), dash = !!(da && da!=="none" && da!=="0"), lay = vrstva(stroke, dash, false);
       if (tag==="line"){ pline([P(m,num("x1"),num("y1")), P(m,num("x2"),num("y2"))], lay, false); return; }
       if (el.hasAttribute("data-brk")){ const c=cisla(el.getAttribute("points")); if (c.length>=4) pline([P(m,c[0],c[1]), P(m,c[c.length-2],c[c.length-1])], "koty\n6\nDĚLICÍ\n48\n20", false); return; }
@@ -6475,7 +6475,7 @@ function dxfExport(S, ramecek){
     PTS.filter(q=>q[2]===k).forEach(([x,y])=>{ const e = VE[vi(x,y)]; e[0]=Math.min(e[0],x); e[1]=Math.min(e[1],y); e[2]=Math.max(e[2],x); e[3]=Math.max(e[3],y); });
     return {vi, VE, used:new Map()}; });
   /* kóty – DIMENSION + anonymní blok *Dn s grafikou (aby se zobrazily i bez přepočtu) */
-  const DPL = [];
+  const PRE = new Map();
   DIMS.forEach(D=>{
     const H = D.dir==="H";
     const pA = H ? [D.a1, D.ref!=null?D.ref:D.c] : [D.ref!=null?D.ref:D.c, D.a1];
@@ -6483,21 +6483,39 @@ function dxfExport(S, ramecek){
     const qA = H ? [D.a1, D.c] : [D.c, D.a1], qB = H ? [D.a2, D.c] : [D.c, D.a2];
     let A=D.P(...pA), Bp=D.P(...pB); const QA=D.P(...qA), QB=D.P(...qB);
     { const G = GV[D.si], hz = Math.abs(QA[1]-QB[1]) < 1e-6, vt = Math.abs(QA[0]-QB[0]) < 1e-6;
-      if (G && (hz || vt)){ const j = G.vi((QA[0]+QB[0])/2, (QA[1]+QB[1])/2), g = G.VE[j], ax = hz ? 1 : 0, c = QA[ax], lo = g[ax], hi = g[ax+2];
+      if (G && (hz || vt)){ const j = G.vi((A[0]+Bp[0])/2, (A[1]+Bp[1])/2), g = G.VE[j], ax = hz ? 1 : 0, c = QA[ax], lo = g[ax], hi = g[ax+2];
         if (isFinite(lo) && c > lo + 1e-6 && c < hi - 1e-6){
-          const up = c - lo > hi - c, key = `${j}|${ax}|${up}`, lst = G.used.get(key) || [];
+          let up = c - lo > hi - c;
+          /* mezi pohledy bývá málo místa – kóta jde na stranu, kde je volno */
+          { const o = 1-ax, a0 = Math.min(A[o],Bp[o],QA[o],QB[o]), a1 = Math.max(A[o],Bp[o],QA[o],QB[o]); let rH = Infinity, rL = Infinity;
+            G.VE.forEach((v,k)=>{ if (k===j || !isFinite(v[0]) || Math.min(a1, v[o+2]) - Math.max(a0, v[o]) < 0) return;
+              if (v[ax] >= hi - 1e-6) rH = Math.min(rH, v[ax]-hi); if (v[ax+2] <= lo + 1e-6) rL = Math.min(rL, lo - v[ax+2]); });
+            if (up && rH < 4*hV && rL > rH) up = false; else if (!up && rL < 4*hV && rH > rL) up = true; }
+          const key = `${j}|${ax}|${up}`, lst = G.used.get(key) || [];
           let n = lst.findIndex(o=>Math.abs(o-c) < 1e-6); if (n < 0){ lst.push(c); n = lst.length-1; G.used.set(key, lst); }
           const nc = up ? hi + hV*(1.2 + 1.6*n) : lo - hV*(1.2 + 1.6*n);
           if (D.ref==null){ A = QA.slice(); Bp = QB.slice(); }
           QA[ax] = nc; QB[ax] = nc; } } }
+    const q = {A, Bp, QA, QB, ax:null};
     { const hz = Math.abs(QA[1]-QB[1]) < 1e-6, vt = Math.abs(QA[0]-QB[0]) < 1e-6;
-      if (hz || vt){ const ax = hz ? 1 : 0, o = 1-ax, lo = Math.min(QA[o],QB[o]), hi = Math.max(QA[o],QB[o]), G = GV[D.si];
-        let sg = 1; if (G){ const g = G.VE[G.vi((QA[0]+QB[0])/2, (QA[1]+QB[1])/2)]; if (isFinite(g[ax])) sg = QA[ax] >= (g[ax]+g[ax+2])/2 ? 1 : -1; }
-        for (let it=0; it<12; it++){ const c = QA[ax];
-          if (!DPL.some(d=>d.si===D.si && d.ax===ax && Math.abs(d.c-c) < 24*S && Math.min(hi,d.hi)-Math.max(lo,d.lo) > 1e-3)) break;
-          if (D.ref==null && Math.abs(A[ax]-QA[ax])<1e-6){ A = QA.slice(); Bp = QB.slice(); }
-          QA[ax] += sg*40*S; QB[ax] += sg*40*S; }
-        DPL.push({si:D.si, ax, c:QA[ax], lo, hi}); } }
+      if (hz || vt){ const ax = hz ? 1 : 0, o = 1-ax, G = GV[D.si];
+        let sg = 1; if (G){ const g = G.VE[G.vi((A[0]+Bp[0])/2, (A[1]+Bp[1])/2)]; if (isFinite(g[ax])) sg = QA[ax] >= (g[ax]+g[ax+2])/2 ? 1 : -1; }
+        /* kótovací čára aspoň 150 (1:10) od počátků vynášecích čar – vynášecí čára musí být vidět */
+        const ma = Math.abs(A[ax]-QA[ax]) > 1e-6 || Math.abs(Bp[ax]-QB[ax]) > 1e-6;
+        if (ma){ const orig = sg>0 ? Math.max(A[ax], Bp[ax]) : Math.min(A[ax], Bp[ax]);
+          const mD = ((ax===1 && sg<0) || (ax===0 && sg>0)) ? 58*S : 40*S; if (sg*(QA[ax]-orig) < mD - 1e-6){ QA[ax] = orig + sg*mD; QB[ax] = QA[ax]; } }
+        const tw = 0.5*20*S*Math.max(1, D.txt.length), mo = (QA[o]+QB[o])/2;
+        Object.assign(q, {ax, sg, si:D.si, lo:Math.min(QA[o],QB[o],mo-tw/2), hi:Math.max(QA[o],QB[o],mo+tw/2)}); } }
+    PRE.set(D, q); if (MU) (MU.DD = MU.DD || []).push({t:D.txt, dir:D.dir, c0:D.P(...(D.dir==="H"?[D.a1,D.c]:[D.c,D.a1])), ref:D.ref, A:A.slice(), QA:QA.slice(), sg:q.sg, ve:GV[D.si] ? GV[D.si].VE[GV[D.si].vi((QA[0]+QB[0])/2,(QA[1]+QB[1])/2)] : null}); });
+  /* kóty, které se překrývají (i textem), se řadí ven po DIMDLI = 200 – vnitřní (bližší konstrukci) první */
+  { const DPL = [];
+    [...PRE.values()].filter(q=>q.ax!=null).sort((p,r)=> p.si-r.si || p.ax-r.ax || p.sg-r.sg || p.sg*p.QA[p.ax] - r.sg*r.QA[r.ax]).forEach(q=>{ const ax = q.ax, sg = q.sg;
+      for (let it=0; it<20; it++){ const c = q.QA[ax], hit = DPL.filter(d=>d.si===q.si && d.ax===ax && d.sg===sg && Math.abs(d.c-c) < 40*S - 1e-6 && Math.min(q.hi,d.hi)-Math.max(q.lo,d.lo) > 1e-3);
+        if (!hit.length) break;
+        q.QA[ax] = sg*Math.max(...hit.map(d=>sg*d.c)) + sg*40*S; q.QB[ax] = q.QA[ax]; }
+      DPL.push({si:q.si, ax, sg, c:q.QA[ax], lo:q.lo, hi:q.hi}); });
+    if (MU) MU.DPL = DPL; }
+  DIMS.forEach(D=>{ const {A, Bp, QA, QB} = PRE.get(D);
     const meas = Math.hypot(QB[0]-QA[0], QB[1]-QA[1])/S;
     const ux=(QB[0]-QA[0])/(meas*S||1), uy=(QB[1]-QA[1])/(meas*S||1);
     let rot = Math.round(Math.atan2(uy, ux)*180/Math.PI*1e6)/1e6; if (rot<=-90+1e-6) rot+=180; if (rot>90+1e-6) rot-=180;
@@ -6515,13 +6533,13 @@ function dxfExport(S, ramecek){
     ext1(A,QA); ext1(Bp,QB);
     const dle = 12*S; L([QA[0]-ux*dle, QA[1]-uy*dle],[QB[0]+ux*dle, QB[1]+uy*dle]);
     const tick = Q=>{ const a=rr+Math.PI/4, dx=Math.cos(a)*tsz, dy=Math.sin(a)*tsz; L([Q[0]-dx,Q[1]-dy],[Q[0]+dx,Q[1]+dy]); }; tick(QA); tick(QB);
-    const tVal = over || F.n(meas,0);
+    const tVal = (over || F.n(meas,0)).replace(/^[-−](?=\d)/, "");
     blk += text(tp, hT, tVal, rot, "T50 d", 1, 2, "0", br, "62\n0\n", 0.75);
     blk += `0\nENDBLK\n5\n${nh()}\n330\n${br}\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n`;
     B.push(blk);
-    E.push(zakl("DIMENSION", MS, "koty", "AcDbDimension")+`280\n0\n2\n${name}\n3\n1_10\n10\n${f(QB[0])}\n20\n${f(QB[1])}\n30\n0.0\n11\n${f(tp[0])}\n21\n${f(tp[1])}\n31\n0.0\n70\n32\n71\n5\n1\n${over?enc(over):"<>"}\n`+
+    E.push(zakl("DIMENSION", MS, "koty", "AcDbDimension")+`280\n0\n2\n${name}\n3\n1_10\n10\n${f(QB[0])}\n20\n${f(QB[1])}\n30\n0.0\n11\n${f(tp[0])}\n21\n${f(tp[1])}\n31\n0.0\n70\n32\n71\n5\n1\n${over?enc(over.replace(/^[-−](?=\d)/, "")):"<>"}\n`+
       `100\nAcDbAlignedDimension\n13\n${f(A[0])}\n23\n${f(A[1])}\n33\n0.0\n14\n${f(Bp[0])}\n24\n${f(Bp[1])}\n34\n0.0\n50\n${f(rot)}\n100\nAcDbRotatedDimension\n`);
-    curSvg = D.si; [A,Bp,QA,QB,tp].forEach(p=>rozsah(...p)); curSvg = -1;
+    { const G = GV[D.si], jj = G ? G.vi((A[0]+Bp[0])/2, (A[1]+Bp[1])/2) : 0; curSvg = -1; [A,Bp,QA,QB,tp].forEach(p=>{ rozsah(...p); PTS.push([p[0], p[1], D.si, jj]); }); }
   });
   /* popisy dílčích prvků – multiodkazy ve sloupcích vlevo / vpravo od každého pohledu (pohledy dělí tučné nadpisy) */
   curSvg = -1;
@@ -6536,7 +6554,7 @@ function dxfExport(S, ramecek){
         const m = Math.min(...c.map(o=>o.t.p[1]-y)); c = c.filter(o=>o.t.p[1]-y <= m + 3*h);
         return c.sort((a,b)=>b.t.p[0]-a.t.p[0])[0].j; };
       const VE = Array.from({length:nv}, ()=>[Infinity, Infinity, -Infinity, -Infinity]);
-      PTS.filter(q=>q[2]===k).forEach(([x,y])=>{ const e = VE[vi(x,y)]; e[0]=Math.min(e[0],x); e[1]=Math.min(e[1],y); e[2]=Math.max(e[2],x); e[3]=Math.max(e[3],y); });
+      PTS.filter(q=>q[2]===k).forEach(([x,y,,jj])=>{ const e = VE[jj ?? vi(x,y)]; e[0]=Math.min(e[0],x); e[1]=Math.min(e[1],y); e[2]=Math.max(e[2],x); e[3]=Math.max(e[3],y); });
       T.forEach((q,j)=>{ const e = VE[j], y = isFinite(e[3]) ? e[3] + 40*S : q.p[1];
         E.push(mtext([q.p[0], y], q.hh, q.txt, q.att, q.lay, q.rot)); rozsah(q.p[0], y); rozsah(q.p[0], y + q.hh); });
       /* dlouhý popisek pod pohledem může přesahovat i pod sousední pohled ve stejné řadě */
@@ -6548,6 +6566,8 @@ function dxfExport(S, ramecek){
       LAB.filter(q=>q.si===k).forEach(q=>{ const j = vi(q.A[0], q.A[1]), e = VE[j]; if (!isFinite(e[0])) return;
         const sd = nv===1 ? (q.A[0] < (e[0]+e[2])/2 ? -1 : 1) : ((e[0]+e[2])/2 < xc ? -1 : 1);
         const key = `${k}|${j}|${sd}`; if (!sloupce.has(key)) sloupce.set(key, {e, sd, L:[]}); sloupce.get(key).L.push(q); }); });
+    if (MU) MU.TV = TIT.map(t=>({t:t.txt, p:t.p}));
+    if (MU) MU.LAB = LAB.filter(q=>true).map(q=>q.t);
     sloupce.forEach(({e, sd, L})=>{
       L.sort((a,b)=>b.A[1]-a.A[1] || a.A[0]-b.A[0]);
       const y1 = e[3] - h, y0 = e[1] + h; let prev = Infinity;
@@ -6582,7 +6602,7 @@ function dxfExport(S, ramecek){
     E.push(mtext(Q(xm+73,1299), 125, "měřítko:", 1, "koty"));
     E.push(mtext(Q(xm+135,838), 150, S>=5 ? "1:10" : "1:50", 1, "koty"));
     E.push(mtext(Q(xs+52,1301), 125, "str.č.:", 1, "koty"));
-    if (un.length) E.push(mtext(Q(1231,1500+200), 100, ["Únosnost kotevního bodu:", ...un].join("||"), 7, "koty"));
+    if (un.length) E.push(mtext(Q(1231,1500+200), 26*S, ["Únosnost kotevního bodu:", ...un].join("||"), 7, "koty"));
   }
   if (MU){ Object.assign(MU, {BR, B, E, Hc, nDim, ext}); return "multi"; }
   const h0 = 20*S, DS = {txt:h0, tsz:DXF_DIM.tsz*h0/2, exo:DXF_DIM.exo*h0*0.25, exe:DXF_DIM.exe*h0, gap:DXF_DIM.gap*h0};
@@ -6880,7 +6900,7 @@ function at2TahVykres(i, r, P){
       atrPudDeska(C, -tl-ti, -tl, `GFB ${F.n(ti,1)}`), atrPudDrevo(C, -tl, 0, `lať ${F.n(i.bL,0)}/${F.n(tl,0)}`, -bW/2, bW/2, -bW/2+8));
   const vM = vS - (r.pres?i.ti:0);
   const Pd = atrPudorys(K, {fs, D:DP, yT:yB+fs*11, x1:-Wp, x2:Wp, vrstvy:vr,
-    kusy:[{g:"akrT", x:0, v:0}, ...(two2?[{g:"akrT", x:x2, v:vM, zrc:true}]:[])],
+    kusy:[{g:"akrT", x:0, v:0}, ...(two2?[{g:"akrT", x:x2, v:vM, zrc:true}]:[])], kotvy:[{x:0, v:25, d:i.dS, typ:"hbs"}, ...(two2?[{x:x2, v:vM-25, d:i.dS, typ:"hbs"}]:[])],
     hreb:[...atrHrebX(r.sel).map(x=>({x, v:i.td, ang:270, d:i.dh, L:i.Lh, dh})), ...(two2?atrHrebX(r.sel).map(x=>({x:x+x2, v:vM-i.td, ang:90, d:i.dh, L:i.Lh, dh})):[])],
     popisy:[{x:-20, v:62, t:`${two2?"2× ":""}úhelník Simpson ${U.uh}`}, {x:0, v:25, t:`${two2?"2× ":""}vrut Rothoblaas HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)}`},
       ...(r.sel.length?[{x:r.sel[0].x, v:P.vnitrni ? vS+hS*0.6 : -tl*0.45, t:`${two2?"2 × ":""}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[])],
@@ -6919,17 +6939,34 @@ function at2SmykVykres(i, r, P){
   const two = r.nU>1;
   s += txt(0, yB+fs*2.4, `${two?"2× ":""}ABCLT210 · ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)} do ${P.vnitrni?"prahu":"vložky"} · ${r.nB}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lb,0)} do stropu${P.vnitrni?"":` · ${F.n(r.nV,0)}× vrut Ø${F.n(i.dv,0)} × ${F.n(i.Lv,0)} vložka → práh`}`, "middle", 0, fs*0.9, C.f);
   /* ---------- PŮDORYS vodorovného ramene ---------- */
-  const yP = yB + Math.max(fs*5.5, 90) + Math.max(0, -i.xB) + (two ? i.bP + (r.pres ? 2*i.ti : 0) + G.H + i.bB : 0);
-  s += txt(-W, yP-Math.max(0,-i.xB)-fs*0.6-(two ? i.bP + (r.pres ? 2*i.ti : 0) + G.H + i.bB : 0), "PŮDORYS PATKY", "start", 0, fs*1.5, C.f, ` font-weight="700"`);
+  const yP = yB + Math.max(fs*5.5, 90) + Math.max(0, -i.xB) + (two ? i.bP + (r.pres ? 2*i.ti : 0) + G.H + i.bB : i.bP + 2*i.ti + (P.vnitrni ? 0 : i.tL) + 10);
+  s += txt(-W, yP-Math.max(0,-i.xB)-fs*0.6-(two ? i.bP + (r.pres ? 2*i.ti : 0) + G.H + i.bB : i.bP + 2*i.ti + (P.vnitrni ? 0 : i.tL) + 10), "PŮDORYS PATKY", "start", 0, fs*1.5, C.f, ` font-weight="700"`);
   s += rect(-W, yP+i.xB, 2*W, i.bB, C.wood2, C.woodS) + K.grainH(-W, W, yP+i.xB, yP+i.xB+i.bB, 3);
   s += line(-W, yP, W, yP, C.f, sw*1.4) + txt(G.L/2+fs*0.6, yP-fs*0.3, "líc dřeva", "start", 0, fs*0.8, C.f);
   s += at2AbcT(K, 0, yP);
   r.selB.forEach(h=>{ s += spojHlavaSvg({typ:"hrebik", x:h.x, y:yP+h.y, d:i.dh, dh, sw:sw*0.5}); });
   s += dimV(yP, yP+i.xB, W-fs*1.2, F.n(i.xB,0), null, "xB", i.xB) + dimV(yP+i.xB, yP+i.xB+i.bB, W-fs*3.2, F.n(i.bB,0), null, "bB", i.bB);
   s += txt(-W+fs*0.5, yP+i.xB+i.bB-fs*0.5, "stropnice (pod deskou)", "start", 0, fs*0.8, C.f);
+  if (!P.vnitrni){ const tl = i.tL, lw = 40;
+    s += rect(-i.lV/2, yP-tl, i.lV, tl, C.wood, C.woodS) + [-i.lV/2-lw, i.lV/2].map(x=>rect(x, yP-tl, lw, tl, C.wood, C.woodS)).join("");
+    s += rect(-W, yP-tl-i.ti, 2*W, i.ti, C.gfb, C.gfbS) + rect(-W, yP-tl-i.ti-i.bP, 2*W, i.bP, C.wood, C.woodS);
+    s += txt(-W+fs*0.5, yP-tl-i.ti-i.bP*0.35, `práh ${F.n(i.bP,0)}/${F.n(i.hP,0)}`, "start", 0, fs*0.8, C.f) + txt(-i.lV/2+fs*0.5, yP-tl*0.3, `vložka ${F.n(i.hV,0)}/${F.n(tl,0)}`, "start", 0, fs*0.8, C.f);
+    s += txt(W-fs*0.5, yP-tl-i.ti*0.2, `GFB ${F.n(i.ti,1)}`, "end", 0, fs*0.7, C.gfbS);
+    atrHrebX(r.sel).forEach(x=>{ s += dilySvg(x, yP+G.t, 270, i.dh, [{t:"hreb", L:Math.min(i.Lh, tl+G.t), dh}], sw*0.5); });
+    if (r.sel.length) s += `<text x="${r.sel[0].x}" y="${yP-tl*0.5}" font-size="${fs*0.9}" visibility="hidden" data-t="${atrHrebX(r.sel)[0]},${yP-tl*0.4}">${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}</text>`; }
+  else { const T = i.bP + (r.pres ? 2*i.ti : 0), y2 = yP - T, tf = i.ti, xo = G.L/2 + 10, pf = r.pres ? tf : 0;
+    /* stěna v řezu: práh + Fermacell (u kotvy bez průchodu je ve Fermacellu otvor) */
+    const fer = (y, lbl) => r.pres ? rect(-W, y, 2*W, tf, C.gfb, C.gfbS) : rect(-W, y, W-xo, tf, C.gfb, C.gfbS) + rect(xo, y, W-xo, tf, C.gfb, C.gfbS);
+    s += rect(-W, yP-pf-i.bP, 2*W, i.bP, C.wood, C.woodS) + txt(-W+fs*0.5, yP-pf-i.bP*0.35, `práh ${F.n(i.bP,0)}/${F.n(i.hP,0)}`, "start", 0, fs*0.8, C.f);
+    s += r.pres ? fer(yP-tf) : fer(yP);
+    if (two) s += r.pres ? fer(y2) : fer(y2-tf);
+    else s += rect(-W, yP-pf-i.bP-tf, 2*W, tf, C.gfb, C.gfbS);
+    s += txt(W-fs*0.5, (r.pres ? yP-tf : yP) + tf*0.6, `Fermacell ${F.n(tf,0)}`, "end", 0, fs*0.7, C.gfbS);
+    atrHrebX(r.sel).forEach(x=>{ s += dilySvg(x, yP+G.t, 270, i.dh, [{t:"hreb", L:i.Lh, dh}], sw*0.5); });
+    if (r.sel.length) s += `<text x="${r.sel[0].x}" y="${yP-pf-i.bP*0.6}" font-size="${fs*0.9}" visibility="hidden" data-t="${atrHrebX(r.sel)[0]},${yP-pf-8}">${two?"2 × ":""}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}</text>`;
+    if (two) atrHrebX(r.sel).forEach(x=>{ s += dilySvg(x, y2-G.t, 90, i.dh, [{t:"hreb", L:i.Lh, dh}], sw*0.5); }); }
   if (two){ const T = i.bP + (r.pres ? 2*i.ti : 0), y2 = yP - T;
     s += rect(-W, y2-i.xB-i.bB, 2*W, i.bB, C.wood2, C.woodS) + K.grainH(-W, W, y2-i.xB-i.bB, y2-i.xB, 3);
-    s += rect(-W, y2, 2*W, T, "#f4f1ea", C.hid, hd) + txt(-W+fs*0.5, yP-T/2+fs*0.3, `stěna (práh ${F.n(i.bP,0)}${r.pres?` + Fermacell 2 × ${F.n(i.ti,0)}`:""})`, "start", 0, fs*0.8, C.hid);
     s += `<rect x="${-G.L/2}" y="${y2-G.H}" width="${G.L}" height="${G.H}" fill="${C.steel}" fill-opacity="0.9" stroke="${C.steelS}" stroke-width="${sw*0.55}"/>`+
       G.c.map(c=>`<circle cx="${c.x}" cy="${y2-c.y}" r="${c.r}" fill="#f7f9fa" stroke="${C.steelS}" stroke-width="${sw*0.5}"/>`).join("");
     r.selB.forEach(h=>{ s += spojHlavaSvg({typ:"hrebik", x:h.x, y:y2-h.y, d:i.dh, dh, sw:sw*0.5}); }); }
@@ -7104,10 +7141,10 @@ const at2SekceVrutS = {id:"strop", nazev:"Vrut HBS PLATE do stropnice – vytaž
         {k:"dv", sym:"d<sub>v</sub>", unit:"mm", def:8, step:2, label:"průměr vrutu Hašpl s talířovou hlavou"},
         {k:"Lv", sym:"L<sub>v</sub>", unit:"mm", def:200, step:20, label:"délka vrutu (vložka + GFB + práh)"},
         {k:"pred", sym:"předvrtání", unit:"", def:"ano", opts:["ne","ano"], label:"vruty předvrtané"},
-        {k:"nRv", sym:"n<sub>r,v</sub>", unit:"řad", def:2, step:1, label:"počet řad vrutů v prahu (práh 100 → 2 řady)"},
+        {k:"nRv", sym:"n<sub>r,v</sub>", unit:"řad", def:1, step:1, label:"počet řad vrutů v prahu (1 řada v ose prahu)"},
         {k:"a2v", sym:"a<sub>2,v</sub>", unit:"mm", def:40, step:1, label:"vzdálenost řad vrutů"},
-        {k:"nv", sym:"n<sub>v</sub>", unit:"ks", def:4, step:1, label:"vrutů v řadě – polovina na každé straně kotvy"},
-        {k:"a1v", sym:"a<sub>1,v</sub>", unit:"mm", def:48, step:1, label:"rozteč vrutů v řadě"},
+        {k:"nv", sym:"n<sub>v</sub>", unit:"ks", def:6, step:1, label:"vrutů v řadě – polovina na každé straně kotvy, žádný za plechem"},
+        {k:"a1v", sym:"a<sub>1,v</sub>", unit:"mm", def:40, step:1, label:"rozteč vrutů v řadě"},
         {k:"a3v", sym:"a<sub>3,v</sub>", unit:"mm", def:96, step:1, label:"vzdálenost krajního vrutu od konce vložky"},
         ...AT_GFB,
         {k:"hP", sym:"h<sub>P</sub>", unit:"mm", def:100, step:5, label:"výška dolního prahu 2.NP"},
@@ -7255,6 +7292,7 @@ function atrPudorys(K, o){
   if (isFinite(vb0)) [o.x1, o.x2].forEach(x=>{ const m = (vb0+vb1)/2, a = Math.min(fs*0.8, (vb1-vb0)*0.3);
     s += `<polyline data-brk="1" points="${f(x)},${f(vb0-fs*0.5)} ${f(x)},${f(m-a)} ${f(x-a*0.6)},${f(m-a*0.3)} ${f(x+a*0.6)},${f(m+a*0.3)} ${f(x)},${f(m+a)} ${f(x)},${f(vb1+fs*0.5)}" fill="none" stroke="${C.woodS}" stroke-width="${f(sw)}"/>`; });
   (o.hreb||[]).forEach(h=>{ s += dilySvg(h.x, Y(h.v), h.ang, h.d, [{t:"hreb", L:h.L, dh:h.dh}], sw*0.5); });
+  (o.kotvy||[]).forEach(k=>{ s += atrKotvaHlava(K, k.x, Y(k.v), k.d, k.typ); });
   (o.vruty||[]).forEach(v=>{ s += vrutSvg({...v, y:Y(v.v)}); });
   (o.popisy||[]).forEach(p=>{ s += lb(p.x, p.v, p.t); });
   /* kóty: řetěz tlouštěk vrstev vlevo, poloha kotvy od líce vpravo */
@@ -7265,6 +7303,12 @@ function atrPudorys(K, o){
   const vMax = Math.max(o.vMax ?? 90, ...(o.kusy||[]).map(k=>k.zrc ? 0 : k.v + ATR_GEO_T[k.g].bb[3]));
   return {s, y2: Y(vMax) + fs*4};
 }
+/* hlava kotvy shora: FBN II = podložka Ø2d + šestihranná matice 1,7d + konec svorníku; HBS PLATE = kuželová hlava s TX */
+function atrKotvaHlava(K, x, y, d, typ){ const {C, sw, f} = K, st = `stroke="${C.steelS}" stroke-width="${f(sw*0.55)}"`;
+  if (typ==="hbs"){ const D = d<=8 ? 14.5 : d<=10 ? 18.25 : 20.75;
+    return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(D/2)}" fill="${C.steel}" ${st}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(d*0.28)}" fill="#f7f9fa" ${st}/>`; }
+  const R = 1.7*d/Math.sqrt(3), hx = Array.from({length:6}, (_,j)=>{ const a = Math.PI/6 + j*Math.PI/3; return `${f(x+R*Math.cos(a))},${f(y+R*Math.sin(a))}`; }).join(" ");
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(d)}" fill="${C.steel}" ${st}/><polygon points="${hx}" fill="${C.steel}" ${st}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(d/2)}" fill="#f7f9fa" ${st}/>`; }
 /* společné vrstvy: dřevo (řez), opláštění */
 function atrPudDrevo(C, v1, v2, lbl, x1, x2, lx){ return {v1, v2, fill:C.wood, st:C.woodS, drevo:true, lbl, x1, x2, lx}; }
 function atrPudDeska(C, v1, v2, lbl, x1, x2, lx){ return {v1, v2, fill:C.gfb, st:C.gfbS, lbl, x1, x2, lx}; }
