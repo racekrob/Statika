@@ -5712,7 +5712,8 @@ function atSmykVypocet(i){
 function atrKit(fs, i){
   const C=ATR_C, sw=fs/9, f=v=>Math.round(v*100)/100;
   const line=(x1,y1,x2,y2,c,w,extra="")=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c}" stroke-width="${f(w)}" ${extra}/>`;
-  const rect=(x,y,w,h,fill,st,extra="")=>`<rect x="${f(Math.min(x,x+w))}" y="${f(Math.min(y,y+h))}" width="${f(Math.abs(w))}" height="${f(Math.abs(h))}" fill="${fill}" stroke="${st}" stroke-width="${f(sw)}" ${extra}/>`;
+  let nc = "";
+  const rect=(x,y,w,h,fill,st,extra="")=>`<rect${nc && fill!==C.conc && fill!=="#efe4cc" && !/data-nocut/.test(extra) ? ` data-nocut="${nc}"` : ""} x="${f(Math.min(x,x+w))}" y="${f(Math.min(y,y+h))}" width="${f(Math.abs(w))}" height="${f(Math.abs(h))}" fill="${fill}" stroke="${st}" stroke-width="${f(sw)}" ${extra}/>`;
   const txt=(x,y,t,anchor="middle",rot=0,size=fs,col=C.dim,extra="")=>`<text x="${f(x)}" y="${f(y)}" font-size="${f(size)}" fill="${col}" text-anchor="${anchor}" font-family="IBM Plex Sans, Arial, sans-serif"${rot?` transform="rotate(${rot} ${f(x)} ${f(y)})"`:""}${extra}>${t}</text>`;
   const ed=(k,v)=> (k && i[k]!==undefined) ? ` class="edk" data-k="${k}" data-v="${Math.round(v*10)/10}"><title>Klikněte a zadejte novou hodnotu</title` : "";
   const tick=(x,y)=>line(x-fs*0.35,y+fs*0.35,x+fs*0.35,y-fs*0.35,C.dim,sw*1.2);
@@ -5734,7 +5735,7 @@ function atrKit(fs, i){
       (!bezKotvy && G.dh ? `<path d="${G.dh}" fill="none" stroke="${C.wall}" stroke-width="${f(sw*0.55)}"/>` : "")+`</g>`; };
   const podl=(x1,x2,h,lx,t)=>line(x1,-h,x2,-h,C.wall,sw*0.8,`stroke-dasharray="${f(fs*1.6)} ${f(fs*0.6)}"`)+(lx==null?"":atrLb(fs, lx, -h, t||`horní líc podlahy +${h} mm`));
   const otvory=(key,x0)=>ATR_GEO[key].c.map(c=>`<circle cx="${f(x0+c[0])}" cy="${f(c[1])}" r="${c[2]}" fill="#f7f9fa" stroke="${C.steelS}" stroke-width="${f(sw*0.55)}"/>`).join("");
-  return {C, sw, f, line, rect, txt, dimH, dimV, brkH, grainV, grainH, xcross, beton, kus, otvory, podl};
+  return {C, sw, f, line, rect, txt, dimH, dimV, brkH, grainV, grainH, xcross, beton, kus, otvory, podl, nocut:v=>{ nc = v; return ""; }};
 }
 function atrPodlH(U, np2){ return np2 ? 130 : (U && U.H===165 ? 180 : 220); }
 function atrSvg(s, x1, y1, x2, y2, popis){
@@ -5772,7 +5773,8 @@ function atTahVykres(i, r, U=AT_UH[205]){
   if (r.sel.length) s += atrLb(fs, r.sel[0].x, -r.sel[0].y, `${n2h}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`);
   if (r.vyV.length && r.vyV[0] < yTop-20) s += atrLb(fs, 0, -r.vyV[0], vrT);
   /* ---------- ŘEZ ---------- */
-  const ox = Wp + 170 + i.tL + i.ti + i.hS, xL=-i.tL, xG=-i.tL-i.ti, xS=xG-i.hS, X=v=>ox+v;
+  const ox = Wp + 320 + i.tL + i.ti + i.hS, xL=-i.tL, xG=-i.tL-i.ti, xS=xG-i.hS, X=v=>ox+v;
+  K.nocut("lr");
   s += txt(X(xS), -yTop-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
   s += K.beton(X(xS+i.pr), X(150), hb, true) + dimH(X(xS), X(xS+i.pr), hb+fs*2, F.n(i.pr,0), hb, "pr", i.pr) + dimH(X(xS+i.pr), X(25), hb+fs*4.2, `c<tspan baseline-shift="sub" font-size="${fs*0.7}">1</tspan> = ${F.n(i.c,0)}`, hb);
   s += rect(X(xS), -i.hP, i.hS, i.hP, C.wood2, C.woodS) + K.xcross(X(xS), -i.hP, X(xG), 0);
@@ -5787,7 +5789,7 @@ function atTahVykres(i, r, U=AT_UH[205]){
   s += txt(X(xS+i.hS/2), -yTop+fs*2.2, `sloup ${F.n(i.hS,0)}`, "middle", 0, fs*0.9, C.f);
   s += txt(X(xG-fs*0.3), -yTop+fs*9.5, `GFB ${F.n(i.ti,1)}`, "end", -90, fs*0.85, C.gfbS);
   s += txt(X(35), -U.H*0.55, U.uh, "start", 0, fs, C.f, " data-nodxf");
-  s += dimH(X(xS), X(xG), -yTop-fs*1.2, F.n(i.hS,0), -yTop, "hS", i.hS);
+  s += dimH(X(xS), X(xG), -yTop-fs*1.2, F.n(i.hS,0), -yTop, "hS", i.hS) + dimH(X(xG), X(xL), -yTop-fs*1.2, F.n(i.ti,i.ti%1?1:0), -yTop, "ti", i.ti);
   s += dimH(X(xL), X(0), -yTop-fs*1.2, F.n(i.tL,0), -yTop, "tL", i.tL);
   s += dimH(X(0), X(25), hb+fs*2, "25", hb);
   if (r.vyV.length) s += dimH(X(-(i.Lv)), X(0), -r.vyV[0]-fs*1.4, `L = ${F.n(i.Lv,0)}`, null, "Lv", i.Lv);
@@ -5844,7 +5846,8 @@ function atSmykVykres(i, r){
   if (r.sel.length) s += atrLb(fs, r.sel[0].x, -r.sel[0].y, `${n2h}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`);
   if (r.xV.length) s += atrLb(fs, r.xV[0], -r.yR[0], vrT);
   /* ---------- ŘEZ (vložkou) ---------- */
-  const ox = Wp + 170 + i.tL + i.ti + i.bP, xL=-i.tL, xG=-i.tL-i.ti, xS=xG-i.bP, X=v=>ox+v;
+  const ox = Wp + 320 + i.tL + i.ti + i.bP, xL=-i.tL, xG=-i.tL-i.ti, xS=xG-i.bP, X=v=>ox+v;
+  K.nocut("lr");
   s += txt(X(xS), -hL-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
   s += K.beton(X(xS+i.pr), X(110), hb, true) + dimH(X(xS), X(xS+i.pr), hb+fs*2, F.n(i.pr,0), hb, "pr", i.pr) + dimH(X(xS+i.pr), X(i.eK), hb+fs*4.2, `c<tspan baseline-shift="sub" font-size="${fs*0.7}">1</tspan> = ${F.n(i.c,0)}`, hb);
   s += rect(X(xS), -i.hP, i.bP, i.hP, C.wood2, C.woodS) + K.xcross(X(xS), -i.hP, X(xG), 0);
@@ -5861,7 +5864,7 @@ function atSmykVykres(i, r){
   s += txt(X(xL+i.tL/2), -i.zV-i.hV-fs*0.6, "vložka", "middle", 0, fs*0.9, C.f);
   s += txt(X(xL+i.tL/2), -hL+fs*4.5, "lať", "middle", 0, fs*0.85, C.hid);
   s += txt(X(xG-fs*0.3), -i.zV-i.hV-fs*3.6, `GFB ${F.n(i.ti,1)}`, "start", -90, fs*0.85, C.gfbS);
-  s += dimH(X(xS), X(xG), -hL-fs*1.2, F.n(i.bP,0), -hL, "bP", i.bP);
+  s += dimH(X(xS), X(xG), -hL-fs*1.2, F.n(i.bP,0), -hL, "bP", i.bP) + dimH(X(xG), X(xL), -hL-fs*1.2, F.n(i.ti,i.ti%1?1:0), -hL, "ti", i.ti);
   s += dimH(X(xL), X(0), -hL-fs*1.2, F.n(i.tL,0), -hL, "tL", i.tL);
   s += dimV(0, -i.zV-i.hV, X(60), F.n(i.zV+i.hV,0), X(0));
   s += dimH(X(-i.Lv), X(0), -i.zV-i.hV-fs*2.4, `L = ${F.n(i.Lv,0)}`, null, "Lv", i.Lv);
@@ -6148,7 +6151,8 @@ function atVnVykres(i, r, P){
   s += atrLb(fs, 12, -U.H*0.45, `${n2}úhelník Simpson ${U.uh}`) + atrLb(fs, 0, 45, `${n2}kotva fischer FBN II M${F.n(i.dK,0)}${ATR_FBN_L(i.dK)}`);
   if (r.sel.length) s += atrLb(fs, r.sel[0].x, -r.sel[0].y, `${n2h}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`);
   /* ---------- ŘEZ ---------- */
-  const ox = Wp + 210 + (two?100:0) + 2*ti + bS, X=v=>ox+v, xa=-ti, xb=-ti-bS, xc=-2*ti-bS;
+  const ox = Wp + 360 + (two?100:0) + 2*ti + bS, X=v=>ox+v, xa=-ti, xb=-ti-bS, xc=-2*ti-bS;
+  K.nocut("lr");
   s += txt(X(xc-(two?90:0)), -yTop-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
   s += K.beton(X(xc-(two?100:40)), X(100), hb);
   s += rect(X(xb), -i.hP, bS, i.hP, C.wood2, C.woodS) + K.xcross(X(xb), -i.hP, X(xa), 0);
@@ -6241,7 +6245,8 @@ function atVnSmykVykres(i, r){
   s += dimV(0, -i.hP, Wp-fs*1.4, F.n(i.hP,0), 90, "hP", i.hP);
   s += txt(0, hb+fs*2.2, `${two?"2× ":""}ABCLT210 · ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)}${two?" na každou":""} · ${two?"2 × ":""}${F.n(i.nK,0)}× FBN II M${F.n(i.dK,0)}`, "middle", 0, fs*0.9, C.f, " data-nodxf");
   /* ---------- ŘEZ ---------- */
-  const ox = Wp + 210 + (two?100:0) + 2*ti + bS, X=v=>ox+v, xa=-ti, xb=-ti-bS, xc=-2*ti-bS;
+  const ox = Wp + 360 + (two?100:0) + 2*ti + bS, X=v=>ox+v, xa=-ti, xb=-ti-bS, xc=-2*ti-bS;
+  K.nocut("lr");
   s += txt(X(xc-(two?90:0)), -yTop-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
   s += K.beton(X(xc-(two?100:40)), X(100), hb);
   s += rect(X(xb), -i.hP, bS, i.hP, C.wood2, C.woodS) + K.xcross(X(xb), -i.hP, X(xa), 0);
@@ -6353,12 +6358,12 @@ function dxfDimG(svg, dir, a1, a2, c, ref){
 const DXF_VRSTVY = {
   "TRUSS_OUTLINE": {col:38}, "koty": {col:5, lw:9}, "ocel": {col:1}, "stěny": {col:7, lw:50}, "základy": {col:7, lw:50}, "střecha": {col:1}};
 /* úzká kóta: místo pro text vedle kóty na straně lo / hi (soused ve stejné řadě) */
-function DIM_RM(p, Q, S){ const hT = 20*S, tsz = DXF_DIM.tsz*hT/2, gap = DXF_DIM.gap*hT, cw = 0.55*hT, o = 1-p.ax;
+function DIM_RM(p, Q, S){ const hT = 20*S, tsz = DXF_DIM.tsz*hT/2, gap = DXF_DIM.gap*hT, cw = 0.5*hT, o = 1-p.ax;
   const ext = r => [Math.min(r.QA[o],r.QB[o]), Math.max(r.QA[o],r.QB[o])], [pl, ph] = ext(p), len = ph-pl, tw = cw*p.tl;
-  const nar = len < tw + 2*tsz + 2*gap, need = tsz + 2*gap + tw;
+  const nar = len < tw + 2*tsz + 2*gap, need = tsz + gap + tw;
   const room = (end, k) => { const sg = k ? -1 : 1; let nb = null, g = Infinity;
     Q.forEach(r=>{ if (r===p || r.si!==p.si || r.ax!==p.ax || Math.abs(r.QA[r.ax]-p.QA[p.ax]) > 1e-6) return; const d = sg*(ext(r)[k]-end); if (d > -1e-3 && d < g){ g = d; nb = r; } });
-    if (!nb) return Infinity; const e = ext(nb), l = e[1]-e[0]; return Math.max(g,0) + (l < cw*nb.tl + 2*tsz + 2*gap ? 0 : l/2 - cw*nb.tl/2 - gap); };
+    if (!nb) return Infinity; const e = ext(nb), l = e[1]-e[0]; return Math.max(g,0) + (l < cw*nb.tl + 2*tsz + 2*gap ? 0 : l/2 - cw*nb.tl/2 - gap/2); };
   return {nar, need, lo:room(pl, 1), hi:room(ph, 0)}; }
 function dxfExport(S, ramecek){
   S = S>0 ? S : 1;
@@ -6449,7 +6454,7 @@ function dxfExport(S, ramecek){
     }
     return out; };
   const cisla = s => (s||"").match(/[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g)?.map(Number) || [];
-  const DIMS = [], RCT = [];
+  const DIMS = [], RCT = [], CUTS = [];
   const FSB = new Map(), zakladFs = svg => { if (!FSB.has(svg)){ const v=[...svg.querySelectorAll("text")].map(t=>parseFloat(zded(t,"font-size",svg)||0)).filter(x=>x>0).sort((a,b)=>a-b);
     FSB.set(svg, v.length ? v[Math.floor(v.length/2)] : 10); } return FSB.get(svg); };
   let kurzor = 0;
@@ -6486,13 +6491,13 @@ function dxfExport(S, ramecek){
       const stroke = hex(zded(el,"stroke",svg)); if (!stroke || stroke==="#d8c08f") return;
       const da = zded(el,"stroke-dasharray",svg), dash = !!(da && da!=="none" && da!=="0"), lay = vrstva(stroke, dash, false);
       if (tag==="line"){ pline([P(m,num("x1"),num("y1")), P(m,num("x2"),num("y2"))], lay, false); return; }
-      if (el.hasAttribute("data-brk")){ const c=cisla(el.getAttribute("points")); if (c.length>=4) pline([P(m,c[0],c[1]), P(m,c[c.length-2],c[c.length-1])], "koty\n6\nDĚLICÍ\n48\n20", false); return; }
+      if (el.hasAttribute("data-brk")){ const c=cisla(el.getAttribute("points")); if (c.length>=4){ const a=P(m,c[0],c[1]), b=P(m,c[c.length-2],c[c.length-1]); CUTS.push([a,b]); rozsah(...a); rozsah(...b); } return; }
       if (tag==="polyline" || tag==="polygon"){ const c=cisla(el.getAttribute("points")), pts=[]; for (let k=0;k+1<c.length;k+=2) pts.push(P(m,c[k],c[k+1])); pline(pts, lay, tag==="polygon"); return; }
       if (tag==="rect"){ const x=num("x"), y=num("y"), w=num("width"), h=num("height"); let rx=Math.min(num("rx")||num("ry"), w/2), ry=Math.min(num("ry")||rx, h/2);
         if (!(w>0&&h>0)) return;
         if (rx>0){ const pts=[]; const ob=(cx,cy,a0)=>{ for (let j=0;j<=6;j++){ const a=(a0+90*j/6)*Math.PI/180; pts.push(P(m,cx+rx*Math.cos(a),cy+ry*Math.sin(a))); } };
           ob(x+w-rx,y+ry,-90); ob(x+w-rx,y+h-ry,0); ob(x+rx,y+h-ry,90); ob(x+rx,y+ry,180); pline(pts, lay, true); }
-        else { const pts=[P(m,x,y),P(m,x+w,y),P(m,x+w,y+h),P(m,x,y+h)]; if (curSvg<0) pline(pts, lay, true); else { pts.forEach(q=>rozsah(...q)); RCT.push({si:curSvg, pts, lay}); } } return; }
+        else { const pts=[P(m,x,y),P(m,x+w,y),P(m,x+w,y+h),P(m,x,y+h)]; if (curSvg<0) pline(pts, lay, true); else { pts.forEach(q=>rozsah(...q)); RCT.push({si:curSvg, pts, lay, nc:el.getAttribute("data-nocut")||""}); } } return; }
       if (tag==="circle" || tag==="ellipse"){ const cx=num("cx"), cy=num("cy"), rx=tag==="circle"?num("r"):num("rx"), ry=tag==="circle"?num("r"):num("ry"); if (!(rx>0)) return;
         const c=P(m,cx,cy), a=P(m,cx+rx,cy), b=P(m,cx,cy+ry), ra=Math.hypot(a[0]-c[0],a[1]-c[1]), rb=Math.hypot(b[0]-c[0],b[1]-c[1]);
         if (Math.abs(ra-rb) < 1e-6*Math.max(ra,1)){ E.push(zakl("CIRCLE", MS, lay, "AcDbCircle")+`10\n${f(c[0])}\n20\n${f(c[1])}\n30\n0.0\n40\n${f(ra)}\n`); rozsah(c[0]-ra,c[1]-ra); rozsah(c[0]+ra,c[1]+ra); }
@@ -6515,11 +6520,19 @@ function dxfExport(S, ramecek){
     RCT.forEach(R=>{ const G = GV[R.si], base = R.lay.split("\n")[0];
       if (!G || base==="ocel" || base==="koty"){ pline(R.pts, R.lay, true); return; }
       const e = G.VE[G.vi((R.pts[0][0]+R.pts[2][0])/2, (R.pts[0][1]+R.pts[2][1])/2)], tol = 12*S;
-      const cut = [0,1,2,3].map(k=>{ const p=R.pts[k], q=R.pts[(k+1)%4];
+      const cut = [0,1,2,3].map(k=>{ const p=R.pts[k], q=R.pts[(k+1)%4]; if (R.nc && R.nc.includes("trbl"[k])) return false;
         if (Math.abs(p[0]-q[0])<1e-6) return Math.abs(p[0]-e[0])<tol || Math.abs(p[0]-e[2])<tol;
         if (Math.abs(p[1]-q[1])<1e-6) return Math.abs(p[1]-e[1])<tol || Math.abs(p[1]-e[3])<tol; return false; });
       if (!cut.some(Boolean)){ pline(R.pts, R.lay, true); return; }
-      [0,1,2,3].forEach(k=>{ const p=R.pts[k], q=R.pts[(k+1)%4]; E.push(cara(p, q, cut[k] ? "koty\n6\nDĚLICÍ\n48\n20" : R.lay)); }); });
+      [0,1,2,3].forEach(k=>{ const p=R.pts[k], q=R.pts[(k+1)%4]; if (cut[k]) CUTS.push([p,q]); else E.push(cara(p, q, R.lay)); }); });
+    /* hranice výřezu: navazující úseky na jedné přímce v jednom kuse (aby se projevil typ čáry) */
+    { const tl = 0.5, gp = 4*S, H = [], V = [];
+      CUTS.forEach(([p,q])=>{ if (Math.abs(p[1]-q[1]) < tl) H.push({c:(p[1]+q[1])/2, a:Math.min(p[0],q[0]), b:Math.max(p[0],q[0])});
+        else if (Math.abs(p[0]-q[0]) < tl) V.push({c:(p[0]+q[0])/2, a:Math.min(p[1],q[1]), b:Math.max(p[1],q[1])}); else E.push(cara(p, q, "koty\n6\nDĚLICÍ\n48\n20")); });
+      const sluc = (L, hz) => { L.sort((u,v)=>u.c-v.c || u.a-v.a); const out = [];
+        L.forEach(u=>{ const o = out.find(w=>Math.abs(w.c-u.c) < tl && u.a <= w.b + gp && u.b >= w.a - gp); if (o){ o.a = Math.min(o.a,u.a); o.b = Math.max(o.b,u.b); } else out.push({...u}); });
+        out.forEach(w=>E.push(cara(hz?[w.a,w.c]:[w.c,w.a], hz?[w.b,w.c]:[w.c,w.b], "koty\n6\nDĚLICÍ\n48\n20"))); };
+      sluc(H, true); sluc(V, false); }
     curSvg = c0; }
   /* kóty – DIMENSION + anonymní blok *Dn s grafikou (aby se zobrazily i bez přepočtu) */
   const PRE = new Map();
@@ -6559,7 +6572,7 @@ function dxfExport(S, ramecek){
         if (ma){ const orig = sg>0 ? Math.max(A[ax], Bp[ax]) : Math.min(A[ax], Bp[ax]);
           const mD = ((ax===1 && sg<0) || (ax===0 && sg>0)) ? 58*S : 40*S; if (sg*(QA[ax]-orig) < mD - 1e-6){ QA[ax] = orig + sg*mD; QB[ax] = QA[ax]; } }
         const tw = 0.5*20*S*Math.max(1, D.txt.length), mo = (QA[o]+QB[o])/2, wide = Math.abs(QB[o]-QA[o]) >= tw + 20*S;
-        Object.assign(q, {ax, sg, si:D.si, tl:Math.max(1, D.txt.replace(/^[-−]/,"").replace(/<[^>]*>/g,"").length), lo:Math.min(QA[o],QB[o],wide?mo-tw/2:Infinity), hi:Math.max(QA[o],QB[o],wide?mo+tw/2:-Infinity)}); } }
+        Object.assign(q, {ax, sg, si:D.si, tl:Math.max(1, (t=>t.length - 0.5*(t.match(/[,.]/g)||[]).length)(D.txt.replace(/^[-−]/,"").replace(/<[^>]*>/g,""))), lo:Math.min(QA[o],QB[o],wide?mo-tw/2:Infinity), hi:Math.max(QA[o],QB[o],wide?mo+tw/2:-Infinity)}); } }
     PRE.set(D, q); if (MU) (MU.DD = MU.DD || []).push({t:D.txt, dir:D.dir, c0:D.P(...(D.dir==="H"?[D.a1,D.c]:[D.c,D.a1])), ref:D.ref, A:A.slice(), QA:QA.slice(), sg:q.sg, ve:GV[D.si] ? GV[D.si].VE[GV[D.si].vi((QA[0]+QB[0])/2,(QA[1]+QB[1])/2)] : null}); });
   /* řetězové kóty (navazující koncem na začátek) jednoho pohledu do jedné řady – na nejvzdálenější z nich */
   { const Q = [...PRE.values()].filter(q=>q.ax!=null), par = Q.map((_,k)=>k), fd = k => par[k]===k ? k : (par[k] = fd(par[k]));
@@ -6589,7 +6602,7 @@ function dxfExport(S, ramecek){
     const rr = rot*Math.PI/180, nx = -Math.sin(rr), ny = Math.cos(rr);
     let tp = [mid[0]+nx*(gap+hT/2), mid[1]+ny*(gap+hT/2)], ven = null;
     /* text se mezi vynášecí čáry nevejde → vedle (DIMATFIT = 3), na stranu bez navazující kóty */
-    { const q0 = PRE.get(D), tVal0 = (over || F.n(meas,0)).replace(/^[-−](?=\d)/, ""), tw = 0.55*hT*tVal0.length;
+    { const q0 = PRE.get(D), tVal0 = (over || F.n(meas,0)).replace(/^[-−](?=\d)/, ""), tw = 0.5*hT*(tVal0.length - 0.5*(tVal0.match(/[,.]/g)||[]).length);
       const w = q0.ax!=null ? DIM_RM(q0, [...PRE.values()].filter(r=>r.ax!=null), S) : null;
       if (w && w.nar){ const o = 1-q0.ax;
         const sd = w.hi >= w.lo ? 1 : -1, Ep = (QB[o]-QA[o])*sd > 0 ? QB : QA, d = [0,0]; d[o] = sd;
@@ -6871,8 +6884,9 @@ function at2SmykVypocet(i, P){
 function at2Strop(K, x1, x2, i, hBeam, xb1, xb2){ /* deska podlahy 0…t_D, stropnice t_D…t_D+h_B (y dolů) */
   const {C, sw, line, rect} = K;
   let s = rect(x1, 0, x2-x1, i.tD, "#efe4cc", C.woodS) + line(x1, i.tD/2, x2, i.tD/2, C.grain, sw*0.6, `stroke-dasharray="${sw*12} ${sw*6}"`);
-  s += rect(xb1, i.tD, xb2-xb1, hBeam, C.wood2, C.woodS);
-  s += K.brkH(xb1, xb2, i.tD+hBeam);
+  const cela = hBeam >= i.hB - 1e-6, rez = Math.abs(xb1-x1) > 1e-6 || Math.abs(xb2-x2) > 1e-6;
+  s += rect(xb1, i.tD, xb2-xb1, hBeam, C.wood2, C.woodS, (cela || rez) ? `data-nocut="${(rez?"lr":"")+(cela?"b":"")}"` : "");
+  if (!cela) s += K.brkH(xb1, xb2, i.tD+hBeam);
   return s; }
 function at2AbcF(K, x0){ const {C, sw, f} = K, G=ABC_GEO;
   return `<rect x="${f(x0-G.L/2)}" y="${f(-G.H)}" width="${G.L}" height="${G.H}" fill="${C.steel}" fill-opacity="0.9" stroke="${C.steelS}" stroke-width="${f(sw*0.55)}"/>`+
@@ -6926,8 +6940,9 @@ function at2TahVykres(i, r, P){
   if (!P.vnitrni && r.vyV.length && r.vyV[0] < yTop-20) s += atrLb(fs, 0, -r.vyV[0], `${F.n(i.nv,0)}× vrut Hašpl Ø${F.n(i.dv,0)} × ${F.n(i.Lv,0)}`);
   /* ---------- ŘEZ ---------- */
   const ti = P.vnitrni ? (r.pres ? i.ti : 0) : i.ti, tl = P.vnitrni ? 0 : i.tL, hS = i.hS;
-  const xL=-tl, xG=xL-ti, xS=xG-hS, ox = Wp + 180 + hS + ti + tl + (r.nU>1?90:0), X=v=>ox+v;
+  const xL=-tl, xG=xL-ti, xS=xG-hS, ox = Wp + 330 + hS + ti + tl + (r.nU>1?90:0), X=v=>ox+v;
   const xB2 = 25 + i.eS, xB1 = xB2 - i.bB;
+  K.nocut("lr");
   s += txt(X(xS-(r.nU>1?60:0)), -yTop-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
   s += at2Strop(K, X(xS-(r.nU>1?95:40)), X(130), i, hBv, X(xB1), X(xB2));
   s += rect(X(xS), -i.hP, hS, i.hP, C.wood2, C.woodS) + K.xcross(X(xS), -i.hP, X(xG), 0);
@@ -6956,7 +6971,7 @@ function at2TahVykres(i, r, P){
   if (!P.vnitrni) s += txt(X(xG-fs*0.3), -yTop+fs*9.5, `GFB ${F.n(i.ti,1)}`, "end", -90, fs*0.85, C.gfbS);
   s += txt(X(xB1+fs*0.4), yB-fs*1.2, "stropnice", "start", 0, fs*0.85, C.f);
   s += txt(X(35), -U.H+80, U.uh, "start", 0, fs, C.f, " data-nodxf");
-  s += dimH(X(xS), X(xG), -yTop-fs*1.2, F.n(hS,0), -yTop, "hS", hS);
+  s += dimH(X(xS), X(xG), -yTop-fs*1.2, F.n(hS,0), -yTop, "hS", hS) + dimH(X(xG), X(xL), -yTop-fs*1.2, F.n(ti,ti%1?1:0), -yTop);
   if (!P.vnitrni) s += dimH(X(xL), X(0), -yTop-fs*1.2, F.n(tl,0), -yTop, "tL", tl);
   s += dimH(X(0), X(25), yB+fs*1.4, "25", i.tD) + dimH(X(25), X(xB2), yB+fs*3.2, `e<tspan baseline-shift="sub" font-size="${fs*0.7}">S</tspan> = ${F.n(i.eS,0)}`, i.tD, "eS", i.eS);
   s += dimV(i.tD, i.tD+r.S.t, X(xB2)+fs*1.6, `${F.n(r.S.t,0)}`, X(xB2)) + dimV(0, i.tD, X(xB2)+fs*1.6, F.n(i.tD,0), X(xB2));
@@ -7056,7 +7071,8 @@ function at2SmykVykres(i, r, P){
   const yEnd = yP + Math.max(G.H, i.xB+i.bB) + fs*2;
   /* ---------- ŘEZ ---------- */
   const ti = P.vnitrni ? (r.pres ? i.ti : 0) : i.ti, tl = P.vnitrni ? 0 : i.tL, bP = i.bP;
-  const xL=-tl, xG=xL-ti, xS=xG-bP, ox = W + 190 + bP + ti + tl + (two?80:0), X=v=>ox+v, xZ = xS - (r.pres?i.ti:0);
+  const xL=-tl, xG=xL-ti, xS=xG-bP, ox = W + 340 + bP + ti + tl + (two?80:0), X=v=>ox+v, xZ = xS - (r.pres?i.ti:0);
+  K.nocut("lr");
   s += txt(X(xS), -hL-fs*3.2, "ŘEZ", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
   s += at2Strop(K, X(xS-(two?110:40)), X(120), i, hBv, two ? X(xZ-i.xB-i.bB) : X(i.xB), X(i.xB+i.bB));
   s += rect(X(xS), -i.hP, bP, i.hP, C.wood2, C.woodS) + K.xcross(X(xS), -i.hP, X(xG), 0);
@@ -7083,7 +7099,7 @@ function at2SmykVykres(i, r, P){
   s += txt(X(xS+bP/2), -hL+fs*2.2, "stěna", "middle", 0, fs*0.9, C.hid);
   if (!P.vnitrni) s += txt(X(xL+tl/2), -i.zV-i.hV-fs*0.6, "vložka", "middle", 0, fs*0.9, C.f);
   s += txt(X(G.H+fs*0.5), -G.H*0.6, "ABCLT210", "start", 0, fs, C.f, " data-nodxf");
-  s += dimH(X(xS), X(xG), -hL-fs*1.2, F.n(bP,0), -hL, "bP", bP);
+  s += dimH(X(xS), X(xG), -hL-fs*1.2, F.n(bP,0), -hL, "bP", bP) + dimH(X(xG), X(xL), -hL-fs*1.2, F.n(ti,ti%1?1:0), -hL);
   if (!P.vnitrni) s += dimH(X(xL), X(0), -hL-fs*1.2, F.n(tl,0), -hL, "tL", tl);
   s += dimV(0, -i.hP, X(xS)-fs*1.6, F.n(i.hP,0), X(xS), "hP", i.hP) + dimV(0, i.tD, X(xS)-fs*1.6, F.n(i.tD,0), X(xS-40), "tD", i.tD);
   s += dimH(X(0), X(i.xB), yB+fs*1.4, F.n(i.xB,0), i.tD) + dimH(X(i.xB), X(i.xB+i.bB), yB+fs*3.2, F.n(i.bB,0), i.tD);
@@ -7370,6 +7386,7 @@ Object.assign(ATR_FILL, {"abcF": [[-105.0, -68.6], [105.0, -68.6], [105.0, 0], [
    v = vzdálenost od líce, na kterém sedí úhelník (kladně směrem k patce), svg y = yF + v.
    Půdorysy úhelníků jsou převzaty z DXF Simpson (AKR205G-Top, BVN33 shora), otočeny tak, že x leží podél stěny. */
 function atrPudorys(K, o){
+  if (K.nocut) K.nocut("");
   const {C, sw, f, rect, txt, dimV, dimH} = K, fs = o.fs, D = o.D;
   const yT = o.yT, yF = yT + fs*3.2 + D, Y = v => yF + v;
   const lb = (x, v, t) => `<text x="${f(x)}" y="${f(Y(v))}" font-size="${f(fs*0.9)}" visibility="hidden" data-t="${f(x)},${f(Y(v))}">${t}</text>`;
