@@ -151,6 +151,7 @@ input.kotaed{position:fixed!important;z-index:50;width:90px!important;max-width:
 .page .shead input,.page .shead .tag{display:none}
 .page svg{max-height:235mm}
 .page .sec:first-child{border-top:0}
+.page .sec[data-id="hlav"] .shead{display:none}
 .pfoot{position:absolute;left:13mm;right:13mm;bottom:7mm;display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--paper-muted);border-top:1px solid var(--paper-line);padding-top:2px}
 #b_nahled.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media print{
@@ -162,13 +163,15 @@ input.kotaed{position:fixed!important;z-index:50;width:90px!important;max-width:
   .page:last-child{break-after:auto;page-break-after:auto}
 }
 @media print{
-  @page{size:A4;margin:14mm 13mm}
+  @page{size:A4;margin:0}
   body{background:#fff;padding:0}
   header.top,.panel,.pvbar,.shead input,.shead .tag,.sec.off{display:none!important}
   .app{display:block}.paperwrap{overflow:visible}
   .paper{box-shadow:none;padding:0;max-width:none}
   .sec{break-inside:avoid;page-break-inside:avoid}
   .sec.big{break-inside:auto;page-break-inside:auto}
+  .page{padding:14mm 13mm 0!important}
+  .sec[data-id="hlav"] .shead{display:none!important}
 }
 </style>
 </head>
@@ -4538,7 +4541,7 @@ function buildPages(){
   }
   host.remove();
   const N=out.length, h=state.hlav||{};
-  pages.innerHTML = out.map((p,k)=>`<div class="paper page"><div class="pgbody">${p.join("")}</div><div class="pfoot"><span>${esc(h.pripoj||"")}${h.stavba?` · ${esc(h.stavba)}`:""}</span><span>Strana ${k+1} / ${N}</span></div></div>`).join("");
+  pages.innerHTML = out.map((p,k)=>`<div class="paper page"><div class="pgbody">${p.join("")}</div></div>`).join("");
 }
 function nahledNastav(on){
   state.nahled=!!on; try{ localStorage.setItem("posudky:nahled", on?"1":"0"); }catch(e){}
