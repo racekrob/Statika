@@ -5769,7 +5769,18 @@ function atTahVykres(i, r, U=AT_UH[205]){
   s += dimH(X(xL), X(0), -yTop-fs*1.2, F.n(i.tL,0), -yTop, "tL", i.tL);
   s += dimH(X(0), X(25), hb+fs*2, "25", hb);
   if (r.vyV.length) s += dimH(X(-(i.Lv)), X(0), -r.vyV[0]-fs*1.4, `L = ${F.n(i.Lv,0)}`, null, "Lv", i.Lv);
-  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(160), hb+fs*6.5, "Pohled a řez tahovou kotvou");
+  const DP = i.tL+i.ti+i.hS, vG = -i.tL-i.ti;
+  const Pd = atrPudorys(K, {fs, D:DP, yT:hb+fs*12, x1:-Wp, x2:Wp,
+    vrstvy:[atrPudDrevo(C, -DP, vG, `práh ${F.n(i.hS,0)}/${F.n(i.hP,0)}`), {v1:-DP, v2:vG, x1:-50, x2:50, fill:C.wood2, st:C.woodS, lbl:`sloup ${F.n(i.hS,0)}`, lx:30},
+      atrPudDeska(C, vG, -i.tL, `GFB ${F.n(i.ti,1)}`), atrPudDrevo(C, -i.tL, 0, `lať ${F.n(i.bL,0)}/${F.n(i.tL,0)}`, -i.bL/2, i.bL/2, -i.bL/2+8)],
+    kusy:[{g:"akrT", x:0, v:0}],
+    hreb:atrHrebX(r.sel).map(x=>({x, v:i.td, ang:270, d:i.dh, L:Math.min(i.Lh, i.tL+i.td), dh})),
+    popisy:[{x:-20, v:62, t:`úhelník Simpson ${U.uh}`}, {x:0, v:25, t:`kotva fischer FBN II M${F.n(i.dK,0)}${ATR_FBN_L(i.dK)}`},
+      ...(r.sel.length?[{x:r.sel[0].x, v:-i.tL*0.45, t:`${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[])],
+    retez:[[-DP, vG, F.n(i.hS,0)], [vG, -i.tL, F.n(i.ti,1)], [-i.tL, 0, F.n(i.tL,0)]],
+    kotyV:[[0, 25, 32.5+fs*2, "25", 0]]});
+  s += Pd.s;
+  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(160), Math.max(hb+fs*6.5, Pd.y2), "Pohled, řez a půdorys tahové kotvy");
 }
 
 function atSmykVykres(i, r){
@@ -5824,7 +5835,21 @@ function atSmykVykres(i, r){
   s += dimH(X(xL), X(0), -hL-fs*1.2, F.n(i.tL,0), -hL, "tL", i.tL);
   s += dimV(0, -i.zV-i.hV, X(60), F.n(i.zV+i.hV,0), X(0));
   s += dimH(X(-i.Lv), X(0), -i.zV-i.hV-fs*2.4, `L = ${F.n(i.Lv,0)}`, null, "Lv", i.Lv);
-  return atrSvg(s, -Wp-fs*3, -hL-fs*5.5, X(120), hb+fs*6, "Pohled a řez smykovou kotvou");
+  const DP = i.tL+i.ti+i.bP, vG = -i.tL-i.ti;
+  const Pd = atrPudorys(K, {fs, D:DP, yT:hb+fs*12, x1:-Wp, x2:Wp,
+    vrstvy:[atrPudDrevo(C, -DP, vG, `práh ${F.n(i.bP,0)}/${F.n(i.hP,0)}`), atrPudDeska(C, vG, -i.tL, `GFB ${F.n(i.ti,1)}`),
+      atrPudDrevo(C, -i.tL, 0, `vložka ${F.n(i.hV,0)}/${F.n(i.tL,0)}`, -i.lV/2, i.lV/2, -i.lV/2+8),
+      atrPudDrevo(C, -i.tL, 0, `lať ${lw}/${F.n(i.tL,0)}`, -i.lV/2-lw, -i.lV/2, -i.lV/2-lw/2), atrPudDrevo(C, -i.tL, 0, "", i.lV/2, i.lV/2+lw)],
+    kusy:[{g:"bvnT", x:0, v:0}],
+    hreb:atrHrebX(r.sel).map(x=>({x, v:i.td, ang:270, d:i.dh, L:i.Lh, dh})),
+    vruty:r.xV.map(x=>({kat:katO, d:i.dv, L:i.Lv, b:vrutBKresba(katO,i.dv,i.Lv), druh:"dřevo", x, v:0, ang:270, sw:sw*0.5, op:0.85})),
+    popisy:[{x:-84, v:30, t:"úhelník Simpson BVN33"}, {x:-53, v:16.5, t:`2× kotva fischer FBN II M${F.n(i.dK,0)}${ATR_FBN_L(i.dK)}`},
+      ...(r.sel.length?[{x:r.sel[0].x, v:-i.tL*0.45, t:`${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[]),
+      ...(r.xV.length?[{x:r.xV[0], v:-i.tL-i.ti-i.bP*0.4, t:`${F.n(r.nV,0)}× vrut Hašpl Ø${F.n(i.dv,0)} × ${F.n(i.Lv,0)}`}]:[])],
+    retez:[[-DP, vG, F.n(i.bP,0)], [vG, -i.tL, F.n(i.ti,1)], [-i.tL, 0, F.n(i.tL,0)]],
+    kotyV:[[0, 16.5, 90+fs*2, "16,5", 53]]});
+  s += Pd.s;
+  return atrSvg(s, -Wp-fs*3, -hL-fs*5.5, X(120), Math.max(hb+fs*6, Pd.y2), "Pohled, řez a půdorys smykové kotvy");
 }
 
 /* ============ typy posudků ============ */
@@ -6099,7 +6124,18 @@ function atVnVykres(i, r, P){
   s += txt(X(xa+ti+fs*1.1), -yTop+fs*1.4, `Fermacell ${F.n(ti,0)}`, "start", 0, fs*0.85, C.gfbS);
   s += dimH(X(xc), X(xb), -yTop-fs*1.2, F.n(ti,0), -yTop) + dimH(X(xb), X(xa), -yTop-fs*1.2, F.n(bS,0), -yTop, "hS", bS) + dimH(X(xa), X(0), -yTop-fs*1.2, F.n(ti,0), -yTop, "ti", ti);
   s += dimH(X(0), X(25), hb+fs*2, "25", hb);
-  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(110), hb+fs*6.5, "Pohled a řez kotevním bodem vnitřní stěny");
+  const DW = 2*ti+bS, DP = DW + (two?95:0);
+  const Pd = atrPudorys(K, {fs, D:DP, yT:hb+fs*12, x1:-Wp, x2:Wp,
+    vrstvy:[atrPudDeska(C, -DW, -DW+ti, `Fermacell ${F.n(ti,0)}`, -Wp, Wp, -Wp+40), atrPudDrevo(C, -ti-bS, -ti, `práh ${F.n(bS,0)}/${F.n(i.hP,0)}`),
+      {v1:-ti-bS, v2:-ti, x1:-50, x2:50, fill:C.wood2, st:C.woodS, lbl:`sloupek ${P.sloup}`, lx:30}, atrPudDeska(C, -ti, 0, `Fermacell ${F.n(ti,0)}`)],
+    kusy:[{g:"akrT", x:0, v:0}, ...(two?[{g:"akrT", x:0, v:-DW, zrc:true}]:[])],
+    hreb:[...atrHrebX(r.sel).map(x=>({x, v:4, ang:270, d:i.dh, L:i.Lh, dh})), ...(two?atrHrebX(r.sel).map(x=>({x, v:-DW-4, ang:90, d:i.dh, L:i.Lh, dh})):[])],
+    popisy:[{x:-20, v:62, t:`${two?"2× ":""}úhelník Simpson ${U.uh}`}, {x:0, v:25, t:`${two?"2× ":""}kotva fischer FBN II M${F.n(i.dK,0)}${ATR_FBN_L(i.dK)}`},
+      ...(r.sel.length?[{x:r.sel[0].x, v:-ti-bS*0.3, t:`${two?"2 × ":""}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[])],
+    retez:[[-DW, -ti-bS, F.n(ti,0)], [-ti-bS, -ti, F.n(bS,0)], [-ti, 0, F.n(ti,0)]],
+    kotyV:[[0, 25, 32.5+fs*2, "25", 0]], vMax:90});
+  s += Pd.s;
+  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(110), Math.max(hb+fs*6.5, Pd.y2), "Pohled, řez a půdorys kotevního bodu vnitřní stěny");
 }
 /* ============ bod H – vnitřní stěna, smyková kotva Simpson BVN33 na prahu (Robert 2. 12.) ============ */
 function atVnSmykVypocet(i){
@@ -6173,7 +6209,17 @@ function atVnSmykVykres(i, r){
   s += txt(X(xb+bS/2), -yTop+fs*2.2, "stěna", "middle", 0, fs*0.9, C.hid, ` data-t="${X(xb+bS*0.3)},${-yTop+fs*3}"`);
   s += txt(X(xa+ti+fs*1.1), -yTop+fs*1.4, `Fermacell ${F.n(ti,0)}`, "start", 0, fs*0.85, C.gfbS, ` data-t="${X(xa+ti/2)},${-yTop+fs*1.1}"`);
   s += dimH(X(xc), X(xb), -yTop-fs*1.2, F.n(ti,0), -yTop) + dimH(X(xb), X(xa), -yTop-fs*1.2, F.n(bS,0), -yTop, "bP", bS) + dimH(X(xa), X(0), -yTop-fs*1.2, F.n(ti,0), -yTop, "ti", ti);
-  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(110), hb+fs*6.5, "Pohled a řez smykovou kotvou vnitřní stěny");
+  const DW = 2*ti+bS, DP = DW + (two?45:0);
+  const Pd = atrPudorys(K, {fs, D:DP, yT:hb+fs*12, x1:-Wp, x2:Wp,
+    vrstvy:[atrPudDeska(C, -DW, -DW+ti, `Fermacell ${F.n(ti,0)}`, -Wp, Wp, -Wp+40), atrPudDrevo(C, -ti-bS, -ti, `práh ${F.n(bS,0)}/${F.n(i.hP,0)}`), atrPudDeska(C, -ti, 0, `Fermacell ${F.n(ti,0)}`, -Wp, Wp, -Wp+15)],
+    kusy:[{g:"bvnT", x:0, v:0}, ...(two?[{g:"bvnT", x:0, v:-DW, zrc:true}]:[])],
+    hreb:[...atrHrebX(r.sel).map(x=>({x, v:i.td, ang:270, d:i.dh, L:i.Lh, dh})), ...(two?atrHrebX(r.sel).map(x=>({x, v:-DW-i.td, ang:90, d:i.dh, L:i.Lh, dh})):[])],
+    popisy:[{x:-84, v:30, t:`${two?"2× ":""}úhelník Simpson BVN33`}, {x:-53, v:16.5, t:`${two?"2 × ":""}${F.n(i.nK,0)}× kotva fischer FBN II M${F.n(i.dK,0)}${ATR_FBN_L(i.dK)}`},
+      ...(r.sel.length?[{x:r.sel[0].x, v:-ti-bS*0.3, t:`${two?"2 × ":""}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[])],
+    retez:[[-DW, -ti-bS, F.n(ti,0)], [-ti-bS, -ti, F.n(bS,0)], [-ti, 0, F.n(ti,0)]],
+    kotyV:[[0, 16.5, 90+fs*2, "16,5", 53]], kotyH:[[-53, 53, 34.5+fs*1.8, "106", 16.5]], vMax:40});
+  s += Pd.s;
+  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(110), Math.max(hb+fs*6.5, Pd.y2), "Pohled, řez a půdorys smykové kotvy vnitřní stěny");
 }
 { const SM = POSUDKY.find(x=>x.id==="ds-atrium-smyk");
   const kotvy = SM.vstupy.find(g=>g.skupina.startsWith("Kotvy")).polozky.map(q=> q.k==="pr" ? {k:"c", sym:"c<sub>1</sub>", unit:"mm", def:500, step:10, label:"vzdálenost kotev od okraje desky (vnitřní stěna)"} : q);
@@ -6374,7 +6420,7 @@ function dxfExport(S, ramecek){
           let bb = null; try{ bb = el.getBBox(); }catch(e){}
           const c = bb && bb.width ? P(m, bb.x+bb.width/2, bb.y+bb.height/2) : p, dt = cisla(el.getAttribute("data-t"));
           LAB.push({si:curSvg, t:txt, c, A: dt.length>1 ? P(m, dt[0], dt[1]) : c}); return; }
-        if (Math.abs(rot) < 1){ CAP.push({si:curSvg, p, hh, txt, att:7+h, lay}); return; }
+        if (Math.abs(rot) < 1) return;
         E.push(mtext(p, hh, txt, 7+h, lay, rot));
         rozsah(...p); return; }
       const stroke = hex(zded(el,"stroke",svg)); if (!stroke) return;
@@ -6432,23 +6478,30 @@ function dxfExport(S, ramecek){
   { const h = 20*S, dy = 2.2*h, sir = t => 0.62*h*t.length;
     const sloupce = new Map();
     SV.forEach((sv, k)=>{
-      const tx = TIT.filter(q=>q.si===k).map(q=>q.x).sort((a,b)=>a-b), hr = [sv.x0, ...tx.slice(1), sv.x1];
-      const vi = x => { let j = 0; while (j < hr.length-2 && x >= hr[j+1]) j++; return j; }, nv = hr.length-1;
+      const T = TIT.filter(q=>q.si===k), nv = Math.max(1, T.length);
+      const vi = (x, y) => { if (T.length < 2) return 0; const tol = 2*h;
+        let c = T.map((t,j)=>({t,j})).filter(o=>o.t.p[0] <= x + tol && o.t.p[1] >= y - tol);
+        if (!c.length) return T.map((t,j)=>({j, d:Math.hypot(t.p[0]-x, t.p[1]-y)})).sort((a,b)=>a.d-b.d)[0].j;
+        const m = Math.min(...c.map(o=>o.t.p[1]-y)); c = c.filter(o=>o.t.p[1]-y <= m + 3*h);
+        return c.sort((a,b)=>b.t.p[0]-a.t.p[0])[0].j; };
       const VE = Array.from({length:nv}, ()=>[Infinity, Infinity, -Infinity, -Infinity]);
-      PTS.filter(q=>q[2]===k).forEach(([x,y])=>{ const e = VE[vi(x)]; e[0]=Math.min(e[0],x); e[1]=Math.min(e[1],y); e[2]=Math.max(e[2],x); e[3]=Math.max(e[3],y); });
-      TIT.filter(q=>q.si===k).forEach(q=>{ const e = VE[vi(q.x)], y = isFinite(e[3]) ? Math.max(q.p[1], e[3] + 1.0*h) : q.p[1];
+      PTS.filter(q=>q[2]===k).forEach(([x,y])=>{ const e = VE[vi(x,y)]; e[0]=Math.min(e[0],x); e[1]=Math.min(e[1],y); e[2]=Math.max(e[2],x); e[3]=Math.max(e[3],y); });
+      T.forEach((q,j)=>{ const e = VE[j], y = isFinite(e[3]) ? Math.max(q.p[1], e[3] + 1.0*h) : q.p[1];
         E.push(mtext([q.p[0], y], q.hh, q.txt, q.att, q.lay, q.rot)); rozsah(q.p[0], y); rozsah(q.p[0], y + q.hh); });
-      const yMin = Math.min(...VE.map(e=>e[1]));   /* dlouhý popisek pod pohledem může přesahovat i pod sousední pohled */
-      CAP.filter(q=>q.si===k).forEach(q=>{ const e = VE[vi(q.p[0])], y = isFinite(e[1]) && q.p[1] < e[1] + 2*h ? Math.min(q.p[1], yMin - 0.6*h - q.hh) : q.p[1];
+      /* dlouhý popisek pod pohledem může přesahovat i pod sousední pohled ve stejné řadě */
+      CAP.filter(q=>q.si===k).forEach(q=>{ const j = vi(q.p[0], q.p[1]), e = VE[j], ty = T[j] ? T[j].p[1] : 0;
+        const yMin = Math.min(...VE.filter((v,jj)=>!T[j] || Math.abs(T[jj].p[1]-ty) < 3*h).map(v=>v[1]));
+        const y = isFinite(e[1]) && q.p[1] < e[1] + 2*h ? Math.min(q.p[1], yMin - 0.6*h - q.hh) : q.p[1];
         E.push(mtext([q.p[0], y], q.hh, q.txt, q.att, q.lay)); rozsah(q.p[0], y); });
-      LAB.filter(q=>q.si===k).forEach(q=>{ const j = vi(q.A[0]), e = VE[j]; if (!isFinite(e[0])) return;
-        const sd = nv===1 ? (q.A[0] < (e[0]+e[2])/2 ? -1 : 1) : (j===0 ? -1 : j===nv-1 ? 1 : (q.A[0]-e[0] < e[2]-q.A[0] ? -1 : 1));
+      const xc = (Math.min(...VE.map(v=>v[0])) + Math.max(...VE.map(v=>v[2])))/2;
+      LAB.filter(q=>q.si===k).forEach(q=>{ const j = vi(q.A[0], q.A[1]), e = VE[j]; if (!isFinite(e[0])) return;
+        const sd = nv===1 ? (q.A[0] < (e[0]+e[2])/2 ? -1 : 1) : ((e[0]+e[2])/2 < xc ? -1 : 1);
         const key = `${k}|${j}|${sd}`; if (!sloupce.has(key)) sloupce.set(key, {e, sd, L:[]}); sloupce.get(key).L.push(q); }); });
     sloupce.forEach(({e, sd, L})=>{
       L.sort((a,b)=>b.A[1]-a.A[1] || a.A[0]-b.A[0]);
       const y1 = e[3] - h, y0 = e[1] + h; let prev = Infinity;
       const ys = L.map(q=>{ const y = Math.min(Math.max(q.A[1] + 1.2*h, y0), y1, prev - dy); prev = y; return y; });
-      const pod = y0 - ys[ys.length-1]; if (pod > 0) for (let k=0;k<ys.length;k++) ys[k] += pod;
+      const pod = Math.min(y0 - ys[ys.length-1], y1 - ys[0]); if (pod > 0) for (let k=0;k<ys.length;k++) ys[k] += pod;
       for (let k=0;k<ys.length;k++) if (Math.abs(ys[k]-L[k].A[1]) < 0.6*h){
         const dol = ys[k] - 1.3*h, hor = ys[k] + 1.3*h;
         if (k>0 && ys[k-1] >= hor + dy) ys[k] = hor;
@@ -6748,7 +6801,25 @@ function at2TahVykres(i, r, P){
   if (!P.vnitrni) s += dimH(X(xL), X(0), -yTop-fs*1.2, F.n(tl,0), -yTop, "tL", tl);
   s += dimH(X(0), X(25), yB+fs*1.4, "25", i.tD) + dimH(X(25), X(xB2), yB+fs*3.2, `e<tspan baseline-shift="sub" font-size="${fs*0.7}">S</tspan> = ${F.n(i.eS,0)}`, i.tD, "eS", i.eS);
   s += dimV(i.tD, i.tD+r.S.t, X(xB2)+fs*1.6, `${F.n(r.S.t,0)}`, X(xB2)) + dimV(0, i.tD, X(xB2)+fs*1.6, F.n(i.tD,0), X(xB2));
-  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(150), yB+fs*5, `Pohled a řez kotevním bodem ${P.b}`);
+  const two2 = r.nU>1, tf = i.ti, DW = P.vnitrni ? (r.pres?ti:0) + hS + tf : tl + ti + hS, DP = DW + (two2?95:0), vS = P.vnitrni ? -(r.pres?ti:0) - hS : -tl-ti-hS;
+  const vr = [];
+  if (P.vnitrni){
+    vr.push(atrPudDeska(C, vS-tf, vS, `Fermacell ${F.n(tf,0)}`, -Wp, Wp, -Wp+40), atrPudDrevo(C, vS, vS+hS, `práh ${F.n(hS,0)}/${F.n(i.hP,0)}`),
+      {v1:vS, v2:vS+hS, x1:-bW/2, x2:bW/2, fill:C.wood2, st:C.woodS, lbl:`sloupek ${F.n(i.bS,0)}/${F.n(i.hS,0)}`, lx:bW/2-10});
+    if (r.pres) vr.push(atrPudDeska(C, -ti, 0, `Fermacell ${F.n(ti,0)}`, -Wp, Wp, Wp-40));
+    else vr.push(atrPudDeska(C, 0, tf, `Fermacell ${F.n(tf,0)} (otvor pro úhelník)`, -Wp, -bW/2-10, -Wp+40), atrPudDeska(C, 0, tf, "", bW/2+10, Wp));
+  } else vr.push(atrPudDrevo(C, vS, -tl-ti, `práh ${F.n(hS,0)}/${F.n(i.hP,0)}`), {v1:vS, v2:-tl-ti, x1:-50, x2:50, fill:C.wood2, st:C.woodS, lbl:`sloup ${F.n(hS,0)}`, lx:30},
+      atrPudDeska(C, -tl-ti, -tl, `GFB ${F.n(ti,1)}`), atrPudDrevo(C, -tl, 0, `lať ${F.n(i.bL,0)}/${F.n(tl,0)}`, -bW/2, bW/2, -bW/2+8));
+  const vM = vS - (r.pres?i.ti:0);
+  const Pd = atrPudorys(K, {fs, D:DP, yT:yB+fs*11, x1:-Wp, x2:Wp, vrstvy:vr,
+    kusy:[{g:"akrT", x:0, v:0}, ...(two2?[{g:"akrT", x:0, v:vM, zrc:true}]:[])],
+    hreb:[...atrHrebX(r.sel).map(x=>({x, v:i.td, ang:270, d:i.dh, L:i.Lh, dh})), ...(two2?atrHrebX(r.sel).map(x=>({x, v:vM-i.td, ang:90, d:i.dh, L:i.Lh, dh})):[])],
+    popisy:[{x:-20, v:62, t:`${two2?"2× ":""}úhelník Simpson AKR205G`}, {x:0, v:25, t:`${two2?"2× ":""}vrut Rothoblaas HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)}`},
+      ...(r.sel.length?[{x:r.sel[0].x, v:P.vnitrni ? vS+hS*0.6 : -tl*0.45, t:`${two2?"2 × ":""}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[])],
+    retez: P.vnitrni ? [[vS-tf, vS, F.n(tf,0)], [vS, vS+hS, F.n(hS,0)], ...(r.pres?[[-ti, 0, F.n(ti,0)]]:[])] : [[vS, -tl-ti, F.n(hS,0)], [-tl-ti, -tl, F.n(ti,1)], [-tl, 0, F.n(tl,0)]],
+    kotyV:[[0, 25, 32.5+fs*2, "25", 0]], vMax:90});
+  s += Pd.s;
+  return atrSvg(s, -Wp-fs*2, -yTop-fs*5.5, X(150), Math.max(yB+fs*5, Pd.y2), `Pohled, řez a půdorys kotevního bodu ${P.b}`);
 }
 
 function at2SmykVykres(i, r, P){
@@ -7017,6 +7088,40 @@ const at2SekceVrutS = {id:"strop", nazev:"Vrut HBS PLATE do stropnice – vytaž
   const nove = ["ds-atrium-tahK","ds-atrium-smykL","ds-atrium-tahM","ds-atrium-smykN"].map(id=>POSUDKY.splice(POSUDKY.findIndex(p=>p.id===id),1)[0]);
   POSUDKY.splice(POSUDKY.findIndex(p=>p.id==="ds-atrium-smykJ")+1, 0, ...nove); }
 
+const ATR_GEO_T = {"akrT":{"d":"M-19.2 27 -22.9 58.2M-19.2 14.8 -18.8 16.3 -18.7 19 -18.8 22.6 -19.2 27M-22.9 9.3 -19.2 14.8M19.3 14.8 22.9 9.3M19.3 27 18.8 22.6 18.7 19 18.8 16.3 19.3 14.8M22.9 58.2 19.3 27M25.5 85 -25.5 85M29.2 5.6 28.7 6.3 28.4 7 28 7.6 27.7 8.1 27.4 8.5 27.2 8.8 27.1 9.1 26.9 9.3 26.9 9.3 26.9 9.3 26.9 9.4 26.9 9.4M23.2 9.3 26.9 9.4M22.9 9.3 23.2 9.3M22.9 9.3 23 9.2 23.1 9 23.3 8.9 23.5 8.7 24.5 8.1 25.8 7.4 27.3 6.6 28.8 5.8 29.7 5.4 30.5 5 31.2 4.6 31.8 4.3 32.1 4.2 32.3 4.1 32.4 4 32.5 4M22.6 7.4 22.9 9.3M18.7 4 20.1 4.3 21.3 5 22.2 6.1 22.6 7.4M-22.9 9.3 -23 9.1 -23.2 9 -23.4 8.8 -23.7 8.6 -24.5 8.1 -25.5 7.5 -26.5 7 -27.7 6.4 -28.6 5.9 -29.4 5.5 -30.3 5.1 -31 4.7 -31.4 4.5 -31.8 4.3 -32.1 4.2 -32.4 4.1 -32.4 4 -32.5 4 -32.5 4 -32.5 4M-22.6 7.4 -22.2 6.1 -21.3 5 -20.1 4.3 -18.7 4M-22.9 9.3 -22.6 7.4M-29.2 5.6 -28.7 6.3 -28.4 7 -28 7.6 -27.6 8.1 -27.4 8.5 -27.2 8.8 -27.1 9.1 -26.9 9.3 -26.9 9.3 -26.9 9.3 -26.9 9.4 -26.9 9.4M-26.9 9.4 -22.9 9.3M-32.5 72.5 -32.5 71.8 -32.4 71.1 -32.3 70.4 -32.2 69.8 -31.7 68.1 -31 66.7 -30.2 65.3 -29.4 63.9 -28.9 63.2 -28.5 62.4 -28 61.6 -27.6 60.7 -27.4 60.1 -27.2 59.4 -27.1 58.7 -26.9 58 -26.9 57.9 -26.9 57.8 -26.9 57.7 -26.9 57.6M-22.9 58.2 -23 58.9 -23.2 59.5 -23.4 60.1 -23.7 60.7 -24.5 61.9 -25.5 63 -26.5 64 -27.7 64.9 -28.6 65.7 -29.4 66.5 -30.3 67.3 -31 68.2 -31.4 68.9 -31.8 69.6 -32.1 70.3 -32.4 71.1 -32.4 71.5 -32.5 71.8 -32.5 72.1 -32.5 72.5M-22.6 58.2 -22.9 58.2M-18.7 58.7 -22.6 58.2M-18.7 58.7 -18.7 59 -18.8 59.3 -18.8 59.6 -18.9 59.9 -19 60.2 -19 60.5 -19.1 60.8 -19.2 61.1 -19.2 61.4 -19.3 61.6 -19.4 61.9 -19.5 62.2 -19.6 62.4 -19.7 62.7 -19.8 63 -19.9 63.2 -20.1 63.5 -20.2 63.7 -20.3 64 -20.4 64.2 -20.6 64.5 -20.7 64.7 -20.8 64.9 -21 65.2 -21.1 65.4 -21.3 65.6 -21.5 65.8 -21.6 66.1 -21.8 66.3 -22 66.5 -22.1 66.7 -22.3 66.9 -22.5 67.1 -22.8 67.4 -23 67.6 -23.2 67.8 -23.5 68.1 -23.7 68.3 -24 68.5 -24.3 68.7 -24.5 68.9 -24.8 69.1 -25.1 69.3 -25.4 69.5 -25.7 69.7 -26 69.9 -26.3 70.1 -26.6 70.3 -26.9 70.4 -27.3 70.6 -27.6 70.8 -27.9 70.9 -28.3 71.1 -28.6 71.2 -29 71.4 -29.4 71.5 -29.7 71.7 -30.1 71.8 -30.5 71.9 -30.9 72 -31.3 72.2 -31.7 72.3 -32.1 72.4 -32.5 72.5M-23.2 58.1 -26.9 57.6M-22.9 58.2 -23.2 58.1M32.5 72.5 32.5 71.8 32.4 71.1 32.3 70.4 32.2 69.8 31.7 68.1 31 66.7 30.2 65.3 29.4 63.9 28.9 63.2 28.5 62.4 28 61.6 27.7 60.7 27.4 60.1 27.2 59.4 27.1 58.7 26.9 58 26.9 57.9 26.9 57.8 26.9 57.7 26.9 57.6M22.9 58.2 23 58.9 23.2 59.5 23.4 60.1 23.7 60.7 24.5 61.9 25.5 63 26.5 64 27.7 64.9 28.6 65.7 29.4 66.5 30.3 67.3 31 68.2 31.5 68.9 31.8 69.6 32.1 70.3 32.4 71.1 32.4 71.5 32.5 71.8 32.5 72.1 32.5 72.5M18.7 58.7 18.7 59 18.8 59.3 18.8 59.6 18.9 59.9 19 60.2 19 60.5 19.1 60.8 19.2 61.1 19.3 61.4 19.3 61.6 19.4 61.9 19.5 62.2 19.6 62.4 19.7 62.7 19.8 63 19.9 63.2 20.1 63.5 20.2 63.7 20.3 64 20.4 64.2 20.6 64.5 20.7 64.7 20.8 64.9 21 65.2 21.1 65.4 21.3 65.6 21.5 65.8 21.6 66.1 21.8 66.3 22 66.5 22.1 66.7 22.3 66.9 22.5 67.1 22.8 67.4 23 67.6 23.3 67.8 23.5 68.1 23.8 68.3 24 68.5 24.3 68.7 24.5 68.9 24.8 69.1 25.1 69.3 25.4 69.5 25.7 69.7 26 69.9 26.3 70.1 26.6 70.3 26.9 70.4 27.3 70.6 27.6 70.8 27.9 70.9 28.3 71.1 28.6 71.2 29 71.4 29.4 71.5 29.7 71.7 30.1 71.8 30.5 71.9 30.9 72 31.3 72.2 31.7 72.3 32.1 72.4 32.5 72.5M22.6 58.2 18.7 58.7M22.9 58.2 22.6 58.2M26.9 57.6 22.9 58.2M25.5 -0 32.5 -0M-32.5 -0 -25.5 -0M-25.5 4 -32.5 4M32.5 4 25.5 4M25.5 85 32.5 78M-32.5 78 -25.5 85M-32.5 4 -32.5 -0M32.5 -0 32.5 4M-25.5 -0 25.5 -0M-25.5 4 25.5 4M-25.5 -0 -25.5 4M25.5 4 25.5 -0M26.9 57.6 23.3 27M23.3 27 22.9 22.6 22.8 19 22.9 16.3 23.3 14.8M23.3 14.8 26.9 9.4M-12.4 14 -18.7 58.7M18.7 58.7 12.4 14M-12.4 4 -12.2 4.2 -12.1 4.8 -12.1 5.7 -12 6.9 -12.1 8.5 -12.1 10.2 -12.2 12 -12.4 14M12.4 14 12.1 10.1 12.1 6.9 12.1 4.8 12.4 4M-23.3 27 -26.9 57.6M-26.9 9.4 -23.3 14.8M-23.3 14.8 -22.9 16.3 -22.8 19 -22.9 22.6 -23.3 27M12.4 14 -12.4 14M32.5 72.5 32.5 78M-32.5 78 -32.5 72.5","f":"M0 31.5 -2.5 31 -4.6 29.6 -6 27.5 -6.5 25 -6 22.5 -4.6 20.4 -2.5 19 0 18.5 2.5 19 4.6 20.4 6 22.5 6.5 25 6 27.5 4.6 29.6 2.5 31 0 31.5Z","bb":[-32.5,-0.0,32.5,85.0]},"bvnT":{"d":"M-53 22.6 -53 22.6M-53 10.4 -53 10.3M-53 22.6 -53 22.6M-53 10.4 -53 10.4M-53 22.6 -53 22.6M-52.9 10.4 -53 10.4M-53 22.6 -53.1 22.6M-52.9 10.4 -52.9 10.4M-53.1 22.6 -53.1 22.6M-52.9 10.4 -52.9 10.4M-53.1 22.6 -53.1 22.6M-52.9 10.4 -52.9 10.4M-51.6 22.6 -51.6 23.9M-52.1 22.6 -52.1 23.9M-52.1 22.6 -52.1 23.9M-52.9 22.4 -52.9 22.6M-52.9 10.4 -52.9 10.6M-53.1 22.4 -53.1 22.6M-53.1 10.4 -53.1 10.6M-53.9 22.6 -53.9 23.9M-53.9 22.6 -53.9 23.9M-53.9 22.6 -53.9 23.9M-52.9 22.6 -52.9 22.6M-53.1 10.4 -53.1 10.4M-52.9 22.6 -52.9 22.6M-53.1 10.4 -53.1 10.4M-52.9 22.6 -52.9 22.6M-53 10.4 -53.1 10.4M-52.9 22.6 -53 22.6M-53 10.4 -53 10.4M-53 22.6 -53 22.6M-53 10.4 -53 10.4M-53 22.6 -53 22.6M-53 10.3 -53 10.4M-53.9 23.9 -53.9 23.9M-51.6 23.9 -52.1 23.9M-50.2 11 -49.6 10.6 -48.9 10.5 -48.2 10.6 -47.5 11 -47.1 11.7 -47 12.4 -47.1 13.1 -47.5 13.7M-58.5 13.7 -58.9 13.1 -59 12.4 -58.9 11.7 -58.5 11 -57.8 10.6 -57.1 10.5 -56.4 10.6 -55.8 11M-53.1 22.6 -55.5 22.1 -57.4 20.8 -58.7 18.9 -59.1 16.5 -58.7 14.1 -57.4 12.2 -55.5 10.9 -53.1 10.4M-46.8 16.5 -47.3 18.9 -48.6 20.8 -50.5 22.1 -52.9 22.6M-52.9 10.4 -50.5 10.9 -48.6 12.2 -47.3 14.1 -46.8 16.5M-50.2 22 -51.1 22.4 -52 22.6 -53 22.7 -53.9 22.6M-46.8 16.5 -46.8 17.2 -47 18 -47.2 18.7 -47.5 19.3M-53.9 22.6 -53.9 22.6 -53.9 22.6 -53.9 22.6 -53.9 22.6M-58.5 19.3 -58.8 18.7 -59 18 -59.2 17.2 -59.2 16.5M-53.9 22.6 -54.4 22.5 -54.9 22.4 -55.4 22.2 -55.8 22M-47.5 13.7 -47.2 14.3 -47 15 -46.8 15.8 -46.8 16.5M-55.8 11 -54.4 10.5 -53 10.3 -51.6 10.5 -50.2 11M-59.2 16.5 -59.2 15.8 -59 15 -58.8 14.3 -58.5 13.7M-47.5 19.3 -47.1 19.9 -47 20.6 -47.1 21.3 -47.5 22 -48.2 22.4 -48.9 22.5 -49.6 22.4 -50.2 22M-55.8 22 -56.4 22.4 -57.1 22.5 -57.8 22.4 -58.5 22 -58.9 21.3 -59 20.6 -58.9 19.9 -58.5 19.3M-65 16.5 -41 16.5M-53 4.5 -53 28.5M53 22.6 53 22.6M53 10.4 53 10.3M53 22.6 53 22.6M53 10.4 53 10.4M53 22.6 53 22.6M53.1 10.4 53 10.4M53 22.6 52.9 22.6M53.1 10.4 53.1 10.4M52.9 22.6 52.9 22.6M53.1 10.4 53.1 10.4M52.9 22.6 52.9 22.6M53.1 10.4 53.1 10.4M54.4 22.6 54.4 23.9M53.9 22.6 53.9 23.9M53.9 22.6 53.9 23.9M53.1 22.4 53.1 22.6M53.1 10.4 53.1 10.6M52.9 22.4 52.9 22.6M52.9 10.4 52.9 10.6M52.1 22.6 52.1 23.9M52.1 22.6 52.1 23.9M52.1 22.6 52.1 23.9M53.1 22.6 53.1 22.6M52.9 10.4 52.9 10.4M53.1 22.6 53.1 22.6M52.9 10.4 52.9 10.4M53.1 22.6 53.1 22.6M53 10.4 52.9 10.4M53.1 22.6 53 22.6M53 10.4 53 10.4M53 22.6 53 22.6M53 10.4 53 10.4M53 22.6 53 22.6M53 10.3 53 10.4M52.1 23.9 52.1 23.9M54.4 23.9 53.9 23.9M55.8 11 56.4 10.6 57.1 10.5 57.8 10.6 58.5 11 58.9 11.7 59 12.4 58.9 13.1 58.5 13.7M47.5 13.7 47.1 13.1 47 12.4 47.1 11.7 47.5 11 48.2 10.6 48.9 10.5 49.6 10.6 50.2 11M52.9 22.6 50.5 22.1 48.6 20.8 47.3 18.9 46.9 16.5 47.3 14.1 48.6 12.2 50.5 10.9 52.9 10.4M59.2 16.5 58.7 18.9 57.4 20.8 55.5 22.1 53.1 22.6M53.1 10.4 55.5 10.9 57.4 12.2 58.7 14.1 59.2 16.5M55.8 22 54.9 22.4 54 22.6 53 22.7 52.1 22.6M59.2 16.5 59.2 17.2 59 18 58.8 18.7 58.5 19.3M52.1 22.6 52.1 22.6 52.1 22.6 52.1 22.6 52.1 22.6M47.5 19.3 47.2 18.7 47 18 46.8 17.2 46.8 16.5M52.1 22.6 51.6 22.5 51.1 22.4 50.6 22.2 50.2 22M58.5 13.7 58.8 14.3 59 15 59.2 15.8 59.2 16.5M50.2 11 51.6 10.5 53 10.3 54.4 10.5 55.8 11M46.8 16.5 46.8 15.8 47 15 47.2 14.3 47.5 13.7M58.5 19.3 58.9 19.9 59 20.6 58.9 21.3 58.5 22 57.8 22.4 57.1 22.5 56.4 22.4 55.8 22M50.2 22 49.6 22.4 48.9 22.5 48.2 22.4 47.5 22 47.1 21.3 47 20.6 47.1 19.9 47.5 19.3M41 16.5 65 16.5M53 4.5 53 28.5M90 1.5 90 34.5M90 34.5 -90 34.5M-90 34.5 -90 1.5M90 1.5 -90 1.5M90 -0 -90 -0.0","f":"","bb":[-90.0,-0.0,90.0,34.5]}};
+/* ============ PŮDORYS kotevních bodů (Robert 3. 12.: „v detailu chybí půdorys spoje“) ============
+   Půdorys = vodorovný řez těsně nad patkou úhelníku, pohled shora; kreslí se pod POHLED ve stejné ose x.
+   v = vzdálenost od líce, na kterém sedí úhelník (kladně směrem k patce), svg y = yF + v.
+   Půdorysy úhelníků jsou převzaty z DXF Simpson (AKR205G-Top, BVN33 shora), otočeny tak, že x leží podél stěny. */
+function atrPudorys(K, o){
+  const {C, sw, f, rect, txt, dimV, dimH} = K, fs = o.fs, D = o.D;
+  const yT = o.yT, yF = yT + fs*3.2 + D, Y = v => yF + v;
+  const lb = (x, v, t) => `<text x="${f(x)}" y="${f(Y(v))}" font-size="${f(fs*0.9)}" visibility="hidden" data-t="${f(x)},${f(Y(v))}">${t}</text>`;
+  let s = txt(o.x1, yT, "PŮDORYS", "start", 0, fs*1.9, C.f, ` font-weight="700"`);
+  (o.vrstvy||[]).forEach(L=>{ const x1 = L.x1 ?? o.x1, x2 = L.x2 ?? o.x2;
+    s += rect(x1, Y(Math.min(L.v1,L.v2)), x2-x1, Math.abs(L.v2-L.v1), L.fill, L.st, L.extra||"");
+    if (L.drevo) s += K.grainH(x1, x2, Y(Math.min(L.v1,L.v2)), Y(Math.max(L.v1,L.v2)), 2);
+    if (L.lbl) s += lb(L.lx ?? (x1 + (x2-x1)*0.18), (L.v1+L.v2)/2, L.lbl); });
+  (o.kusy||[]).forEach(k=>{ const G = ATR_GEO_T[k.g], m = k.zrc ? -1 : 1;
+    s += `<g transform="translate(${f(k.x)},${f(Y(k.v))}) scale(1,${m})">`+
+      (G.f ? `<path d="${G.f}" fill="${C.steelS}" stroke="none"/>` : "")+
+      `<path d="${G.d}" fill="none" stroke="${C.steelS}" stroke-width="${f(sw*0.55)}" stroke-linejoin="round"/></g>`; });
+  (o.hreb||[]).forEach(h=>{ s += dilySvg(h.x, Y(h.v), h.ang, h.d, [{t:"hreb", L:h.L, dh:h.dh}], sw*0.5); });
+  (o.vruty||[]).forEach(v=>{ s += vrutSvg({...v, y:Y(v.v)}); });
+  (o.popisy||[]).forEach(p=>{ s += lb(p.x, p.v, p.t); });
+  /* kóty: řetěz tlouštěk vrstev vlevo, poloha kotvy od líce vpravo */
+  const xd = o.x1 + fs*1.6; let vmin = Infinity, vmax = -Infinity;
+  (o.retez||[]).forEach(([v1,v2,t])=>{ s += dimV(Y(v1), Y(v2), xd, t, o.x1); vmin=Math.min(vmin,v1,v2); vmax=Math.max(vmax,v1,v2); });
+  (o.kotyV||[]).forEach(([v1,v2,x,t,ref])=>{ s += dimV(Y(v1), Y(v2), x, t, ref); });
+  (o.kotyH||[]).forEach(([x1,x2,v,t,ref])=>{ s += dimH(x1, x2, Y(v), t, ref==null?null:Y(ref)); });
+  const vMax = Math.max(o.vMax ?? 90, ...(o.kusy||[]).map(k=>k.zrc ? 0 : k.v + ATR_GEO_T[k.g].bb[3]));
+  return {s, y2: Y(vMax) + fs*4};
+}
+/* společné vrstvy: dřevo (řez), opláštění */
+function atrPudDrevo(C, v1, v2, lbl, x1, x2, lx){ return {v1, v2, fill:C.wood, st:C.woodS, drevo:true, lbl, x1, x2, lx}; }
+function atrPudDeska(C, v1, v2, lbl, x1, x2, lx){ return {v1, v2, fill:C.gfb, st:C.gfbS, lbl, x1, x2, lx}; }
+function atrHrebX(sel){ return [...new Set(sel.map(h=>Math.round(h.x*10)/10))]; }
+const ATR_FBN_L = d => Math.round(d)===10 ? " × 86" : "";
 function bDleHBS(d, L){
   const o=VRUTY.filter(x=>x.dd && x.rada==="HBS" && x.b>0); if(!o.length||!(L>0)) return {b:Math.max((L||0)-10,0), d, L};
   const dd=o.reduce((b,x)=>Math.abs(x.d-d)<Math.abs(b-d)?x.d:b, o[0].d);
