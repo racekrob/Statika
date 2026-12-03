@@ -6505,7 +6505,7 @@ function dxfExport(S, ramecek){
         return c.sort((a,b)=>b.t.p[0]-a.t.p[0])[0].j; };
       const VE = Array.from({length:nv}, ()=>[Infinity, Infinity, -Infinity, -Infinity]);
       PTS.filter(q=>q[2]===k).forEach(([x,y])=>{ const e = VE[vi(x,y)]; e[0]=Math.min(e[0],x); e[1]=Math.min(e[1],y); e[2]=Math.max(e[2],x); e[3]=Math.max(e[3],y); });
-      T.forEach((q,j)=>{ const e = VE[j], y = isFinite(e[3]) ? Math.max(q.p[1], e[3] + 1.0*h) : q.p[1];
+      T.forEach((q,j)=>{ const e = VE[j], y = isFinite(e[3]) ? e[3] + 40*S : q.p[1];
         E.push(mtext([q.p[0], y], q.hh, q.txt, q.att, q.lay, q.rot)); rozsah(q.p[0], y); rozsah(q.p[0], y + q.hh); });
       /* dlouhý popisek pod pohledem může přesahovat i pod sousední pohled ve stejné řadě */
       CAP.filter(q=>q.si===k).forEach(q=>{ const j = vi(q.p[0], q.p[1]), e = VE[j], ty = T[j] ? T[j].p[1] : 0;
@@ -6534,7 +6534,7 @@ function dxfExport(S, ramecek){
     const t = typ(), w = ext[2]-ext[0], h = ext[3]-ext[1];
     let r = null; try{ r = t.vypocet(odvod({...state.vals})); }catch(e){}
     const un = []; if (r && r.FtRd>0) un.push(`Ft,Rd = ${F.n(r.FtRd,2)} kN - únosnost v tahu`); if (r && r.FvRd>0) un.push(`Fv,Rd = ${F.n(r.FvRd,2)} kN - únosnost ve smyku`);
-    const hUn = un.length ? 250 + 170*un.length : 0;
+    const hUn = un.length ? 400 + 170*(un.length+1) : 0;
     const fit = (W,H) => w <= W-1000-400 && h <= H-1000-1000-hUn-400;
     const [W,H] = fit(10500,14850) ? [10500,14850] : [14850,10500];
     const cx = (ext[0]+ext[2])/2, cy = (ext[1]+ext[3])/2, aY0 = 1500 + hUn, aY1 = H-500;   /* kreslicí plocha nad popisovým polem */
@@ -6545,12 +6545,12 @@ function dxfExport(S, ramecek){
     const R = "rámeček";
     pline([Q(500,1500),Q(W-500,1500)], R, false); pline([Q(500,1000),Q(xm,1000)], R, false);
     pline([Q(xm,500),Q(xm,1500)], R, false); pline([Q(xs,500),Q(xs,1500)], R, false); pline([Q(xm,1000),Q(W-500,1000)], R, false);
-    E.push(mtext(Q(1231,1325), 150, t.nazev || "", 1, R));
-    E.push(mtext(Q(1234,844), 150, t.skupina || "", 1, R));
-    E.push(mtext(Q(xm+73,1299), 125, "měřítko:", 1, R));
-    E.push(mtext(Q(xm+135,838), 150, S>=5 ? "1:10" : "1:50", 1, R));
-    E.push(mtext(Q(xs+52,1301), 125, "str.č.:", 1, R));
-    if (un.length) E.push(mtext(Q(940,1500+hUn-150+100), 100, ["Únosnost kotevního bodu:", ...un].join("||"), 1, "koty"));
+    E.push(mtext(Q(1231,1325), 150, t.nazev || "", 1, "koty"));
+    E.push(mtext(Q(1231,844), 150, t.skupina || "", 1, "koty"));
+    E.push(mtext(Q(xm+73,1299), 125, "měřítko:", 1, "koty"));
+    E.push(mtext(Q(xm+135,838), 150, S>=5 ? "1:10" : "1:50", 1, "koty"));
+    E.push(mtext(Q(xs+52,1301), 125, "str.č.:", 1, "koty"));
+    if (un.length) E.push(mtext(Q(1231,1500+200), 100, ["Únosnost kotevního bodu:", ...un].join("||"), 7, "koty"));
   }
   const h0 = 20*S, DS = {txt:h0, tsz:DXF_DIM.tsz*h0/2, exo:DXF_DIM.exo*h0*0.25, exe:DXF_DIM.exe*h0, gap:DXF_DIM.gap*h0};
   if (!isFinite(ext[0])) ext=[0,0,1,1];
