@@ -6618,7 +6618,7 @@ function at2StropVrut(i, r){
 
 /* ============ K, M – tahová kotva AKR205G do stropu ============ */
 function at2TahVypocet(i, P){
-  const r = {kontroly:[], P};
+  const r = {kontroly:[], P}; const U = r.U = AT_UH[i.uhK==="AKR165G" ? 165 : 205];
   const C = {mat:i.mat, rho:i.rho, tp:i.tp, ztz:i.ztz, gM:i.gM, navrh:"ručně", rady:1, nRada:1, a1:45};
   r.nU = P.vnitrni ? Math.max(1, Math.round(i.nU)) : 1;
   r.pres = P.vnitrni && String(i.pod||"").startsWith("přes");
@@ -6640,12 +6640,12 @@ function at2TahVypocet(i, P){
     r.yMin = i.zL + r.a3; r.bW = i.bL;
     if (i.Lh - i.td > i.tL) r.kontroly.push(`Hřebík prochází latí do opláštění – v posudku započtena jen délka v lati.`);
   }
-  const H = atrDiry("akrF").hreb.slice().sort((a,b)=>b.y-a.y || Math.abs(a.x)-Math.abs(b.x) || a.x-b.x);
+  const H = atrDiry(U.f).hreb.slice().sort((a,b)=>b.y-a.y || Math.abs(a.x)-Math.abs(b.x) || a.x-b.x);
   const ok = h=> h.y >= r.yMin-1e-6 && r.bW/2-Math.abs(h.x) >= r.a4-1e-6;
   r.nMax = atrVyber(H, 99, ok, r.a1, r.a2, true).length;
   r.sel = atrVyber(H, Math.max(0,Math.round(i.nh)), ok, r.a1, r.a2, true);
   r.nH = r.sel.length;
-  if (r.nH < i.nh) r.kontroly.push(`Do otvorů AKR205G lze nad výškou ${F.n(r.yMin,0)} mm (${P.vnitrni?"práh":"konec latě"} + a<sub>3,t</sub> = 15d) při roztečích a<sub>1</sub> = ${F.n(r.a1,0)}, a<sub>2</sub> = ${F.n(r.a2,0)} mm umístit nejvýše ${r.nMax} hřebíků – započteno ${r.nH}.`);
+  if (r.nH < i.nh) r.kontroly.push(`Do otvorů ${U.uh} lze nad výškou ${F.n(r.yMin,0)} mm (${P.vnitrni?"práh":"konec latě"} + a<sub>3,t</sub> = 15d) při roztečích a<sub>1</sub> = ${F.n(r.a1,0)}, a<sub>2</sub> = ${F.n(r.a2,0)} mm umístit nejvýše ${r.nMax} hřebíků – započteno ${r.nH}.`);
   const N = atrNef(r.sel, i.dh, true); r.radyH = N.rady; r.nefH = N.nef;
   r.FtRdH1 = r.nefH*r.h.Fvd/1000; r.FtRdH = r.nU*r.FtRdH1;
   r.cast = [[P.vnitrni ? (r.pres?"hřebíky přes Fermacell do sloupku":"hřebíky úhelník → sloupek") : "hřebíky úhelník → lať", r.FtRdH]];
@@ -6659,8 +6659,8 @@ function at2TahVypocet(i, P){
     r.vyV = Array.from({length:Math.max(0,Math.round(i.nv))},(_,k)=>i.y1+k*i.a1v);
     { const R=r.v.r.R||{}; r.Rv = {a1:R.a1||0, a3t:R.a3t||0};
       if (r.Rv.a1 && i.a1v < r.Rv.a1-1e-9) r.kontroly.push(`Rozteč vrutů a<sub>1</sub> = ${F.n(i.a1v,0)} mm &lt; ${F.n(r.Rv.a1,0)} mm.`);
-      r.lL = (r.vyV.length ? r.vyV[r.vyV.length-1] : 205) + Math.max(r.Rv.a3t, 80) - i.zL; }
-    if (i.y1 < 205 + 20) r.kontroly.push(`První vrut (${F.n(i.y1,0)} mm) má být nad horním okrajem úhelníku (205 mm).`);
+      r.lL = (r.vyV.length ? r.vyV[r.vyV.length-1] : U.H) + Math.max(r.Rv.a3t, 80) - i.zL; }
+    if (i.y1 < U.H + 20) r.kontroly.push(`První vrut (${F.n(i.y1,0)} mm) má být nad horním okrajem úhelníku (${U.H} mm).`);
     if (i.Lv - i.tL - i.ti > i.hS) r.kontroly.push(`Vrut ${F.n(i.dv,0)} × ${F.n(i.Lv,0)} prochází sloupem.`);
     r.cast.push(["vruty lať → opláštění → sloup", r.FtRdV]);
   } else r.vyV = [];
@@ -6768,7 +6768,7 @@ function at2AbcT(K, x0, y0){ /* půdorys vodorovného ramene: y0 = líc dřeva, 
     G.c.map(c=>`<circle cx="${f(x0+c.x)}" cy="${f(y0+c.y)}" r="${c.r}" fill="#f7f9fa" stroke="${C.steelS}" stroke-width="${f(sw*0.5)}"/>`).join(""); }
 
 function at2TahVykres(i, r, P){
-  const yTop = P.vnitrni ? 300 : (r.vyV.length ? r.vyV[0] : 205) + 95;
+  const yTop = P.vnitrni ? 300 : (r.vyV.length ? r.vyV[0] : r.U.H) + 95; const U = r.U;
   const Wp = 150, fs = 11, K = atrKit(fs, i), {C, sw, line, rect, txt, dimH, dimV, brkH} = K;
   const dh = Math.max(i.dh*2.1, 7), hBv = Math.min(i.hB, 230), yB = i.tD + hBv;
   const katS = r.S.kat, katO = r.kat ? VRUTY.find(x=>x.vyrobce==="Hašpl" && x.label===r.kat) : null;
@@ -6794,14 +6794,14 @@ function at2TahVykres(i, r, P){
   }
   s += brkH(-Wp, Wp, -yTop);
   s += vrutSvg({kat:katS, d:i.dS, L:i.LS, b:r.S.b, druh:"dřevo", x:0, y:-i.td, ang:90, sw:sw*0.5, op:0.8});
-  s += K.kus("akrF", 0, 0) + K.otvory("akrF", 0);
+  s += K.kus(U.f, 0, 0) + K.otvory(U.f, 0);
   r.sel.forEach(h=>{ s += spojHlavaSvg({typ:"hrebik", x:h.x, y:-h.y, d:i.dh, dh, sw:sw*0.5}); });
-  s += txt(36, -150, "AKR205G", "start", 0, fs, C.f);
+  s += txt(36, -U.H+55, U.uh, "start", 0, fs, C.f);
   s += dimH(-bW/2, bW/2, -yTop-fs*1.2, F.n(bW,0), -yTop, P.vnitrni?"bS":"bL", bW);
-  s += dimV(0, -205, Wp-fs*1.2, "205", 33) + dimV(0, -i.hP, Wp-fs*3.2, F.n(i.hP,0), bW/2, "hP", i.hP);
+  s += dimV(0, -U.H, Wp-fs*1.2, String(U.H), 33) + dimV(0, -i.hP, Wp-fs*3.2, F.n(i.hP,0), bW/2, "hP", i.hP);
   if (r.nH) s += line(-Wp+fs*3.4, -r.yMin, -bW/2, -r.yMin, C.dim, sw*0.5, `stroke-dasharray="${fs*0.4} ${fs*0.3}"`) + dimV(0, -r.yMin, -Wp+fs*3.4, F.n(r.yMin,0), null);
   s += dimV(0, i.tD, -Wp+fs*1.6, F.n(i.tD,0), -Wp, "tD", i.tD);
-  s += txt(0, yB+fs*2.4, `${r.nU>1?"2× ":""}AKR205G · ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)}${r.nU>1?" na každý":""} · ${r.nU>1?"2× ":""}HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)} do stropu`, "middle", 0, fs*0.9, C.f);
+  s += txt(0, yB+fs*2.4, `${r.nU>1?"2× ":""}${U.uh} · ${r.nH}× hřebík ${F.n(i.dh,1)} × ${F.n(i.Lh,0)}${r.nU>1?" na každý":""} · ${r.nU>1?"2× ":""}HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)} do stropu`, "middle", 0, fs*0.9, C.f);
   /* ---------- ŘEZ ---------- */
   const ti = P.vnitrni ? (r.pres ? i.ti : 0) : i.ti, tl = P.vnitrni ? 0 : i.tL, hS = i.hS;
   const xL=-tl, xG=xL-ti, xS=xG-hS, ox = Wp + 80 + hS + ti + tl + (r.nU>1?90:0), X=v=>ox+v;
@@ -6824,16 +6824,16 @@ function at2TahVykres(i, r, P){
   const ys = [...new Set(r.sel.map(h=>Math.round(h.y*10)/10))];
   ys.forEach(y=>{ s += dilySvg(X(i.td), -y, 180, i.dh, [{t:"hreb", L:i.Lh, dh}], sw*0.5); });
   s += vrutSvg({kat:katS, d:i.dS, L:i.LS, b:r.S.b, druh:"dřevo", x:X(25), y:-i.td, ang:90, sw:sw*0.5});
-  s += K.kus("akrS", X(0), 0);
+  s += K.kus(U.s, X(0), 0);
   if (r.nU>1){ const xm = X(xS-(r.pres?i.ti:0));
     ys.forEach(y=>{ s += dilySvg(xm-i.td, -y, 0, i.dh, [{t:"hreb", L:i.Lh, dh}], sw*0.5); });
     s += vrutSvg({kat:katS, d:i.dS, L:i.LS, b:r.S.b, druh:"dřevo", x:xm-25, y:-i.td, ang:90, sw:sw*0.5});
-    s += K.kus("akrS", xm, 0, true); }
+    s += K.kus(U.s, xm, 0, true); }
   s += txt(X(xS+hS/2), -i.hP-fs*0.6, `práh ${F.n(i.hP,0)}`, "middle", 0, fs*0.9, C.f);
   s += txt(X(xS+hS/2), -yTop+fs*2.2, P.vnitrni?`sloupek ${F.n(hS,0)}`:`sloup ${F.n(hS,0)}`, "middle", 0, fs*0.9, C.f);
   if (!P.vnitrni) s += txt(X(xG-fs*0.3), -yTop+fs*9.5, `GFB ${F.n(i.ti,1)}`, "end", -90, fs*0.85, C.gfbS);
   s += txt(X(xB1+fs*0.4), yB-fs*1.2, "stropnice", "start", 0, fs*0.85, C.f);
-  s += txt(X(35), -125, "AKR205G", "start", 0, fs, C.f);
+  s += txt(X(35), -U.H+80, U.uh, "start", 0, fs, C.f);
   s += dimH(X(xS), X(xG), -yTop-fs*1.2, F.n(hS,0), -yTop, "hS", hS);
   if (!P.vnitrni) s += dimH(X(xL), X(0), -yTop-fs*1.2, F.n(tl,0), -yTop, "tL", tl);
   s += dimH(X(0), X(25), yB+fs*1.4, "25", i.tD) + dimH(X(25), X(xB2), yB+fs*3.2, `e<tspan baseline-shift="sub" font-size="${fs*0.7}">S</tspan> = ${F.n(i.eS,0)}`, i.tD, "eS", i.eS);
@@ -6851,7 +6851,7 @@ function at2TahVykres(i, r, P){
   const Pd = atrPudorys(K, {fs, D:DP, yT:yB+fs*11, x1:-Wp, x2:Wp, vrstvy:vr,
     kusy:[{g:"akrT", x:0, v:0}, ...(two2?[{g:"akrT", x:0, v:vM, zrc:true}]:[])],
     hreb:[...atrHrebX(r.sel).map(x=>({x, v:i.td, ang:270, d:i.dh, L:i.Lh, dh})), ...(two2?atrHrebX(r.sel).map(x=>({x, v:vM-i.td, ang:90, d:i.dh, L:i.Lh, dh})):[])],
-    popisy:[{x:-20, v:62, t:`${two2?"2× ":""}úhelník Simpson AKR205G`}, {x:0, v:25, t:`${two2?"2× ":""}vrut Rothoblaas HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)}`},
+    popisy:[{x:-20, v:62, t:`${two2?"2× ":""}úhelník Simpson ${U.uh}`}, {x:0, v:25, t:`${two2?"2× ":""}vrut Rothoblaas HBS PLATE Ø${F.n(i.dS,0)} × ${F.n(i.LS,0)}`},
       ...(r.sel.length?[{x:r.sel[0].x, v:P.vnitrni ? vS+hS*0.6 : -tl*0.45, t:`${two2?"2 × ":""}${r.nH}× kroužkový hřebík Ø${F.n(i.dh,1)} × ${F.n(i.Lh,0)}`}]:[])],
     retez: P.vnitrni ? [[vS-tf, vS, F.n(tf,0)], [vS, vS+hS, F.n(hS,0)], ...(r.pres?[[-ti, 0, F.n(ti,0)]]:[])] : [[vS, -tl-ti, F.n(hS,0)], [-tl-ti, -tl, F.n(ti,1)], [-tl, 0, F.n(tl,0)]],
     kotyV:[[0, 25, 32.5+fs*2, "25", 0]], vMax:90});
@@ -6968,7 +6968,8 @@ const at2SekceVrutS = {id:"strop", nazev:"Vrut HBS PLATE do stropnice – vytaž
   vstupy:[
     {skupina:"Síla – návrhová", polozky:[
       {k:"FtEd", sym:"F<sub>t,Ed</sub>", unit:"kN", def:8, step:0.1, label:"tah – zvednutí stěny v místě kotevního bodu"}]},
-    {skupina:"Úhelník AKR205G a hřebíky", polozky:[
+    {skupina:"Úhelník AKR a hřebíky", polozky:[
+      {k:"uhK", sym:"úhelník", unit:"", def:"AKR205G", opts:["AKR205G","AKR165G"], label:"úhelník Simpson (výška 205 / 165 mm, patka stejná)"},
       ...(P.vnitrni ? [{k:"nU", sym:"n<sub>U</sub>", unit:"ks", def:1, step:1, label:"počet úhelníků v bodě (2 = z obou stran stěny)"}, AT2_POD] : []),
       {k:"td", sym:"t<sub>d</sub>", unit:"mm", def:4, step:0.5, label:"tloušťka plechu úhelníku (AKR205G: 4 mm)"},
       {k:"druhH", sym:"dřík", unit:"", def:"vroubkovaný", opts:["hladký","vroubkovaný"], label:"druh hřebíku (kroužkový = vroubkovaný)"},
@@ -7133,13 +7134,14 @@ const at2SekceVrutS = {id:"strop", nazev:"Vrut HBS PLATE do stropnice – vytaž
 /* ============ Atrium – značení kotevních bodů podle Roberta (3. 12.) ============
    TO = tahová obvodová, SO = smyková obvodová, TV = tahová vnitřní, SV = smyková vnitřní; číslo = podlaží / varianta.
    Stávající typy si ponechávají id (staré odkazy fungují), nové varianty jsou klony s jinými výchozími hodnotami. */
-const ATR_KOD_PISM = {A:"TO1", B:"TO1-165", C:"SO1", D:"TV1", E:"TV3", F:"TV2", G:"TV4", H:"SV1", J:"SV2", K:"TO2", L:"SO2", M:"TV11", N:"SV3"};
+const ATR_KOD_PISM = {A:"TO1", B:"TO2", C:"SO1", D:"TV1", E:"TV3", F:"TV2", G:"TV4", H:"SV1", J:"SV2", K:"TO3", L:"SO2", M:"TV11", N:"SV3"};
 const ATR_VYREZ_POZN = "Výřez ve Fermacellu pod kotvou přerušuje spojení desky s rámem (ČSN EN 1995-1-1:2026, 12.3.2(3), obr. 12.9a): sponky BEA 155/45 desky do sloupku a prahu je nutné u výřezu zahustit tak, aby celková únosnost spoje deska – rám zůstala stejná (při roztečí 75 mm cca 2–3 sponky na sloupku a 1–2 na prahu navíc, vkládané mezi stávající, rozteč ≥ 30 mm podle tab. 11.16, vzdálenost od hrany výřezu jako od okraje desky). Výřez leží u okraje desky, takže neplatí 12.2.5(2) pro malé otvory – desku u výřezu je nutné ověřit podle 12.2.5(3).";
 const ATR_KODY = [
   /* [kód, zdrojové id, nové id (klon) nebo null, skupina, popis Roberta, úhelník, výchozí hodnoty] */
   ["TO1","ds-atrium-tah",null,"o","tahová obvodová 1.NP","AKR205G"],
-  ["TO1-165","ds-atrium-tah165",null,"o","tahová obvodová 1.NP – varianta pro podlahu 180","AKR165G"],
-  ["TO2","ds-atrium-tahK",null,"o","tahová obvodová 2.NP","AKR205G"],
+  ["TO2","ds-atrium-tah165",null,"o","tahová obvodová 1.NP","AKR165G"],
+  ["TO3","ds-atrium-tahK",null,"o","tahová obvodová 2.NP","AKR205G",{uhK:"AKR205G"}],
+  ["TO4","ds-atrium-tahK","ds-atrium-TO4","o","tahová obvodová 2.NP","AKR165G",{uhK:"AKR165G", nh:7}],
   ["SO1","ds-atrium-smyk",null,"o","smyková obvodová 1.NP","BVN33"],
   ["SO2","ds-atrium-smykL",null,"o","smyková obvodová 2.NP","ABCLT210"],
   ["TV1","ds-atrium-kD",null,"t","tahová vnitřní 1.NP, jednostranná, bez výřezu","AKR205G"],
@@ -7166,7 +7168,8 @@ const ATR_SKUP_KOD = {o:"Atrium – kotevní body obvodových stěn (TO, SO)", t
   const rxF = (own, kod) => t => typeof t!=="string" ? t : t.replace(/(bod|bodu|bodě|bodem|BOD|BODU|BODEM)(\s+|&nbsp;)([A-HJ-N])(?![A-Za-z0-9ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž])/g,
       (m, w, sp, L) => w + sp + (L===own ? kod : (ATR_KOD_PISM[L] || L)));
   const nove = ATR_KODY.map(([kod, src, nid, sk, txt, uh, def])=>{
-    const T = zdroj[src], own = PIS[src], rx = rxF(own, kod), D = def||{};
+    const T = zdroj[src], own = PIS[src], rx0 = rxF(own, kod), D = def||{};
+    const rx = D.uhK==="AKR165G" ? (t => typeof t!=="string" ? t : rx0(t).replace(/AKR205G/g, "AKR165G").replace(/AKR205\b/g, "AKR165")) : rx0;
     const vyrez = String(D.pod||"").startsWith("přímo");
     const N = {...T, id: nid || T.id, kod, skupina: ATR_SKUP_KOD[sk],
       nazev: `${kod} – ${txt} (${uh})`,
