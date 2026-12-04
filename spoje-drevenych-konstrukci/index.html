@@ -851,7 +851,7 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
   const kolmo = i.konec==="zatížený konec" && i.alfa >= 90 - 1e-6;   // síla ⊥ vláknům: konec není zatížen
   r.konec = kolmo ? "nezatížený konec" : i.konec; r.konecKolmo = kolmo;
   // minimální vzdálenosti podle směru zatížení: síla míří k dolnímu okraji (zatížený a4,t pro α > 0), konec dle volby polohy
-  const zat = i.alfa>0, kt = r.konec==="zatížený konec", nah = zat && !r.dd && i.smerF==="nahoru";
+  const zat = i.alfa>0, kt = r.konec==="zatížený konec", nah = zat && !r.dd && i.smerF==="podpora dřevěného prvku";
   r.nahoru = nah;
   const Zx = {a1min:RZ.a1, a2:RZ.a2, a3t:kr*R.a3t, a3c:kr*R.a3c, a4t:kr*R.a4t, a4c:kr*R.a4c};
   r.limity = {
@@ -1140,11 +1140,13 @@ function g2Vykres(i, r, typ){
   }
   // síla
   const cx=r.x0+r.Lgrp/2, cy=r.y0+r.Hgrp/2, al=G2.rad(i.alfa);
-  const dirx = (r.konec==="zatížený konec"? -1 : 1)*Math.cos(al), diry=(r.nahoru?-1:1)*Math.sin(al), La=Math.max(h*0.35, fs*5);
+  const dirx = (r.konec==="zatížený konec"? -1 : 1)*Math.cos(al), diry=Math.sin(al), La=Math.max(h*0.35, fs*5);
   const fx2=cx+dirx*La, fy2=cy+diry*La, hd=fs*0.9, ang=Math.atan2(diry,dirx);
   s += line(cx,cy,fx2,fy2,C.force,sw*2.2);
   s += `<polygon points="${fx2},${fy2} ${fx2-hd*Math.cos(ang-0.4)},${fy2-hd*Math.sin(ang-0.4)} ${fx2-hd*Math.cos(ang+0.4)},${fy2-hd*Math.sin(ang+0.4)}" fill="${C.force}"/>`;
   s += txt(fx2+fs*0.6*Math.sign(dirx||1), fy2+fs*1.1, `F<tspan baseline-shift="sub" font-size="${fs*0.7}">v,Ed</tspan> (α = ${F.n(i.alfa,0)}°)`, dirx>=0?"start":"end", 0, fs, C.force);
+  if (Math.sin(al)>1e-6){ const xz = r.x0+r.Lgrp+Math.max(fs*3, (r.plate?r.plate.x2-r.x0-r.Lgrp:0)+fs*1.5), yz = r.nahoru ? fs*1.4 : h-fs*0.6;
+    s += txt(xz, yz, r.nahoru ? "↑ zatížený okraj (podpora)" : "↓ zatížený okraj (břemeno)", "start", 0, fs*0.8, C.force); }
   // kóty vodorovné (dole)
   const yD1 = h + fs*2.8;
   if (end) s += dimH(0, r.x0, yD1, `a<tspan baseline-shift="sub" font-size="${fs*0.7}">${r.konec==="zatížený konec"?"3,t":"3,c"}</tspan> = ${F.n(r.a3,0)}`, h, "a3", r.a3, r.nRada>1 && (r.a3<fs*5 || r.a1v*(r.nRada-1)<fs*(r.nRada>2?9:5)));
@@ -1296,7 +1298,7 @@ const G2ROZM = {
     {k:"hp", sym:"h<sub>p</sub>", unit:"mm", def:0, step:5, label:"výška ocelové desky kolmo k vláknům; 0 = navrhne program"},
     {k:"konec", sym:"poloha", unit:"", def:"zatížený konec", opts:["zatížený konec","nezatížený konec","průběžný prvek"], label:"spoj u konce prvku nebo v průběžném prvku"},
     {k:"a3", sym:"a<sub>3</sub>", unit:"mm", def:0, step:5, label:"vzdálenost od konce prvku; 0 = minimum"},
-    {k:"smerF", sym:"síla ⊥", unit:"", def:"dolů", opts:["dolů","nahoru"], label:"kam působí složka síly kolmo k vláknům na dřevěný prvek: dolů (zavěšené břemeno) nebo nahoru (podporová reakce nosníku uloženého na spoji, např. trám na ocelovém nosníku); určuje zatížený okraj a h<sub>e</sub> pro štípání"},
+    {k:"smerF", sym:"funkce spoje", unit:"", def:"podpora dřevěného prvku", opts:["podpora dřevěného prvku","zavěšené břemeno"], label:"svislá složka F<sub>Ed</sub> se zadává dolů (zatížení). Podpora: dřevěný prvek (trám) je uložen na spoji a ocel ho podpírá → na dřevo působí reakce nahoru, zatížený je horní okraj. Zavěšené břemeno: na dřevěný prvek je přes desku zavěšeno zatížení → zatížený je dolní okraj. Určuje a<sub>4,t</sub> a h<sub>e</sub> pro štípání."},
     {k:"a4h", sym:"a<sub>4,h</sub>", unit:"mm", def:0, step:5, label:"vzdálenost od horního okraje; 0 = minimum, skupina se vystředí"},
     {k:"a4d", sym:"a<sub>4,d</sub>", unit:"mm", def:0, step:5, label:"vzdálenost od dolního okraje; 0 = minimum"},
     {k:"a2", sym:"a<sub>2</sub>", unit:"mm", def:0, step:5, label:"rozteč řad; 0 = minimum"},
@@ -4758,7 +4760,7 @@ function g2Krehke(i, r){
   if (Math.sin(al1)>1e-6){
     const bef = r.dd ? (ds?2*i.t1:i.t1) : (r.vnitrni ? 2*i.t1 : r.b);
     K.stip.push(g2Stipani({nazev: r.dd?(ds?"boční prvky 1 a 3":"prvek 1"):(r.vnitrni?"boční prvky (2 ×)":"dřevěný prvek"), mat:mat1, rho:i.rho, bef, h:r.h, he:r.nahoru ? r.y0+(n90-1)*r.a2v : r.h-r.y0, rowsH:r.nahoru ? rows1.map(y=>r.h-y).sort((a,b)=>a-b) : rows1, bcon:(n0-1)*r.a1v, l1, F90:FE*Math.sin(al1)}, S));
-    if (r.nahoru) K.pozn.push(`Složka síly kolmo k vláknům působí na dřevo nahoru (podporová reakce): zatížený je horní okraj, h<sub>e</sub> = vzdálenost od horního okraje k nejnižší řadě. Štípání se neposuzuje pro h<sub>e</sub>/h ≥ 0,7 (11.6.1(3)) – prostředky umístit co nejníže.`); }
+    if (r.nahoru) K.pozn.push(`Spoj je podporou dřevěného prvku: zatížení F<sub>Ed</sub> působí dolů, ocel dřevo podpírá, takže reakce na dřevo míří nahoru a zatížený je horní okraj, h<sub>e</sub> = vzdálenost od horního okraje k nejnižší řadě. Štípání se neposuzuje pro h<sub>e</sub>/h ≥ 0,7 (11.6.1(3)) – prostředky umístit co nejníže.`); }
   if (r.dd && Math.sin(G2.rad(r.alfa2||0))>1e-6){
     const g = G2.rad(Number(r.gama)||0), h2 = r.h2 || r.h;
     if (Math.abs(Math.sin(g))<1e-6){ const off=(h2-r.h)/2, rows=rows1.map(y=>y+off).reverse().map(y=>h2-y);   // zatížený okraj prvku 2 je horní
