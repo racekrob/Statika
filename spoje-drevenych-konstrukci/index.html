@@ -7339,6 +7339,40 @@ function slmSync(i, s){
     sekce:sek});
 })();
 
+/* ============ Sloupy – A4 tabulka únosností sloupů vybraných pro stavbu (Robert 4. 12.) ============ */
+let SL_OPEN = new Set();
+function slSel(cb){ const s = new Set(String(state.vals.slSel||"").split(";").filter(Boolean));
+  if (cb.checked) s.add(cb.dataset.sl); else s.delete(cb.dataset.sl);
+  state.vals.slSel = [...s].join(";"); store.set("vals:"+state.typId, state.vals); render(); }
+function slJenA4(){ typ().sekce.forEach(x=>{ state.vyber[x.id] = x.id==="hlav" || x.id==="stavba"; }); saveVyber(); render(); }
+function slStavbaSek(list, popisRozm){ return {id:"stavba", nazev:"Únosnosti sloupů stavby (A4)", tisk:false, vysledek:true, html:({i})=>{
+  const sel = new Set(String(i.slSel||"").split(";").filter(Boolean));
+  const kat = [...new Set(list.map(s=>s.sam?"samostatné sloupy":"stěna "+s.h))];
+  const menu = kat.map(k=>{ const L = list.filter(s=>(s.sam?"samostatné sloupy":"stěna "+s.h)===k), n = L.filter(s=>sel.has(s.id)).length;
+    return `<details class="slmenu"${SL_OPEN.has(k)?" open":""} ontoggle="SL_OPEN[this.open?'add':'delete']('${k}')"><summary>${k==="samostatné sloupy"?"Samostatné sloupy":"Stěna "+k.slice(6)+" mm"} <span style="color:var(--muted)">(${n ? n+" vybráno" : "nic"})</span></summary><div class="slmlist">`+
+      L.map(s=>`<label><input type="checkbox" data-sl="${s.id}"${sel.has(s.id)?" checked":""} onchange="slSel(this)"> ${s.label} ${s.mat}</label>`).join("")+`</div></details>`; }).join("");
+  const vyb = list.filter(s=>sel.has(s.id));
+  const rows = vyb.map(s=>{ const o = slVypocet({...i, hS:s.h, bS:s.b, mat:s.mat, vyzt:s.sam?SL_VYZT[1]:SL_VYZT[0]});
+    const v = [o.NRd, o.H.FS, o.H.FK, o.D.FS, o.D.FK], m = Math.min(...v), jm = v.indexOf(m);
+    return `<tr><td style="white-space:nowrap">${s.label}</td><td>${s.mat}</td><td>${s.sam?"samostatný":"stěna "+s.h}</td>`+
+      v.map((x,j)=>`<td style="text-align:right${j===jm?";font-weight:700;background:#fde8c4;-webkit-print-color-adjust:exact;print-color-adjust:exact":""}">${F.n(x,1)}</td>`).join("")+
+      `<td style="text-align:right;font-weight:700">${F.n(m,1)}</td></tr>`; }).join("");
+  return `<style>.slmenus{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}.slmenu{position:relative;border:1px solid var(--paper-line);border-radius:6px;padding:4px 8px;font-size:13px;background:#fff}
+    .slmenu summary{cursor:pointer}.slmenu[open]{z-index:5}.slmlist{position:absolute;left:-1px;top:100%;background:#fff;border:1px solid var(--paper-line);border-radius:6px;padding:6px 10px;display:grid;gap:3px;min-width:170px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+    .slmlist label{white-space:nowrap;cursor:pointer}.page .slnp{display:none}@media print{.slnp{display:none!important}}</style>
+    <div class="slnp"><div class="slmenus">${menu}</div><p class="note-p" style="margin:0 0 6px">Do tabulky jdou jen vybrané sloupy. <button type="button" onclick="slJenA4()">Tisknout jen hlavičku a tuto tabulku (1 A4)</button></p></div>`+
+    (vyb.length ? `<table class="grid" style="font-size:12px"><thead><tr><th>sloup ${popisRozm}</th><th>třída</th><th>umístění</th><th>tlak s e = ${F.n(i.e,0)} mm</th><th>horní práh ${F.n(i.hH,0)} uprostřed</th><th>horní práh ${F.n(i.hH,0)} na kraji</th><th>dolní práh ${F.n(i.hD,0)} uprostřed</th><th>dolní práh ${F.n(i.hD,0)} na kraji</th><th>N<sub>Rd</sub> sloupu</th></tr></thead><tbody>${rows}</tbody></table>`
+      : `<p class="note-p" style="color:var(--accent)">Vyberte sloupy použité na stavbě v nabídkách výše.</p>`)+
+    `<p class="note-p" style="margin-top:6px">Návrhové únosnosti v kN podle ČSN EN 1995-1-1:2026: sloup dl. L = ${F.n(i.L,0)} mm, tlak s excentricitou e = ${F.n(i.e,0)} mm (8.2.2.2), otlačení prahů ${i.matP} (8.1.6, k<sub>mat</sub> ${i.kmH} / ${i.kmD}), k<sub>mod</sub> = ${F.n(i.kmod,2)}, třída použití ${i.tp}. Zvýrazněna rozhodující (nejmenší) hodnota sloupu; „na kraji“ = sloup na konci prahu. ${popisRozm.includes("b/h")?"Průřez b/h: b podél stěny, h kolmo ke stěně":"Průřez h/b: h kolmo ke stěně, b podél stěny"}; samostatné sloupy bez opláštění.</p>`; }}; }
+(()=>{
+  const A = POSUDKY.find(p=>p.id==="ds-atrium-sloup"), M = POSUDKY.find(p=>p.id==="ds-martinice-sloup");
+  const la = Object.keys(SL_EXCEL).map(k=>{ const [h,b] = k.split("/").map(Number);
+    return {id:k, label:k, h, b, mat:(h===100 && b<=220) || (h===140 && b<=220) || (h===220 && b<=200) ? "C24" : "GL28c"}; });
+  A.sekce.splice(A.sekce.findIndex(s=>s.id==="tab"), 0, slStavbaSek(la, "h/b"));
+  const lm = SLM_SORT.filter(s=>s.h).map(s=>({id:`${s.b}/${s.h}${s.sam?"s":""}`, label:`${s.b}/${s.h}`, h:s.h, b:s.b, mat:s.mat, sam:s.sam}));
+  M.sekce.splice(M.sekce.findIndex(s=>s.id==="tab"), 0, slStavbaSek(lm, "b/h"));
+})();
+
 /* ============ Atrium 2.NP – kotevní body K–N (Robert 3. 12.) a bod J (1.NP) ============
    Strop 2.NP je dřevěný: deska podlahy t_D (22 mm) na stropnici / výměně (min. 80–100/220). Dolní práh 2.NP 100 mm.
    K = krajní tahová kotva obvodové stěny (AKR205G na lati předstěny, HBS PLATE do stropu)
