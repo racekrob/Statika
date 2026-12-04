@@ -1641,6 +1641,288 @@ POSUDKY.push({
   ],
 });
 
+
+/* =====================================================================
+   ULOŽENÍ DŘEVĚNÉHO NOSNÍKU NA OCELOVÝ NOSNÍK S POJISTNÝM PLECHEM (2. generace)
+   reakce přes dosednutí na dolní pásnici (8.1.6 otlačení, 8.3.5 zářez),
+   pojistný plech přivařený ke stojině + svorníky – posouzen na celou reakci
+   (alternativní cesta, Robert 4. 12. 2026)
+   ===================================================================== */
+const PROF_OCEL = {  /* h, b, tw, tf, r [mm] – EN 10365 */
+  "IPE 80":[80,46,3.8,5.2,5],"IPE 100":[100,55,4.1,5.7,7],"IPE 120":[120,64,4.4,6.3,7],"IPE 140":[140,73,4.7,6.9,7],"IPE 160":[160,82,5,7.4,9],
+  "IPE 180":[180,91,5.3,8,9],"IPE 200":[200,100,5.6,8.5,12],"IPE 220":[220,110,5.9,9.2,12],"IPE 240":[240,120,6.2,9.8,15],"IPE 270":[270,135,6.6,10.2,15],
+  "IPE 300":[300,150,7.1,10.7,15],"IPE 330":[330,160,7.5,11.5,18],"IPE 360":[360,170,8,12.7,18],"IPE 400":[400,180,8.6,13.5,21],"IPE 450":[450,190,9.4,14.6,21],
+  "IPE 500":[500,200,10.2,16,21],"IPE 550":[550,210,11.1,17.2,24],"IPE 600":[600,220,12,19,24],
+  "HEA 100":[96,100,5,8,12],"HEA 120":[114,120,5,8,12],"HEA 140":[133,140,5.5,8.5,12],"HEA 160":[152,160,6,9,15],"HEA 180":[171,180,6,9.5,15],
+  "HEA 200":[190,200,6.5,10,18],"HEA 220":[210,220,7,11,18],"HEA 240":[230,240,7.5,12,21],"HEA 260":[250,260,7.5,12.5,24],"HEA 280":[270,280,8,13,24],
+  "HEA 300":[290,300,8.5,14,27],"HEA 320":[310,300,9,15.5,27],"HEA 340":[330,300,9.5,16.5,27],"HEA 360":[350,300,10,17.5,27],"HEA 400":[390,300,11,19,27],
+  "HEB 100":[100,100,6,10,12],"HEB 120":[120,120,6.5,11,12],"HEB 140":[140,140,7,12,12],"HEB 160":[160,160,8,13,15],"HEB 180":[180,180,8.5,14,15],
+  "HEB 200":[200,200,9,15,18],"HEB 220":[220,220,9.5,16,18],"HEB 240":[240,240,10,17,21],"HEB 260":[260,260,10,17.5,24],"HEB 280":[280,280,10.5,18,24],
+  "HEB 300":[300,300,11,19,27],"HEB 320":[320,300,11.5,20.5,27],"HEB 340":[340,300,12,21.5,27],"HEB 360":[360,300,12.5,22.5,27],"HEB 400":[400,300,13.5,24,27],
+};
+const OCEL_UL = {"S235":{fy:235,fu:360,bw:0.8},"S275":{fy:275,fu:430,bw:0.85},"S355":{fy:355,fu:490,bw:0.9}};
+const AS_SROUB = {8:36.6,10:58,12:84.3,14:115,16:157,18:192,20:245,22:303,24:353,27:459,30:561};
+const UL_DREVO = {"C24":{fc90:2.5, fv:4.0, sk:"ST"}, "GL24h":{fc90:2.5, fv:3.5, sk:"GL"}, "GL28c":{fc90:2.5, fv:3.5, sk:"GL"}};
+const UL_POJ = ["posoudit na celou reakci","jen konstrukčně (neposuzovat)"];
+function ulGeom(i){
+  const [H,bf,tw,tf,rr] = PROF_OCEL[i.prof] || PROF_OCEL["IPE 220"];
+  const g = {H,bf,tw,tf,rr};
+  g.ov = (bf-tw)/2;                         // přesah pásnice od líce stojiny
+  g.hzd = i.hzd>0 ? i.hzd : tf;             // zářez dole (dosedá na horní líc dolní pásnice)
+  g.ybt = H - tf + g.hzd;                   // spodní líc dřeva (souřadnice od horního líce nosníku dolů)
+  g.ytt = g.ybt - i.h;                      // horní líc dřeva
+  g.hzh = Math.max(0, tf + (i.vule||0) - g.ytt);   // zářez nahoře – aby čelo prošlo pod horní pásnicí
+  g.hs = i.h - g.hzd - g.hzh;               // výška v místě uložení
+  g.l = g.ov - i.c;                         // délka dosednutí
+  g.x0 = tw/2 + i.c;                        // čelo dřeva
+  return g;
+}
+function ulozeniSvg(i, r){
+  const U=r.U, g=U.g, H=g.H, P=r.plate, poj=U.poj;
+  const C = {wood:"#f2e2bf", woodS:"#8a6a3a", steel:"#cfd8e0", steelS:"#33414e", f:"#1b232c", dim:"#2e5a85", force:"#b3261e", weld:"#33414e"};
+  const Lt = Math.max(2.0*i.h, i.lz+3*i.h/2, 300), x1t = g.x0+Lt;
+  const fs = Math.max(H, i.h)*0.05, sw = fs*0.09;
+  const yS = g.ytt + g.hzh;                 // horní líc dřeva v místě uložení = počátek souřadnic pojistného posudku
+  const line=(x1,y1,x2,y2,c,w,ex="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${ex}/>`;
+  const txt=(x,y,t,an="middle",rot=0,size=fs,col=C.dim)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${col}" text-anchor="${an}" font-family="IBM Plex Sans, Arial, sans-serif"${rot?` transform="rotate(${rot} ${x} ${y})"`:""}>${t}</text>`;
+  const tick=(x,y)=>line(x-fs*0.3,y+fs*0.3,x+fs*0.3,y-fs*0.3,C.dim,sw*1.3);
+  const dimH=(x1,x2,y,lab,yref)=>{ if(Math.abs(x2-x1)<1e-6) return ""; let o=line(x1,y,x2,y,C.dim,sw)+tick(x1,y)+tick(x2,y);
+    if (yref!=null) o+=line(x1,yref,x1,y+(y>yref?fs*0.3:-fs*0.3),C.dim,sw*0.6)+line(x2,yref,x2,y+(y>yref?fs*0.3:-fs*0.3),C.dim,sw*0.6);
+    return o+(Math.abs(x2-x1)<fs*2.2 ? txt(Math.min(x1,x2)-fs*0.4,y-fs*0.3,lab,"end") : txt((x1+x2)/2,y-fs*0.3,lab)); };
+  const dimV=(y1,y2,x,lab,xref)=>{ if(Math.abs(y2-y1)<1e-6) return ""; let o=line(x,y1,x,y2,C.dim,sw)+tick(x,y1)+tick(x,y2);
+    if (xref!=null) o+=line(xref,y1,x+fs*0.3,y1,C.dim,sw*0.6)+line(xref,y2,x+fs*0.3,y2,C.dim,sw*0.6);
+    return o+(Math.abs(y2-y1)<fs*2.2 ? txt(x+fs*0.4,Math.max(y1,y2)+fs*0.9,lab,"start") : txt(x-fs*0.3,(y1+y2)/2,lab,"middle",-90)); };
+  let s="";
+  // dřevo (pohled) se zářezy
+  const zx = g.x0+i.lz;
+  const pts = [[g.x0,g.ytt+g.hzh],[zx,g.ytt+g.hzh],[zx,g.ytt],[x1t,g.ytt],[x1t,g.ybt],[zx,g.ybt],[zx,g.ybt-g.hzd],[g.x0,g.ybt-g.hzd]];
+  s += `<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${C.wood}" stroke="${C.woodS}" stroke-width="${sw*1.6}"/>`;
+  for (let k=1;k<4;k++){ const y=g.ytt+k*i.h/4; s+=line(zx+fs, y, x1t-fs, y, "#d8c08f", sw*0.7, `stroke-dasharray="${fs*1.2} ${fs*0.8}"`); }
+  // lom
+  const zz=fs*0.6, ym=(g.ytt+g.ybt)/2; s += `<polyline points="${x1t},${g.ytt-fs*0.4} ${x1t},${ym-zz} ${x1t+zz},${ym-zz*0.3} ${x1t-zz},${ym+zz*0.3} ${x1t},${ym+zz} ${x1t},${g.ybt+fs*0.4}" fill="none" stroke="${C.f}" stroke-width="${sw}"/>`;
+  // ocelový nosník – průřez
+  const {bf,tw,tf,rr}=g, a=tw/2;
+  const prof = `M${-bf/2},0 H${bf/2} V${tf} H${a+rr} A${rr},${rr} 0 0 0 ${a},${tf+rr} V${H-tf-rr} A${rr},${rr} 0 0 0 ${a+rr},${H-tf} H${bf/2} V${H} H${-bf/2} V${H-tf} H${-a-rr} A${rr},${rr} 0 0 0 ${-a},${H-tf-rr} V${tf+rr} A${rr},${rr} 0 0 0 ${-a-rr},${tf} H${-bf/2} Z`;
+  s += `<path d="${prof}" fill="${C.steel}" stroke="${C.steelS}" stroke-width="${sw*1.6}"/>`;
+  s += `<path d="${prof}" fill="none" stroke="${C.steelS}" stroke-width="${sw*0.5}" stroke-dasharray="${fs*0.3} ${fs*0.3}" transform="translate(0,0)" opacity="0"/>`;
+  // pojistný plech + svorníky
+  if (P){ const yp1=yS+P.y1, yp2=yS+P.y2, xp2=a+i.bpl;
+    s += `<rect x="${a}" y="${yp1}" width="${i.bpl}" height="${yp2-yp1}" fill="${C.steel}" fill-opacity="0.85" stroke="${C.steelS}" stroke-width="${sw*1.4}"/>`;
+    s += line(a+sw*1.5, yp1, a+sw*1.5, yp2, C.weld, sw*3.2);
+    const xb=a+i.eb; for (let k=0;k<r.rady;k++){ const yb=yS+r.y0+k*r.a2v;
+      s += `<circle cx="${xb}" cy="${yb}" r="${i.dw/2}" fill="none" stroke="${C.steelS}" stroke-width="${sw}"/>`;
+      s += `<circle cx="${xb}" cy="${yb}" r="${i.d/2}" fill="#9aa6b1" stroke="${C.f}" stroke-width="${sw}"/>`; }
+    const xL=-bf/2-fs*0.6, yL=(yp1+yp2)/2;
+    s += txt(xL, yL-fs*0.6, `pojistný plech P${F.n(i.td,0)}×${F.n(i.bpl,0)}×${F.n(i.hp,0)}`, "end", 0, fs*0.8, C.f);
+    s += txt(xL, yL+fs*0.5, `svar a = ${F.n(i.aw,0)} mm (2×)`, "end", 0, fs*0.8, C.f);
+    s += txt(xL, yL+fs*1.6, `${r.rady} × M${F.n(i.d,0)} ${i.trida}, podl. Ø${F.n(i.dw,0)}`, "end", 0, fs*0.8, C.f);
+    s += dimH(a, xb, g.ytt-fs*2.2, F.n(i.eb,0), Math.min(yp1, g.ytt));
+    s += dimH(a, xp2, g.ytt-fs*4, F.n(i.bpl,0), Math.min(yp1, g.ytt));
+    // svislé kóty řad (vpravo od plechu)
+    const xr = x1t+fs*3.2, ys=[g.ytt]; for (let k=0;k<r.rady;k++) ys.push(yS+r.y0+k*r.a2v); ys.push(g.ybt);
+    for (let k=0;k<ys.length-1;k++) s += dimV(ys[k], ys[k+1], xr, F.n(ys[k+1]-ys[k],0), x1t);
+  }
+  // dosednutí – reakce
+  const yb = H-tf, xl1=g.x0, xl2=bf/2;
+  s += `<rect x="${xl1}" y="${yb-fs*0.25}" width="${xl2-xl1}" height="${fs*0.25}" fill="${C.force}" opacity="0.55"/>`;
+  for (const t of [0.15,0.5,0.85]){ const x=xl1+t*(xl2-xl1); s += line(x, yb+fs*2.2, x, yb+fs*0.5, C.force, sw*1.6)+`<polygon points="${x},${yb+fs*0.2} ${x-fs*0.3},${yb+fs*0.8} ${x+fs*0.3},${yb+fs*0.8}" fill="${C.force}"/>`; }
+  // síla
+  const xf = g.x0 + Math.max(g.l, i.lz)*0.5 + i.lz*0.6, yf1=g.ytt-fs*6.2, yf2=g.ytt-fs*0.2;
+  s += line(xf+i.h*0.6, yf1, xf+i.h*0.6, yf2-fs*0.6, C.force, sw*2.4)+`<polygon points="${xf+i.h*0.6},${yf2} ${xf+i.h*0.6-fs*0.4},${yf2-fs*1.0} ${xf+i.h*0.6+fs*0.4},${yf2-fs*1.0}" fill="${C.force}"/>`;
+  s += txt(xf+i.h*0.6+fs*0.5, yf1+fs*0.9, `F<tspan baseline-shift="sub" font-size="${fs*0.7}">Ed</tspan> = ${F.n(i.FEk,2)} kN`, "start", 0, fs, C.force);
+  // kóty dole
+  const yd1 = H+fs*2.8, yd2 = H+fs*5;
+  s += dimH(a, g.x0, yd1, F.n(i.c,0), H);
+  s += dimH(g.x0, bf/2, yd1, `l = ${F.n(g.l,0)}`, H);
+  s += dimH(g.x0, zx, yd2, `l<sub>z</sub> = ${F.n(i.lz,0)}`.replace(/<\/?sub>/g,""), g.ybt);
+  // svislé kóty dřeva vlevo od lomu
+  const xv = x1t+fs*6.4;
+  s += dimV(g.ytt, g.ybt, xv, `h = ${F.n(i.h,0)}`, x1t);
+  const xz = zx+fs*1.6;
+  if (g.hzd>0) s += dimV(g.ybt-g.hzd, g.ybt, xz, F.n(g.hzd,1), zx);
+  if (g.hzh>0) s += dimV(g.ytt, g.ytt+g.hzh, xz, F.n(g.hzh,1), zx);
+  s += txt(0, -fs*0.8, i.prof, "middle", 0, fs, C.f);
+  const minX=-bf/2-fs*13, maxX=x1t+fs*9, minY=Math.min(g.ytt-fs*7.5, -fs*2.5), maxY=Math.max(H,g.ybt)+fs*6.5;
+  return `<svg class="drw" viewBox="${minX} ${minY} ${maxX-minX} ${maxY-minY}" style="width:100%;max-width:760px;height:auto;display:block" role="img" aria-label="uložení dřevěného nosníku na ocelový nosník">${s}</svg>`;
+}
+POSUDKY.push({
+  id:"g2-ulozeni-ocel",
+  skupina:"Spoje ocel – dřevo",
+  nazev:"Uložení dřevěného nosníku na ocelový nosník (IPE/HEA/HEB) s pojistným plechem (2. generace)",
+  titulek:"ULOŽENÍ DŘEVĚNÉHO NOSNÍKU NA OCELOVÝ NOSNÍK S POJISTNÝM PLECHEM – EN 1995-1-1, 2. GENERACE",
+  popis:"Dřevěný nosník se zářezem dosedá na dolní pásnici ocelového nosníku: otlačení kolmo k vláknům (8.1.6), smyk v zářezu (8.3.5.1), ohyb pásnice. Pojistný plech přivařený ke stojině se svorníky se posoudí samostatně na celou reakci (náhradní cesta, kap. 11 a EN 1993-1-8).",
+  vstupy:[
+    {skupina:"Zatížení", polozky:[
+      {k:"FEk", sym:"F<sub>Ed</sub>", unit:"kN", def:9.04, step:0.1, label:"návrhová reakce dřevěného nosníku (svisle dolů)"},
+    ]},
+    {skupina:"Ocelový nosník", polozky:[
+      {k:"prof", sym:"profil", unit:"", def:"IPE 220", opts:Object.keys(PROF_OCEL), label:"ocelový nosník – rozměry podle EN 10365"},
+      {k:"ocel", sym:"ocel", unit:"", def:"S235", opts:Object.keys(OCEL_UL), label:"jakost oceli nosníku a plechu"},
+    ]},
+    {skupina:"Dřevěný nosník a uložení", polozky:[
+      {k:"b", sym:"b", unit:"mm", def:80, step:10, label:"šířka dřevěného nosníku"},
+      {k:"h", sym:"h", unit:"mm", def:220, step:10, label:"výška dřevěného nosníku"},
+      {k:"c", sym:"c", unit:"mm", def:12, step:1, label:"mezera mezi čelem dřeva a lícem stojiny (aspoň poloměr r, aby čelo nenaráželo na zaoblení)"},
+      {k:"hzd", sym:"h<sub>z,d</sub>", unit:"mm", def:0, step:0.5, label:"hloubka zářezu dole (dřevo dosedá na dolní pásnici); 0 = t<sub>f</sub>, tj. spodní líce dřeva a nosníku v jedné rovině"},
+      {k:"vule", sym:"vůle", unit:"mm", def:0, step:1, label:"vůle mezi horním lícem dřeva v zářezu a horní pásnicí; horní zářez se dopočte"},
+      {k:"lz", sym:"l<sub>z</sub>", unit:"mm", def:50, step:5, label:"délka zářezů od čela dřeva (musí přesahovat okraj pásnice)"},
+      {k:"pripad", sym:"případ", unit:"", def:"B", opts:["A","B","C"], label:"k<sub>mat</sub> podle tab. 8.1: A – počátek plastizace (deformace ovlivní stabilitu nebo poškodí jiné části), B – deformace bez vlivu na stabilitu (běžné uložení stropnice), C – lokální otlačení nevede ke kolapsu"},
+      ...G2IN.material,
+    ]},
+    {skupina:"Pojistný plech", polozky:[
+      {k:"poj", sym:"pojistka", unit:"", def:UL_POJ[0], opts:UL_POJ, label:"pojistný plech přivařený ke stojině – posoudit jako náhradní cestu na celou reakci, nebo jen konstrukčně"},
+      {k:"td", sym:"t<sub>p</sub>", unit:"mm", def:6, step:1, label:"tloušťka plechu"},
+      {k:"bpl", sym:"b<sub>p</sub>", unit:"mm", def:100, step:5, label:"šířka plechu od líce stojiny"},
+      {k:"hp", sym:"h<sub>p</sub>", unit:"mm", def:170, step:5, label:"výška plechu (vystředěn na svorníky)"},
+      {k:"zp", sym:"z<sub>p</sub>", unit:"mm", def:0, step:5, label:"vzdálenost horního okraje plechu od horního líce ocelového nosníku; 0 = plech vystředěn ve volné výšce stojiny mezi zaobleními"},
+      {k:"aw", sym:"a", unit:"mm", def:4, step:1, label:"účinná výška koutových svarů plechu ke stojině (oboustranně po výšce h<sub>p</sub>)"},
+      {k:"d", sym:"d", unit:"mm", def:12, step:1, label:"průměr svorníků"},
+      {k:"trida", sym:"třída", unit:"", def:"4.6", opts:["4.6","4.8","5.6","5.8","6.8","8.8"], label:"pevnostní třída svorníků"},
+      {k:"dw", sym:"d<sub>w</sub>", unit:"mm", def:44, step:1, label:"průměr podložky na straně dřeva (min. 3,4d)"},
+      {k:"nb", sym:"n", unit:"ks", def:2, step:1, label:"počet svorníků nad sebou (jedna svislá řada)"},
+      {k:"eb", sym:"e<sub>b</sub>", unit:"mm", def:62, step:1, label:"vzdálenost svorníků od líce stojiny"},
+      {k:"z1", sym:"z<sub>1</sub>", unit:"mm", def:100, step:5, label:"vzdálenost horního svorníku od horního líce dřeva (plné výšky h)"},
+      {k:"s2", sym:"a<sub>2</sub>", unit:"mm", def:60, step:5, label:"rozteč svorníků nad sebou"},
+    ]},
+  ],
+  poznamky:[
+    "Zdroj: ČSN EN 1995-1-1:2026 (EN 1995-1-1:2025) – 8.1.6 tlak kolmo k vláknům, 8.1.11.1 a 8.3.5.1 smyk v zářezu, kap. 11 spoje; ocel EN 1993-1-8 (svary zjednodušenou metodou 4.5.3.3, svorníky tab. 3.4). Rozměry profilů EN 10365.",
+    "Model: celou reakci přenáší dosednutí na dolní pásnici (nejtužší cesta). Pojistný plech se svorníky se nesčítá – posoudí se samostatně jako náhradní cesta na celou reakci (vůle v otvorech, svorníky se zapojí až po prokluzu).",
+    "Dosednutí u konce prvku: h<sub>ef</sub> = min(0,4 h<sub>s</sub>; 140) (8.11) s výškou dřeva v místě uložení h<sub>s</sub>, roznos 45° jen směrem do prvku, k<sub>c,90</sub> = √(l<sub>ef</sub>/l) ≤ 4; plech podpírá celou šířku b.",
+    "Ohyb pásnice: konzola od líce stojiny, rameno c + l/2, účinná šířka = šířka dřeva b, plastický modul b t<sub>f</sub>²/4, γ<sub>M0</sub> = 1,0 – zjednodušeně. Kroucení ocelového nosníku od jednostranného uložení se zde neposuzuje.",
+    "Pojistný plech: posudek svorníkového spoje ocel × dřevo (2. generace) s funkcí spoje „podpora dřevěného prvku“, v místě zářezů s výškou h<sub>s</sub>; přesah plechu za čelo dřeva (plech přivařený ke stojině) je jen poznámka.",
+  ],
+  vypocet(i0){
+    const i = odvod(i0); i.prof = i.prof||"IPE 220";
+    const base = POSUDKY.find(x=>x.id==="g2-svornik-ocel-drevo-1s");
+    const g = ulGeom(i), O = OCEL_UL[i.ocel]||OCEL_UL.S235, V = UL_DREVO[i.mat]||UL_DREVO.C24, gMm = (DREVO_VL[i.mat]||DREVO_VL.C24).gM;
+    const F_ = i.FEd, poj = i.poj!==UL_POJ[1];
+    /* pojistný plech – vstupy pro svorníkový posudek */
+    const ii = {}; base.vstupy.forEach(gr=>gr.polozky.forEach(q=>ii[q.k]=q.def));
+    const nb = Math.max(1, Math.round(i.nb||1)), a4h = i.z1 - g.hzh, a4d = g.hs - a4h - (nb-1)*i.s2;
+    Object.assign(ii, {sila:"výslednice F a úhel α", FEk:i.FEk, alfa:90, druh:"svorník", d:i.d, trida:i.trida, dw:i.dw, td:i.td, t1:i.b,
+      mat:i.mat, rho:i.rho, tp:i.tp, ztz:i.ztz, gM:i.gM, navrh:"ručně", rady:nb, nRada:1, a1:100, metoda:"auto",
+      h:g.hs, bp:i.bpl, bp1:i.eb, bp2:Math.max(0.1, i.bpl-i.eb), hp:i.hp, konec:"zatížený konec", a3:Math.max(0.1, i.eb-i.c),
+      smerF:"podpora dřevěného prvku", a4h:Math.max(0.1,a4h), a4d:Math.max(0.1,a4d), a2:nb>1?i.s2:0});
+    const r = base.vypocet(ii); r.eta0b = r.eta;
+    r._ii = odvod(ii); const U = r.U = {g, O, V, gMm, poj}; const K = [];
+    /* 1) dosednutí – otlačení kolmo k vláknům 8.1.6 */
+    U.kmat = {A:1.4, B:2.1, C:2.7}[i.pripad]||2.1;
+    U.hef = Math.min(0.4*g.hs, 140); U.lef = g.l + U.hef; U.kc90 = g.l>0 ? Math.min(Math.sqrt(U.lef/g.l), 4) : 0;
+    U.fc90d = i.kmod*V.fc90/gMm; U.A = i.b*Math.max(g.l,0); U.sc = U.A>0 ? F_/U.A : Infinity;
+    U.fc90R = U.kmat*U.kc90*U.fc90d; U.eta1 = U.sc/U.fc90R;
+    if (g.l<=0) K.push("Čelo dřeva je za okrajem pásnice – dřevo nedosedá (c ≥ přesah pásnice).");
+    if (i.c < g.rr-1e-9) K.push(`Mezera c = ${F.n(i.c,0)} mm &lt; poloměr zaoblení r = ${F.n(g.rr,0)} mm – čelo dřeva narazí na zaoblení mezi stojinou a pásnicí (zkosit hranu nebo zvětšit c).`);
+    if (i.lz < g.l-1e-9) K.push(`Délka zářezu l<sub>z</sub> = ${F.n(i.lz,0)} mm &lt; délka dosednutí ${F.n(g.l,0)} mm – zářez musí přesahovat okraj pásnice.`);
+    /* 2) smyk v zářezu 8.1.11.1 + 8.3.5.1 */
+    U.kn = V.sk==="GL" ? 6.5 : 5; U.alfa = g.hs/i.h; U.x = Math.max(0, i.lz - g.l/2);
+    U.khv = V.sk==="GL" ? Math.min(Math.max((600/i.h)**0.1, 0.9), 1.1) : Math.min(Math.max((150/i.h)**0.2, 1), 1.3);
+    U.fvref = V.sk==="GL" ? 2.75 : 2.30; U.kv = Math.min(U.khv*U.fvref/V.fv, 1);
+    if (g.hzd>1e-9){ const a=U.alfa; U.kvnVz = U.kn/(Math.sqrt(i.h)*(Math.sqrt(a*(1-a)) + 0.8*U.x/i.h*Math.sqrt(1/a - a*a))); U.kvn = Math.min(1, U.kvnVz); }
+    else { U.kvn = 1; U.kvnVz = null; }
+    U.fvd = i.kmod*V.fv/gMm; U.tau = 1.5*F_/(i.b*g.hs); U.tauR = U.kv*U.kvn*U.fvd; U.eta2 = U.tau/U.tauR;
+    /* 3) ohyb dolní pásnice */
+    U.ef = i.c + Math.max(g.l,0)/2; U.MEd = F_*U.ef; U.Wpl = i.b*g.tf**2/4; U.MRd = U.Wpl*O.fy/1.0; U.eta3 = U.MEd/U.MRd;
+    if (i.b > g.bf*0 + 1e9) {}
+    /* 4) pojistný plech – ocel: svary, svorníky (EN 1993-1-8) */
+    const fub = TRIDY_SROUB[i.trida]||400, As = AS_SROUB[i.d] || 0.78*Math.PI*i.d**2/4;
+    U.Lw = i.hp - 2*i.aw; U.vw = F_/(2*U.Lw); U.mw = 6*F_*i.eb/(2*U.Lw**2); U.fw = Math.hypot(U.vw, U.mw);
+    U.fvwd = O.fu/(Math.sqrt(3)*O.bw*1.25); U.FwR = U.fvwd*i.aw; U.eta4 = U.fw/U.FwR;
+    U.av = ["4.6","5.6","8.8"].includes(i.trida) ? 0.6 : 0.5; U.As = As; U.fub = fub;
+    U.FvR = U.av*fub*As/1.25; U.Fb1 = F_/nb; U.eta5 = U.Fb1/U.FvR;
+    /* svislá poloha plechu je dána stojinou (ne skupinou svorníků) – přepočet r.plate do souřadnic dřeva v místě uložení */
+    const dcl = g.H-2*g.tf-2*g.rr, zp = i.zp>0 ? i.zp : g.tf+g.rr+(dcl-i.hp)/2, yS = g.ytt+g.hzh;
+    if (r.plate){ r.plate.y1 = zp - yS; r.plate.y2 = zp + i.hp - yS; }
+    r.kontroly = (r.kontroly||[]).filter(x=>!/přesahuje výšku dřevěného průřezu/.test(x));
+    const P = r.plate, d0 = r.d0 || i.d+2, yLast = r.y0+(r.rady-1)*r.a2v;
+    U.zp = zp; U.e1h = P ? r.y0 - P.y1 : 0;
+    if (P && Math.min(U.e1h, P.y2-yLast) < 1.2*d0-1e-6) K.push(`Svorníky jsou příliš blízko okraje pojistného plechu: e<sub>1</sub> = ${F.n(Math.min(U.e1h, P.y2-yLast),0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(1.2*d0,1)} mm (EN 1993-1-8, tab. 3.3).`);
+    if (P && (r.y0 < P.y1 || yLast > P.y2)) K.push("Svorníky leží mimo pojistný plech – upravte z<sub>1</sub> nebo z<sub>p</sub>.");
+    U.e1 = P ? P.y2 - yLast : 0; U.e2 = i.bpl - i.eb; U.d0 = d0;
+    U.k1 = Math.min(2.8*U.e2/d0 - 1.7, 2.5); U.ad = nb>1 ? Math.min(U.e1/(3*d0), i.s2/(3*d0)-0.25) : U.e1/(3*d0);
+    U.ab = Math.min(U.ad, fub/O.fu, 1); U.FbR = Math.max(0, U.k1)*U.ab*O.fu*i.d*i.td/1.25; U.eta6 = U.FbR>0 ? U.Fb1/U.FbR : Infinity;
+    /* plech ve stojině */
+    U.yPl1 = g.ytt + g.hzh + (P?P.y1:0); U.yPl2 = g.ytt + g.hzh + (P?P.y2:0);
+    if (P && (U.yPl1 < g.tf+g.rr-1e-6 || U.yPl2 > g.H-g.tf-g.rr+1e-6)) K.push(`Pojistný plech se nevejde mezi zaoblení stojiny (volná výška d = ${F.n(g.H-2*g.tf-2*g.rr,1)} mm, plech ${F.n(U.yPl1,1)} – ${F.n(U.yPl2,1)} mm od horního líce nosníku).`);
+    if (a4h<=0 || a4d<=0) K.push("Svorníky leží mimo výšku dřeva v místě uložení – upravte z<sub>1</sub>, a<sub>2</sub> nebo n.");
+    /* souhrn */
+    U.hlavni = Math.max(U.eta1, U.eta2, U.eta3);
+    U.etaOcel = Math.max(U.eta4, U.eta5, U.eta6);
+    U.etaPoj = poj ? Math.max(r.eta, U.etaOcel) : 0; U.okPoj = !poj || (r.ok && U.etaOcel<=1+1e-9);
+    const kontrolyPoj = r.kontroly || [];
+    r.kontrolyPoj = kontrolyPoj; r.kontroly = [...K, ...(poj ? kontrolyPoj.map(x=>"Pojistný plech: "+x) : [])];
+    if (poj && U.etaOcel>1+1e-9) r.kontroly.push(`Pojistný plech – ocelové části nevyhovují (${F.n(U.etaOcel*100,0)} %).`);
+    r.ok = U.hlavni<=1+1e-9 && !K.length && U.okPoj;
+    r.eta = Math.max(U.hlavni, U.etaPoj);
+    r._bEta = r.eta0b; r.bezFRdTxt = true; r.bezMinHint = true; delete r._i;   /* křehké porušení pojistného plechu už spočteno v base – obal g2Krehke nemá počítat znovu */
+    r.souhrn = `dosednutí ${F.n(g.l,0)} mm na ${i.prof}: otlačení ${F.n(U.eta1*100,0)} %, zářez ${F.n(U.eta2*100,0)} %, pásnice ${F.n(U.eta3*100,0)} %`
+      + (poj ? ` · pojistný plech na celou reakci ${F.n(U.etaPoj*100,0)} % (${nb} × M${F.n(i.d,0)})` : " · pojistný plech jen konstrukčně");
+    return r;
+  },
+  sekce:(()=>{
+    const w = (k, naz) => ({id:"p_"+k, nazev:"Pojistný plech – "+naz, tisk:true, vysledek:["posudek","krehke"].includes(k), html:c=>{
+      if (!c.r.U.poj) return `<p class="note-p">Pojistný plech se neposuzuje (jen konstrukčně).</p>`;
+      const x = POSUDKY.find(t=>t.id==="g2-svornik-ocel-drevo-1s").sekce.find(t=>t.id===k);
+      return x ? x.html({...c, i:c.r._ii}) : ""; }});
+    const ok = e => e<=1+1e-9 ? "✓ vyhovuje" : "✗ nevyhovuje";
+    return [
+      {id:"hlav", nazev:"Hlavička", tisk:true, vysledek:true, html:G2SEC.hlavicka},
+      {id:"schema", nazev:"Schéma uložení", tisk:true, vysledek:true, html:({i,r})=> ulozeniSvg(i,r) +
+        `<p class="note-p">Řez ocelovým nosníkem, dřevěný nosník v pohledu. Reakce se přenáší dosednutím na dolní pásnici (červeně); pojistný plech se svorníky je náhradní cesta, posouzená samostatně na celou reakci.</p>`},
+      {id:"geom", nazev:"Geometrie uložení", tisk:true, html:({i,r})=>{ const g=r.U.g; return F.tbl([
+        ["profil",i.prof,"",`h = ${F.n(g.H,0)}, b = ${F.n(g.bf,0)}, t<sub>w</sub> = ${F.n(g.tw,1)}, t<sub>f</sub> = ${F.n(g.tf,1)}, r = ${F.n(g.rr,0)} mm; ${i.ocel}`,1],
+        ["b × h",`${F.n(i.b,0)} × ${F.n(i.h,0)}`,"mm",`dřevěný nosník ${i.mat}`,1],
+        ["c",F.n(i.c,0),"mm","mezera čela dřeva od líce stojiny",1],
+        ["l",F.n(g.l,1),"mm",`délka dosednutí = (b<sub>f</sub> − t<sub>w</sub>)/2 − c = ${F.n(g.ov,1)} − ${F.n(i.c,0)}`],
+        ["h<sub>z,d</sub>",F.n(g.hzd,1),"mm","zářez dole (dosednutí na horní líc dolní pásnice)"+(i.hzd>0?"":" = t<sub>f</sub>")],
+        ["h<sub>z,h</sub>",F.n(g.hzh,1),"mm","zářez nahoře – čelo prochází pod horní pásnicí"+(i.vule>0?` s vůlí ${F.n(i.vule,0)} mm`:"")],
+        ["h<sub>s</sub>",F.n(g.hs,1),"mm","výška dřeva v místě uložení = h − h<sub>z,d</sub> − h<sub>z,h</sub>"],
+        ["l<sub>z</sub>",F.n(i.lz,0),"mm","délka zářezů od čela",1],
+        ["F<sub>Ed</sub>",F.n(i.FEk,2),"kN","návrhová reakce",1]]); }},
+      {id:"mat", nazev:"Materiál a součinitele", tisk:true, html:({i,r})=>G2SEC.material({i})+F.tbl([
+        ["γ<sub>M</sub>",F.n(r.U.gMm,2),"","dřevo – materiálový dílčí součinitel (tab. 4.3)"],
+        ["f<sub>c,90,k</sub>",F.n(r.U.V.fc90,1),"MPa",`${i.mat} (EN 338 / EN 14080)`],["f<sub>v,k</sub>",F.n(r.U.V.fv,1),"MPa",`${i.mat}`],
+        ["f<sub>y</sub> / f<sub>u</sub>",`${r.U.O.fy} / ${r.U.O.fu}`,"MPa",`ocel ${i.ocel}, β<sub>w</sub> = ${F.n(r.U.O.bw,2)}, γ<sub>M0</sub> = 1,0, γ<sub>M2</sub> = 1,25`]])},
+      {id:"dosed", nazev:"Dosednutí – tlak kolmo k vláknům (8.1.6)", tisk:true, vysledek:true, html:({i,r})=>{ const U=r.U, g=U.g;
+        return F.eq("h<sub>ef</sub>","min(0,4 h<sub>s</sub>; 140)",`min(0,4 · ${F.v(g.hs,1)}; 140)`,`${F.n(U.hef,1)} mm`)+`<div class="choice" style="margin-top:-2px">(8.11) – lokální podpora, SWB</div>`+
+          F.eq("l<sub>ef</sub>","l + h<sub>ef</sub> tan 45°",`${F.v(g.l,1)} + ${F.v(U.hef,1)}`,`${F.n(U.lef,1)} mm`)+`<div class="choice" style="margin-top:-2px">roznos 45° (tab. 8.2) jen směrem do prvku – dosednutí začíná na čele; b<sub>ef</sub> = b (pásnice podpírá celou šířku)</div>`+
+          F.eq("k<sub>c,90</sub>","√(A<sub>ef</sub>/A) = √(l<sub>ef</sub>/l) ≤ 4",`√(${F.v(U.lef,1)} / ${F.v(g.l,1)})`,F.n(U.kc90,3))+`<div class="choice" style="margin-top:-2px">(8.7) – (8.9)</div>`+
+          F.eq("k<sub>mat</sub>",`případ ${i.pripad}, SWB (tab. 8.1)`,F.n(U.kmat,1))+
+          F.eq("f<sub>c,90,d</sub>","k<sub>mod</sub> f<sub>c,90,k</sub> / γ<sub>M</sub>",`${F.v(i.kmod,2)} · ${F.v(U.V.fc90,1)} / ${F.v(U.gMm,2)}`,`${F.n(U.fc90d,3)} MPa`)+
+          F.eq("σ<sub>c,90,d</sub>","F<sub>Ed</sub> / (b l)",`${F.v(i.FEd,0)} / (${F.v(i.b,0)} · ${F.v(g.l,1)})`,`${F.n(U.sc,3)} MPa`)+
+          `<div class="eq"><span>σ<sub>c,90,d</sub> = ${F.n(U.sc,2)} ${U.eta1<=1?"≤":"&gt;"} k<sub>mat</sub> k<sub>c,90</sub> f<sub>c,90,d</sub> = ${F.n(U.kmat,1)} · ${F.n(U.kc90,3)} · ${F.n(U.fc90d,3)} = ${F.n(U.fc90R,2)} MPa (8.5)</span><span class="res">${F.n(U.eta1*100,0)} %</span></div>`+
+          `<p><b>${ok(U.eta1)}</b></p>`; }},
+      {id:"zarez", nazev:"Smyk v místě zářezu (8.1.11.1, 8.3.5.1)", tisk:true, vysledek:true, html:({i,r})=>{ const U=r.U, g=U.g;
+        let h = F.eq("k<sub>h,v</sub>", U.V.sk==="GL"?"(600/h)<sup>0,1</sup>, 0,9 … 1,1":"(150/h)<sup>0,2</sup>, 1,0 … 1,3", U.V.sk==="GL"?`(600/${F.v(i.h,0)})<sup>0,1</sup>`:`(150/${F.v(i.h,0)})<sup>0,2</sup>`, F.n(U.khv,3))+`<div class="choice" style="margin-top:-2px">tab. 5.6, (5.3)</div>`+
+          F.eq("k<sub>v</sub>","min(k<sub>h,v</sub> k<sub>var</sub> f<sub>v,ref,k</sub>/f<sub>v,k</sub>; 1)",`min(${F.v(U.khv,3)} · 1,0 · ${F.v(U.fvref,2)}/${F.v(U.V.fv,1)}; 1)`,F.n(U.kv,3))+`<div class="choice" style="margin-top:-2px">(8.30), (8.31), k<sub>var</sub> = 1,0</div>`;
+        if (U.kvnVz!=null) h += F.eq("k<sub>v,n</sub>",`min{1; k<sub>n</sub> / (√h (√(α(1−α)) + 0,8 x/h √(1/α − α²)))}`,`k<sub>n</sub> = ${F.n(U.kn,1)}, α = h<sub>s</sub>/h = ${F.n(U.alfa,3)}, x = l<sub>z</sub> − l/2 = ${F.n(U.x,1)} mm → ${F.n(U.kvnVz,3)}`,F.n(U.kvn,3))+`<div class="choice" style="margin-top:-2px">(8.79), (8.80) – pravoúhlý zářez na straně podpory (i = 0); h<sub>ef</sub> = h<sub>s</sub> zahrnuje i horní zářez</div>`;
+        else h += F.eq("k<sub>v,n</sub>","1,0 (bez zářezu na straně podpory)","1,000");
+        h += F.eq("f<sub>v,d</sub>","k<sub>mod</sub> f<sub>v,k</sub> / γ<sub>M</sub>",`${F.v(i.kmod,2)} · ${F.v(U.V.fv,1)} / ${F.v(U.gMm,2)}`,`${F.n(U.fvd,3)} MPa`)+
+          F.eq("τ<sub>d</sub>","1,5 V<sub>d</sub> / (b h<sub>ef</sub>)",`1,5 · ${F.v(i.FEd,0)} / (${F.v(i.b,0)} · ${F.v(g.hs,1)})`,`${F.n(U.tau,3)} MPa`)+`<div class="choice" style="margin-top:-2px">(8.77), V<sub>d</sub> = F<sub>Ed</sub></div>`+
+          `<div class="eq"><span>τ<sub>d</sub> = ${F.n(U.tau,3)} ${U.eta2<=1?"≤":"&gt;"} k<sub>v,n</sub> k<sub>v</sub> f<sub>v,d</sub> = ${F.n(U.kvn,3)} · ${F.n(U.kv,3)} · ${F.n(U.fvd,3)} = ${F.n(U.tauR,3)} MPa</span><span class="res">${F.n(U.eta2*100,0)} %</span></div><p><b>${ok(U.eta2)}</b></p>`;
+        return h; }},
+      {id:"pasnice", nazev:"Dolní pásnice – ohyb (zjednodušeně)", tisk:true, vysledek:true, html:({i,r})=>{ const U=r.U, g=U.g;
+        return F.eq("e","c + l/2",`${F.v(i.c,0)} + ${F.v(g.l,1)}/2`,`${F.n(U.ef,1)} mm`)+
+          F.eq("M<sub>Ed</sub>","F<sub>Ed</sub> e",`${F.vk(i.FEd)} · ${F.v(U.ef,1)}`,`${F.n(U.MEd/1e6,3)} kNm`)+
+          F.eq("M<sub>pl,Rd</sub>","b t<sub>f</sub>²/4 · f<sub>y</sub>/γ<sub>M0</sub>",`${F.v(i.b,0)} · ${F.v(g.tf,1)}²/4 · ${F.v(U.O.fy,0)} / 1,0`,`${F.n(U.MRd/1e6,3)} kNm`)+
+          `<div class="eq"><span>M<sub>Ed</sub> / M<sub>pl,Rd</sub></span><span class="res">${F.n(U.eta3*100,0)} %</span></div><p><b>${ok(U.eta3)}</b> – konzola od líce stojiny, účinná šířka = šířka dřeva b (na bezpečné straně).</p>`; }},
+      {id:"ocel", nazev:"Pojistný plech – svary a svorníky (EN 1993-1-8)", tisk:true, vysledek:true, html:({i,r})=>{ const U=r.U;
+        if (!U.poj) return `<p class="note-p">Pojistný plech se neposuzuje (jen konstrukčně).</p>`;
+        return `<div class="choice">Plech ${F.n(i.td,0)} × ${F.n(i.bpl,0)} × ${F.n(i.hp,0)} mm přivařený ke stojině oboustrannými koutovými svary a = ${F.n(i.aw,0)} mm; svorníky ${F.n(i.nb,0)} × M${F.n(i.d,0)} ${i.trida} ve vzdálenosti e<sub>b</sub> = ${F.n(i.eb,0)} mm od stojiny. Posouzeno na celou reakci.</div>`+
+          F.eq("L<sub>w</sub>","h<sub>p</sub> − 2a",`${F.v(i.hp,0)} − 2 · ${F.v(i.aw,0)}`,`${F.n(U.Lw,0)} mm`)+
+          F.eq("f<sub>w,V</sub>","F<sub>Ed</sub> / (2 L<sub>w</sub>)",`${F.v(i.FEd,0)} / (2 · ${F.v(U.Lw,0)})`,`${F.n(U.vw,1)} N/mm`)+
+          F.eq("f<sub>w,M</sub>","6 F<sub>Ed</sub> e<sub>b</sub> / (2 L<sub>w</sub>²)",`6 · ${F.v(i.FEd,0)} · ${F.v(i.eb,0)} / (2 · ${F.v(U.Lw,0)}²)`,`${F.n(U.mw,1)} N/mm`)+
+          F.eq("F<sub>w,Ed</sub>","√(f<sub>w,V</sub>² + f<sub>w,M</sub>²)",`${F.n(U.fw,1)} N/mm`)+
+          F.eq("F<sub>w,Rd</sub>","f<sub>u</sub>/(√3 β<sub>w</sub> γ<sub>M2</sub>) · a",`${F.v(U.O.fu,0)}/(√3 · ${F.v(U.O.bw,2)} · 1,25) · ${F.v(i.aw,0)}`,`${F.n(U.FwR,1)} N/mm`)+
+          `<div class="eq"><span>svary (4.5.3.3)</span><span class="res">${F.n(U.eta4*100,0)} %</span></div>`+
+          F.eq("F<sub>v,Rd</sub>","α<sub>v</sub> f<sub>ub</sub> A<sub>s</sub> / γ<sub>M2</sub>",`${F.v(U.av,1)} · ${F.v(U.fub,0)} · ${F.v(U.As,1)} / 1,25`,`${F.kN(U.FvR)} kN`)+
+          `<div class="eq"><span>střih svorníku: F<sub>Ed</sub>/n = ${F.kN(U.Fb1)} kN (tab. 3.4, střih v závitu)</span><span class="res">${F.n(U.eta5*100,0)} %</span></div>`+
+          F.eq("F<sub>b,Rd</sub>","k<sub>1</sub> α<sub>b</sub> f<sub>u</sub> d t<sub>p</sub> / γ<sub>M2</sub>",`k<sub>1</sub> = min(2,8 · ${F.v(U.e2,0)}/${F.v(U.d0,0)} − 1,7; 2,5) = ${F.n(U.k1,2)}, α<sub>b</sub> = ${F.n(U.ab,2)} (e<sub>1</sub> = ${F.n(U.e1,0)} mm)`,`${F.kN(U.FbR)} kN`)+
+          `<div class="eq"><span>otlačení plechu</span><span class="res">${F.n(U.eta6*100,0)} %</span></div><p><b>${ok(U.etaOcel)}</b></p>`; }},
+      ...[["otlac","pevnost v otlačení dřeva"],["my","plastický moment"],["kolik","příspěvek kolíkového účinku"],["lano","příspěvek lanového efektu"],["unosnost","únosnost jednoho svorníku"],["posudek","účinný počet a posouzení spoje"],["krehke","křehké porušení (11.5, 11.6)"],["roztece","minimální rozteče a vzdálenosti"],["rozmisteni","rozmístění a rozměry plechu"],["nahled","náhled svorníkového spoje"]].map(([k,naz])=>w(k,naz)),
+    ].filter(Boolean); })(),
+});
+
 /* =====================================================================
    SPOJ DŘEVO – OCEL – DŘEVO S VNITŘNÍ OCELOVOU DESKOU (2. generace)
    dvojstřižný spoj: 11.2.3.2(2),(3) – módy (a), (b), (d), (f) vzorce (11.14),
@@ -7495,7 +7777,7 @@ function render(){
   t.vstupy.forEach((g,gi)=>{ if (g.jen){ const f=document.querySelector(`#inputs fieldset[data-g="${gi}"]`); if (f) f.hidden=!g.jen(i); } });
   if (t.volitelne){ const z=t.nepouzite(i); t.volitelne.forEach(k=>{ const e=$("in_"+k); if(e){ e.disabled=z.includes(k); e.title=e.disabled?"nepoužito pro zvolenou variantu":""; } }); }
   // minimální rozměry pod poli pro zadání
-  if (r.hReq!=null){
+  if (r.hReq!=null && !r.bezMinHint){
     const mins={h:[r.hReq,"výška dřeva podle roztečí a okrajových vzdáleností"], b:[r.bMin,"šířka dřeva = hloubka vniku"],
       bp:[r.plate.bpMin,"šířka desky pro okraje e₁ ≥ 1,2 d₀"], hp:[r.plate.hpMin,"výška desky pro okraje e₂ ≥ 1,2 d₀"]};
     if (r.h2Req!=null) mins.h2=[r.h2Req, r.rovnob?"stejně jako prvek 1":"rozsah skupiny kolmo k vláknům prvku 2 + okraje a₄"];
@@ -7519,7 +7801,7 @@ function render(){
   // při automatickém návrhu ukázat navržené hodnoty v polích pro ruční návrh
   if (i.navrh==="automaticky" && r.rady!=null){ [["rady",r.rady],["nRada",r.nRada],["a1",r.a1v]].forEach(([k,v])=>{ state.vals[k]=v; const el=$("in_"+k); if(el && document.activeElement!==el) el.value=v; }); }
   v.className="verdict "+(r.ok?"ok":"bad");
-  v.innerHTML=`<b>${r.ok?"Spoj vyhovuje":"Spoj NEVYHOVUJE"} · využití ${F.n(r.eta*100,0)} %</b><span>${r.souhrn}</span>${r.geomChyby&&r.geomChyby.length?`<span>Nevyhovují rozměry prvku nebo desky – viz „Návrh rozmístění a rozměrů prvků“.</span>`:""}${!r.ok&&r.FRd>=i.FEd&&!(r.geomChyby&&r.geomChyby.length)?`<span>Únosnost vyhovuje, nesplněn konstrukční požadavek: ${(r.kontroly||[]).filter(x=>/nevyhovuje|&lt; potřebných|neprojde/i.test(x)).join(" ")||"viz kontroly v oddílu posouzení."}</span>`:""}`;
+  v.innerHTML=`<b>${r.ok?"Spoj vyhovuje":"Spoj NEVYHOVUJE"} · využití ${F.n(r.eta*100,0)} %</b><span>${r.souhrn}</span>${r.geomChyby&&r.geomChyby.length?`<span>Nevyhovují rozměry prvku nebo desky – viz „Návrh rozmístění a rozměrů prvků“.</span>`:""}${!r.ok&&!r.bezFRdTxt&&r.FRd>=i.FEd&&!(r.geomChyby&&r.geomChyby.length)?`<span>Únosnost vyhovuje, nesplněn konstrukční požadavek: ${(r.kontroly||[]).filter(x=>/nevyhovuje|&lt; potřebných|neprojde/i.test(x)).join(" ")||"viz kontroly v oddílu posouzení."}</span>`:""}`;
   const c={i,r,h:state.hlav,typ:t};
   $("paper").innerHTML = t.sekce.map(s=>{
     const on=!!state.vyber[s.id];
