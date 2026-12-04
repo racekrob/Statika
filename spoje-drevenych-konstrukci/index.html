@@ -720,7 +720,10 @@ const G2IN = {
   metoda: {k:"metoda", sym:"metoda", unit:"", def:"auto", opts:["auto","podrobná (11.14)","zjednodušená (11.17)"], label:"auto: t<sub>d</sub> ≥ d → (11.17) deska upíná prostředek, jinak (11.14)"},
 };
 const G2SEC = {
-  hlavicka: c=>SEC.hlavicka(c, c.typ.titulek).replace("ČSN EN 1995-1-1","ČSN EN 1995-1-1:2026 (EN 1995-1-1:2025, 2. generace)"),
+  hlavicka: c=>{ const t = c.typ.titulek||"", m = t.match(/\s+[–-]\s+EN 1995-1-1\b.*$/i), suf = m ? m[0] : "";
+    const N = ["ČSN EN 1995-1-1:2026"]; (suf.match(/EN 199\d-\d(-\d+)?/g)||[]).forEach(n=>{ if (!/1995-1-1$/.test(n)) N.push("ČSN "+n); });
+    (c.typ.normy||[]).forEach(n=>{ if (!N.includes(n)) N.push(n); });
+    return SEC.hlavicka(c, m ? t.slice(0, m.index) : t).replace("<b>ČSN EN 1995-1-1</b>", `<b>${N.join(", ")}</b>`); },
   material: ({i})=>F.tbl([
     ["třída",i.mat,"","materiál dřevěného prvku",1],
     [S.rho,F.n(i.rho,0),"kg/m³","charakteristická hustota dřeva",1],
@@ -1808,7 +1811,7 @@ POSUDKY.push({
   id:"g2-ulozeni-ocel",
   skupina:"Spoje ocel – dřevo",
   nazev:"Uložení dřevěného nosníku na ocelový nosník (IPE/HEA/HEB) s pojistným plechem (2. generace)",
-  titulek:"ULOŽENÍ DŘEVĚNÉHO NOSNÍKU NA OCELOVÝ NOSNÍK S POJISTNÝM PLECHEM – EN 1995-1-1, 2. GENERACE",
+  titulek:"ULOŽENÍ DŘEVĚNÉHO NOSNÍKU NA OCELOVÝ NOSNÍK S POJISTNÝM PLECHEM – EN 1995-1-1, 2. GENERACE", normy:["ČSN EN 1993-1-8"],
   popis:"Dřevěný nosník se zářezem dosedá na dolní pásnici ocelového nosníku: otlačení kolmo k vláknům (8.1.6), smyk v zářezu (8.3.5.1), ohyb pásnice. Pojistný plech přivařený ke stojině se svorníky se posoudí samostatně na celou reakci (náhradní cesta, kap. 11 a EN 1993-1-8).",
   vstupy:[
     {skupina:"Zatížení", polozky:[
