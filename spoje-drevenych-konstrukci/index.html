@@ -4992,7 +4992,7 @@ function upravKotu(t){
   let hotovo=false;
   const zavri=ulozit=>{ if(hotovo) return; hotovo=true;
     const v=parseFloat(String(inp.value).replace(",", ".")); inp.remove();
-    if(ulozit && isFinite(v) && v>0){ src.value=Math.round((v+(parseFloat(t.dataset.off)||0))*10)/10; src.dispatchEvent(new Event("input")); } };
+    if(ulozit && isFinite(v) && (v>0 || (v>=0 && t.dataset.z0))){ src.value=Math.round((v+(parseFloat(t.dataset.off)||0))*10)/10; src.dispatchEvent(new Event("input")); } };
   inp.addEventListener("keydown",e=>{ if(e.key==="Enter") zavri(true); else if(e.key==="Escape") zavri(false); });
   inp.addEventListener("blur",()=>zavri(true));
   addEventListener("scroll",()=>zavri(true),{once:true,capture:true});
@@ -7405,8 +7405,12 @@ function kzVypocet(i){
   const T = KZ_TYP[i.prvek] || KZ_TYP.K3, o = {T};
   o.sloup = i.nap===KZ_NAP[0];
   o.mat = i.mat!=="podle výkresu" ? i.mat : (o.sloup ? "C24" : (i.prvek==="K4" ? "GL28c" : "C24"));
-  o.hP = i.hP>0 ? i.hP : (o.sloup ? 0 : (i.prvek==="K4" ? 280 : 220));
-  o.prvekTxt = o.sloup ? `sloupek 100/140 ${o.mat}` : `horní práh ${i.prvek==="K4"?"220/280":"140/220"} ${o.mat}`;
+  o.hP = i.hP>0 ? i.hP : (i.prvek==="K4" ? 280 : 220);
+  o.bPr = i.bPr>0 ? i.bPr : (i.prvek==="K4" ? 220 : 140);
+  o.bS = i.bS>0 ? i.bS : 100;
+  o.zH = i.zH>=0 ? i.zH : (o.sloup ? o.hP : T.off);   /* horní líc konzoly pod horním lícem prahu */
+  o.matPr = o.sloup ? (i.prvek==="K4" ? "GL28c" : "C24") : o.mat; o.matS = o.sloup ? o.mat : "C24";
+  o.prvekTxt = o.sloup ? `sloupek ${i.bS>0?i.bS:100}/140 ${o.mat}` : `horní práh ${F.n(i.bPr>0?i.bPr:(i.prvek==="K4"?220:140),0)}/${F.n(i.hP>0?i.hP:(i.prvek==="K4"?280:220),0)} ${o.mat}`;
   const M = KZ_MAT[o.mat], d = i.d, alfa = o.sloup ? 0 : 90;
   o.alfa = alfa; o.rho = M.rho; o.rhom = M.rhom;
   o.e = i.e>0 ? i.e : T.e; o.n2 = 2; o.n = T.rows.length*o.n2; o.H = T.H;
@@ -7465,10 +7469,11 @@ function kzVypocet(i){
   o.VRd = Math.min(o.VRdV, o.VRdCF);
   o.etaCF = o.sigma/o.fcfd;
   /* štípání prahu (11.6): síla dolů, h_e od spodního líce k nejvyšší řadě */
-  if (!o.sloup){ o.he = o.hP - T.off - T.rows[0]; o.heh = o.he/o.hP; }
+  if (!o.sloup){ o.he = o.hP - o.zH - T.rows[0]; o.heh = o.he/o.hP; }
+  o.yPosl = o.zH + T.rows[T.rows.length-1];   /* nejnižší řada vrutů od horního líce prahu */
   return o;
 }
-function kzSvg(i, r){
+function kzSilySvg(i, r){
   const o = r.o, T = o.T, s = 1.15, x0 = 150, y0 = 40, H = T.H*s, tw = (o.sloup?140:140)*s, xt = x0 - tw;
   const C = {wood:"#f2e2bf", woodS:"#8a6a3a", cf:"#cde7d3", st:"#5a6470", f:"#b3261e", dim:"#2e5a85", t:"#1b232c"};
   const xs = x0 + i.ti*s, xp = xs + i.td*s, arm = (o.e + 50 - i.ti)*s;
@@ -7490,7 +7495,159 @@ function kzSvg(i, r){
       `<text x="${x0-w-6}" y="${yc+4}" font-size="11" fill="${C.dim}" text-anchor="end">x = ${F.n(o.c,0)}</text>`; }
   g += `<text x="${xt+tw/2}" y="${y0+H+70}" font-size="11" fill="${C.t}" text-anchor="middle">${o.prvekTxt}</text>`+
     `<text x="${x0+5}" y="${y0+H+22}" font-size="11" fill="${C.t}">CF200 ${F.n(i.ti,0)} mm</text>`;
-  return `<svg class="sch" viewBox="0 0 560 ${y0+H+84}" style="width:100%;max-width:560px;height:auto;display:block" font-family="IBM Plex Sans, Arial, sans-serif" role="img" aria-label="schéma konzoly">${g}</svg>`;
+  return `<svg class="sch" data-nodxf="1" viewBox="0 0 560 ${y0+H+84}" style="width:100%;max-width:560px;height:auto;display:block;font-family:IBM Plex Sans, Arial, sans-serif" role="img" aria-label="schéma rozdělení sil">${g}</svg>`;
+}
+/* výkres konzoly / trnu: řez stěnou, pohled zvenku (bez dřevovláknité desky), půdorys; v mm, export do DXF (svg.drw) */
+function kzVykres(i, r){
+  const o=r.o, T=o.T, H=T.H, ti=i.ti, td=i.td, tw=i.tw, d=i.d, L=i.L, ot3=i.prvek==="OT3";
+  const hP=o.hP, bPr=o.bPr, zH=o.zH, bS=o.bS, W=Math.max(140,bPr), FER=12.5, BRD=100, e=o.e, nR=T.rows.length;
+  const C = {wood:"#f2e2bf", woodS:"#8a6a3a", fer:"#ecebe6", fib:"#efe5cf", cf:"#d3ead9", steel:"#cfd8e0", steelS:"#33414e", f:"#1b232c", dim:"#2e5a85", force:"#b3261e"};
+  const fs=11, sw=fs*0.09, u=40, DA=`stroke-dasharray="${fs*0.6} ${fs*0.4}"`, DD=`stroke-dasharray="${fs*1.2} ${fs*0.3} ${fs*0.2} ${fs*0.3} ${fs*0.2} ${fs*0.3}"`;
+  const R=v=>Math.round(v*100)/100;
+  const line=(x1,y1,x2,y2,c,w,ex="")=>`<line x1="${R(x1)}" y1="${R(y1)}" x2="${R(x2)}" y2="${R(y2)}" stroke="${c}" stroke-width="${w}" ${ex}/>`;
+  const pl=(pts,c,w,ex="",cl=false)=>`<${cl?"polygon":"polyline"} points="${pts.map(p=>p.map(R).join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" ${ex}/>`;
+  const rect=(x,y,w,h,fill,st,ws=sw*1.4,ex="")=>`<rect x="${R(Math.min(x,x+w))}" y="${R(Math.min(y,y+h))}" width="${R(Math.abs(w))}" height="${R(Math.abs(h))}" fill="${fill}" stroke="${st}" stroke-width="${ws}" ${ex}/>`;
+  const fill=(x,y,w,h,c)=>h>0&&w>0?rect(x,y,w,h,c,"none",0,'data-nodxf="1"'):"";
+  const txt=(x,y,t,an="middle",rot=0,size=fs,col=C.dim,ex="")=>`<text x="${R(x)}" y="${R(y)}" font-size="${size}" fill="${col}" text-anchor="${an}" font-family="IBM Plex Sans, Arial, sans-serif"${rot?` transform="rotate(${rot} ${R(x)} ${R(y)})"`:""}${ex}>${t}</text>`;
+  const ed=(k,v,off=0,z0=false)=> k ? ` class="edk" data-k="${k}" data-v="${Math.round(v*10)/10}"${off?` data-off="${Math.round(off*10)/10}"`:""}${z0?' data-z0="1"':""}><title>Klikněte a zadejte novou hodnotu</title` : "";
+  const tick=(x,y)=>line(x-fs*0.3,y+fs*0.3,x+fs*0.3,y-fs*0.3,C.dim,sw*1.3);
+  const dimH=(x1,x2,y,lab,yref,k=null,v=0,off=0,z0=false)=>{ if(Math.abs(x2-x1)<1e-6) return ""; let s=line(x1,y,x2,y,C.dim,sw)+tick(x1,y)+tick(x2,y);
+    if (yref!=null) s+=line(x1,yref,x1,y+(y>yref?fs*0.3:-fs*0.3),C.dim,sw*0.6)+line(x2,yref,x2,y+(y>yref?fs*0.3:-fs*0.3),C.dim,sw*0.6);
+    s += Math.abs(x2-x1)<fs*2.2 ? txt(Math.min(x1,x2)-fs*0.4,y-fs*0.3,lab,"end",0,fs,C.dim,ed(k,v,off,z0)) : txt((x1+x2)/2,y-fs*0.3,lab,"middle",0,fs,C.dim,ed(k,v,off,z0));
+    return `<g data-dimfix="1">${dxfDimG(s,"H",x1,x2,y,yref)}</g>`; };
+  const dimV=(y1,y2,x,lab,xref,k=null,v=0,off=0,z0=false)=>{ if(Math.abs(y2-y1)<1e-6) return ""; let s=line(x,y1,x,y2,C.dim,sw)+tick(x,y1)+tick(x,y2);
+    if (xref!=null) s+=line(xref,y1,x+(x>xref?fs*0.3:-fs*0.3),y1,C.dim,sw*0.6)+line(xref,y2,x+(x>xref?fs*0.3:-fs*0.3),y2,C.dim,sw*0.6);
+    s += Math.abs(y2-y1)<fs*2.2 ? txt(x+fs*0.4,Math.max(y1,y2)+fs*0.9,lab,"start",0,fs,C.dim,ed(k,v,off,z0)) : txt(x-fs*0.3,(y1+y2)/2,lab,"middle",-90,fs,C.dim,ed(k,v,off,z0));
+    return `<g data-dimfix="1">${dxfDimG(s,"V",y1,y2,x,xref)}</g>`; };
+  /* kóta s nulovou délkou (konzola u horního líce prahu) – jen klikací text */
+  const nula=(x,y,k)=>txt(x,y,"0","start",0,fs,C.dim,' data-nodxf="1"'+ed(k,0,0,true));
+  const nadpis=(x,y,t)=>`<text x="${R(x)}" y="${R(y)}" font-size="${fs*1.3}" font-weight="700" fill="${C.f}" font-family="IBM Plex Sans, Arial, sans-serif">${t}</text>`;
+  const popis=(A,Lx,Ly,t1,t2="")=>{ if (Math.abs(Ly-A[1])<fs*0.8) Ly=A[1]+(Ly>=A[1]?1:-1)*fs*0.8;
+    const Es=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); t1=Es(t1); t2=Es(t2); const an = Lx>=A[0] ? "start" : "end", dx = an==="start" ? fs*0.3 : -fs*0.3;
+    return `<g>${line(A[0],A[1],Lx,Ly,C.f,sw*0.6,'data-nodxf="1"')}<polygon data-nodxf="1" points="${R(A[0])},${R(A[1])} ${R(A[0]+(Lx-A[0])*0.06-(Ly-A[1])*0.022)},${R(A[1]+(Ly-A[1])*0.06+(Lx-A[0])*0.022)} ${R(A[0]+(Lx-A[0])*0.06+(Ly-A[1])*0.022)},${R(A[1]+(Ly-A[1])*0.06-(Lx-A[0])*0.022)}" fill="${C.f}"/>`+
+      `<text x="${R(Lx+dx)}" y="${R(Ly-fs*0.15)}" font-size="${fs*0.85}" fill="${C.f}" text-anchor="${an}" font-family="IBM Plex Sans, Arial, sans-serif" data-ml="${t2?t1+"||"+t2:t1}" data-t="${R(A[0])} ${R(A[1])}">${t1}${t2?`<tspan x="${R(Lx+dx)}" dy="${fs*1.05}">${t2}</tspan>`:""}</text></g>`; };
+  const brk=pts=>`<polyline data-brk="1" points="${pts.map(p=>p.map(R).join(",")).join(" ")}" fill="none" stroke="${C.dim}" stroke-width="${sw}" ${DD}/>`;
+  const kriz=(x,y,w,h)=>line(x,y,x+w,y+h,C.woodS,sw*0.7,DA)+line(x,y+h,x+w,y,C.woodS,sw*0.7,DA);
+  /* vrut DIN 571 z boku: počátek = osa pod hlavou, osa ve směru ang (180 = do stěny vlevo) */
+  const bz=Math.round(0.6*L), k6=0.7*d, s6=1.625*d, Dw=2*d;
+  const vrut=(x,y,ang)=>{ const a1=L-bz, rc=0.33*d, p=0.45*d, tip=1.1*d; let th=`M${R(a1)},${R(-d/2)}`;
+      const top=[], bot=[]; for (let a=a1; a<L-tip-1e-6; a+=p){ top.push([a+p/2,-rc],[Math.min(a+p,L-tip),-d/2]); bot.push([a+p/2,rc],[Math.min(a+p,L-tip),d/2]); }
+      const pts=[[a1,-d/2],...top,[L,0],...bot.reverse(),[a1,d/2]];
+      return `<g transform="translate(${R(x)},${R(y)}) rotate(${ang})">`+dilySvg(0,0,0,d,[{t:"tyc",a:0,b:a1,thr:[]},{t:"wash",a:0,w:tw,D:Dw},{t:"hex",a:-k6,w:k6,D:s6*1.155}],sw*0.6)+
+        `<polygon points="${pts.map(q=>q.map(R).join(",")).join(" ")}" fill="${SPOJ_FILL}" stroke="${SPOJ_ST}" stroke-width="${R(sw*0.6)}"/>`+
+        line(a1,-rc,L-tip,-rc,SPOJ_ST,sw*0.35)+line(a1,rc,L-tip,rc,SPOJ_ST,sw*0.35)+`</g>`; };
+  const hlava=(x,y)=>spojHlavaSvg({typ:"svornik", x, y, d, nw:s6, dw:Dw, sw:sw*0.6});
+  let s="";
+  /* ====================== ŘEZ STĚNOU ====================== */
+  const yBot=Math.max(hP, zH+H)+130, xA=ti+td, armL=206, xEnd = ot3 ? xA+215 : Math.max(ti+armL, e+50);
+  const yTop = ot3 ? Math.min(0, zH)-fs*3.4 : Math.min(0, zH-140);
+  const yc1 = ot3 ? zH : zH-140, yc2 = zH+H;
+  /* výplně */
+  s += fill(-W-FER, 0, FER, yBot, C.fer) + fill(-bPr, 0, bPr, hP, C.wood) + fill(-140, hP, 140, yBot-hP, C.wood);
+  s += fill(0, 0, BRD, Math.max(yc1,0), C.fib) + fill(0, yc2, BRD, yBot-yc2, C.fib);
+  s += `<g data-lay="TRUSS_OUTLINE">`;
+  s += line(-W-FER,0,-W-FER,yBot,C.woodS,sw*1.4)+line(-W,0,-W,yBot,C.woodS,sw*1.4)+line(-W-FER,0,-W,0,C.woodS,sw*1.4);
+  s += rect(-bPr,0,bPr,hP,"none",C.woodS,sw*1.6)+kriz(-bPr,0,bPr,hP);
+  s += line(-140,hP,-140,yBot,C.woodS,sw*1.6)+line(0,hP,0,yBot,C.woodS,sw*1.6);
+  if (yc1>0) s += pl([[0,0],[BRD,0],[BRD,yc1],[0,yc1]],C.woodS,sw*1.4);
+  s += pl([[0,yc2],[BRD,yc2],[BRD,yBot]],C.woodS,sw*1.4);
+  if (!ot3){ const xI=e-60;
+    s += fill(0, zH-140, xI, 140, C.wood) + fill(e-50, zH-140, 100, 140, C.wood);
+    s += rect(0,zH-140,xI,140,"none",C.woodS,sw*1.6)+kriz(0,zH-140,xI,140)+rect(e-50,zH-140,100,140,"none",C.woodS,sw*1.6)+kriz(e-50,zH-140,100,140);
+    s += rect(xI,zH-140,10,140,"#dfe6ee",C.steelS,sw); }
+  s += rect(0,zH,ti,H,C.cf,C.woodS,sw*1.2);
+  s += `</g>`;
+  s += brk([[-W-FER-12,yBot],[BRD+12,yBot]]);
+  /* ocel */
+  s += `<g data-lay="ocel">`;
+  if (ot3){ s += rect(xA,zH,215,H,C.steel,C.steelS,sw*1.4)+rect(ti,zH,td,H,"#b9c4ce",C.steelS,sw*1.4);
+    s += `<circle cx="${R(xA+155)}" cy="${R(zH+80)}" r="9" fill="#fff" stroke="${C.steelS}" stroke-width="${sw}"/>`+spojHlavaSvg({typ:"svornik", x:xA+155, y:zH+80, d:16, nw:24, dw:30, sw:sw*0.6}); }
+  else { s += pl([[ti,zH],[ti+armL,zH],[ti+armL,zH+td],[xA,zH+td],[xA,zH+H],[ti,zH+H]],C.steelS,sw*1.4,`fill="${C.steel}"`,true).replace('fill="none" ','');
+    s += pl([[xA,zH+td],[ti+armL-10,zH+td],[ti+20,zH+H-15],[xA,zH+H-15]],C.steelS,sw*1.2,`fill="#dbe2e8"`,true).replace('fill="none" ','');
+    s += `<g opacity="0.9">`+vrutSvg({kat:null, d:8, L:300, b:100, druh:"dd", x:e+50, y:zH-70, ang:180, sw:sw*0.5})+vrutSvg({kat:null, d:6, L:100, b:60, druh:"dd", x:ti+armL-48, y:zH+td, ang:-90, sw:sw*0.5})+`</g>`; }
+  T.rows.forEach(rw=>{ s += vrut(xA+tw, zH+rw, 180); });
+  s += `</g>`;
+  /* síla */
+  const yF = ot3 ? zH+80-11 : zH-140, yS = ot3 ? Math.min(0,zH)-fs*3.4 : yF-fs*3.4;
+  s += line(e, yS, e, yF-fs*0.9, C.force, sw*2.4, 'data-nodxf="1"')+`<polygon data-nodxf="1" points="${R(e)},${R(yF-fs*0.15)} ${R(e-fs*0.4)},${R(yF-fs*1.1)} ${R(e+fs*0.4)},${R(yF-fs*1.1)}" fill="${C.force}"/>`;
+  s += txt(e+fs*0.5, yS+fs, `V<tspan baseline-shift="sub" font-size="${fs*0.7}">Ed</tspan> = ${F.n(i.VEd,1)} kN`, "start", 0, fs, C.force, ' data-nodxf="1"');
+  /* kóty řezu */
+  const yD1 = yTop-fs*3.6-u*0.4, yD2 = yD1-u;
+  s += dimH(-bPr, 0, yD1, F.n(bPr,0), 0, "bPr", bPr) + dimH(0, ti, yD1, F.n(ti,0), (ot3?zH:Math.min(0,zH)), "ti", ti) + dimH(ti, xA, yD1, F.n(td,0), (ot3?zH:Math.min(0,zH))) + dimH(xA, e, yD1, F.n(e-xA,0), yS);
+  s += dimH(0, e, yD2, F.n(e,0), yS, "e", e);
+  const xL = -W-FER-u;
+  s += dimV(0, hP, xL, F.n(hP,0), -bPr, "hP", hP);
+  const xR = xEnd+u;
+  s += zH>0 ? dimV(0, zH, xR, F.n(zH,0), BRD, "zH", zH, 0, true) : nula(xR+fs*0.4, -fs*0.3, "zH");
+  s += dimV(zH, zH+H, xR, F.n(H,0), xA);
+  /* popisy řezu – vlevo (stěna) a vpravo (konzola) */
+  const Lx = xL-u*0.8, lev=[]; const add=(A,y,t1,t2)=>lev.push({A,y,t1,t2});
+  add([-bPr*0.62, hP*0.3], hP*0.15, `horní práh ${F.n(bPr,0)}/${F.n(hP,0)} mm ${o.matPr}`);
+  add([-60, zH+T.rows[nR-1]], zH+T.rows[nR-1]+fs*3, `${o.n}x vrut Hašpl DIN 571 Ø${F.n(d,0)} x ${F.n(L,0)} mm`, "s podložkou DIN 125");
+  add([-95, Math.max(hP, zH+H)+50], Math.max(hP, zH+H)+75, `sloupek ${F.n(bS,0)}/140 mm ${o.matS}`);
+  add([-W-FER/2, yBot-25], yBot+5, `deska Fermacell tl. 12,5 mm`);
+  let yl=-Infinity; lev.forEach(q=>{ q.y=Math.max(q.y, yl+fs*2.6); yl=q.y+(q.t2?fs*1.05:0); s+=popis(q.A, Lx, q.y, q.t1, q.t2); });
+  const Rx = xR+u*1.1, pr=[];
+  if (!ot3){ pr.push({A:[e+30, zH-115], y:zH-175, t1:"trám T1 na fasádě 100/140 mm"});
+    pr.push({A:[e+52+k6, zH-70], y:zH-135, t1:"vrut Ø8 x 300 mm"});
+    pr.push({A:[e-55, zH-25], y:zH-95, t1:"plastová podložka 10 mm"});
+    pr.push({A:[ti+armL-48, zH+td+30], y:zH+5, t1:"2x vrut Ø6 x 100 mm"}); }
+  else pr.push({A:[xA+155+8, zH+80-8], y:zH-10, t1:"svorník M16"});
+  pr.push({A:[ti+70, zH+(ot3?150:60)], y:zH+H*0.5, t1:ot3?"trn OT3":`konzola ${i.prvek}`, t2:"z pozinkovaného plechu tl. 6 mm"});
+  pr.push({A:[ti*0.5, zH+H-8], y:zH+H+25, t1:"izolační podložka", t2:"COMPACFOAM CF200 tl. 10 mm"});
+  pr.push({A:[BRD*0.6, yBot-30], y:yBot+5, t1:"lisovaná dřevovláknitá deska tl. 100 mm"});
+  let yr=-Infinity; pr.forEach(q=>{ q.y=Math.max(q.y, yr+fs*2.6); yr=q.y+(q.t2?fs*1.05:0); s+=popis(q.A, Rx, q.y, q.t1, q.t2); });
+  s += nadpis(-W-FER, yD2-fs*2.2, "Řez stěnou");
+  /* ====================== POHLED ZVENKU ====================== */
+  const XW = Math.max(bS/2+90, 150), Xf = Rx + 245 + u + XW, bPl=100;
+  s += fill(Xf-XW, 0, 2*XW, hP, C.wood) + fill(Xf-bS/2, hP, bS, yBot-hP, C.wood);
+  s += `<g data-lay="TRUSS_OUTLINE">`+line(Xf-XW,0,Xf+XW,0,C.woodS,sw*1.6)+line(Xf-XW,hP,Xf-bS/2,hP,C.woodS,sw*1.6)+line(Xf+bS/2,hP,Xf+XW,hP,C.woodS,sw*1.6)+
+    line(Xf-bS/2,hP,Xf-bS/2,yBot,C.woodS,sw*1.6)+line(Xf+bS/2,hP,Xf+bS/2,yBot,C.woodS,sw*1.6)+`</g>`;
+  s += brk([[Xf-XW,-12],[Xf-XW,hP+12]])+brk([[Xf+XW,-12],[Xf+XW,hP+12]])+brk([[Xf-bS/2-12,yBot],[Xf+bS/2+12,yBot]]);
+  s += `<g data-lay="ocel">`+rect(Xf-bPl/2, zH, bPl, H, C.steel, C.steelS, sw*1.4);
+  if (ot3) s += rect(Xf-td/2, zH, td, H, "#b9c4ce", C.steelS, sw*1.2);
+  else s += rect(Xf-bPl/2, zH, bPl, td, "#b9c4ce", C.steelS, sw*1.2)+rect(Xf-td/2, zH+td, td, H-15-td, "#b9c4ce", C.steelS, sw*1.2);
+  T.rows.forEach(rw=>{ s += hlava(Xf-20, zH+rw)+hlava(Xf+20, zH+rw); });
+  s += `</g>`;
+  const yP1 = Math.min(0,zH)-u;
+  s += dimH(Xf-50, Xf-20, yP1, "30", zH) + dimH(Xf-20, Xf+20, yP1, "40", zH) + dimH(Xf+20, Xf+50, yP1, "30", zH) + dimH(Xf-50, Xf+50, yP1-u, "100", zH);
+  const xf1 = Xf+XW+u*0.9, ys=[zH, ...T.rows.map(rw=>zH+rw), zH+H];
+  s += zH>0 ? dimV(0, zH, xf1, F.n(zH,0), Xf+XW, "zH", zH, 0, true) : nula(xf1+fs*0.4, -fs*0.3, "zH");
+  for (let k=0;k<ys.length-1;k++) s += dimV(ys[k], ys[k+1], xf1, F.n(ys[k+1]-ys[k],0), Xf+50);
+  s += dimV(zH, zH+H, xf1+u, F.n(H,0), Xf+50);
+  s += dimV(0, hP, Xf-XW-u*0.9, F.n(hP,0), Xf-XW, "hP", hP);
+  s += dimH(Xf-bS/2, Xf+bS/2, yBot+u, F.n(bS,0), yBot, "bS", bS);
+  s += popis([Xf+20+fs*0.4, zH+T.rows[nR-1]+fs*0.4], Xf-XW+fs, yBot-fs*1.5, `${o.n}x vrut Ø${F.n(d,0)} x ${F.n(L,0)} mm`);
+  s += popis([Xf-bPl/2+12, zH+H-12], Xf-XW+fs, yBot-fs*4.6, `kotevní deska ${bPl} x ${H} x ${F.n(td,0)} mm`);
+  s += nadpis(Xf-XW, yP1-u-fs*2.2, "Pohled zvenku (bez dřevovláknité desky)");
+  /* ====================== PŮDORYS ====================== */
+  const Yt = yBot+3*u+fs*3, Yw = Yt+W+FER, Yb = Yw+ti+(ot3?td+215:armL);
+  s += nadpis(Xf-XW, Yt-u-fs*1.6, "Půdorys");
+  s += fill(Xf-XW, Yw-W-FER, 2*XW, FER, C.fer) + fill(Xf-XW, Yw-bPr, 2*XW, bPr, C.wood) + fill(Xf-XW, Yw, XW-bPl/2, BRD, C.fib) + fill(Xf+bPl/2, Yw, XW-bPl/2, BRD, C.fib);
+  s += `<g data-lay="TRUSS_OUTLINE">`+line(Xf-XW,Yw-W-FER,Xf+XW,Yw-W-FER,C.woodS,sw*1.4)+line(Xf-XW,Yw-W,Xf+XW,Yw-W,C.woodS,sw*1.4)+
+    line(Xf-XW,Yw-bPr,Xf+XW,Yw-bPr,C.woodS,sw*1.6)+line(Xf-XW,Yw,Xf+XW,Yw,C.woodS,sw*1.6)+
+    pl([[Xf-XW,Yw+BRD],[Xf-bPl/2,Yw+BRD],[Xf-bPl/2,Yw]],C.woodS,sw*1.4)+pl([[Xf+XW,Yw+BRD],[Xf+bPl/2,Yw+BRD],[Xf+bPl/2,Yw]],C.woodS,sw*1.4)+
+    line(Xf-bS/2,Yw-140,Xf-bS/2,Yw,C.woodS,sw,DA)+line(Xf+bS/2,Yw-140,Xf+bS/2,Yw,C.woodS,sw,DA)+(bPr>140?line(Xf-bS/2,Yw-140,Xf+bS/2,Yw-140,C.woodS,sw,DA):"")+
+    rect(Xf-bPl/2,Yw,bPl,ti,C.cf,C.woodS,sw*1.2)+`</g>`;
+  s += brk([[Xf-XW,Yw-W-FER-12],[Xf-XW,Yw+BRD+12]])+brk([[Xf+XW,Yw-W-FER-12],[Xf+XW,Yw+BRD+12]]);
+  s += `<g data-lay="ocel">`;
+  [-20,20].forEach(dx=>{ s += `<g opacity="0.85">`+vrut(Xf+dx, Yw+ti+td+tw, -90)+`</g>`; });
+  if (ot3){ s += rect(Xf-bPl/2,Yw+ti,bPl,td,C.steel,C.steelS,sw*1.4)+rect(Xf-td/2,Yw+ti+td,td,215,C.steel,C.steelS,sw*1.4);
+    const yb=Yw+ti+td+155; s += dilySvg(Xf-40, yb, 0, 16, svornikDily(16, 80, {t:3,D:30}, {t:3,D:30}, 13, 24, 3, false), sw*0.6);
+    s += rect(Xf-40, yb-70, 80, 160, "none", C.woodS, sw, `data-lay="TRUSS_OUTLINE" ${DA}`); }
+  else { s += rect(Xf-bPl/2,Yw+ti,bPl,armL,C.steel,C.steelS,sw*1.4)+line(Xf-td/2,Yw+ti+td,Xf-td/2,Yw+ti+armL-10,C.steelS,sw,DA)+line(Xf+td/2,Yw+ti+td,Xf+td/2,Yw+ti+armL-10,C.steelS,sw,DA);
+    [-20,20].forEach(dx=>{ s += `<circle cx="${R(Xf+dx)}" cy="${R(Yw+ti+armL-48)}" r="4" fill="#fff" stroke="${C.steelS}" stroke-width="${sw}"/>`; }); }
+  s += `</g>`;
+  const xq = Xf-XW-u*0.9;
+  s += dimV(Yw-bPr, Yw, xq, F.n(bPr,0), Xf-XW, "bPr", bPr) + dimV(Yw, Yw+BRD, xq, "100", Xf-XW);
+  const xLv = Xf+XW+u*0.9, yH0 = Yw+ti+td+tw;
+  s += dimV(yH0-L, yH0, xLv, F.n(L,0), Xf+20, "L", L) + dimV(Yw+ti, Yb, xLv+u, F.n(Yb-Yw-ti,0), Xf+bPl/2);
+  const yq = Math.max(Yb, Yw+BRD, ot3 ? Yw+ti+td+155+90 : 0)+u;
+  s += dimH(Xf-50, Xf-20, yq, "30", Yb) + dimH(Xf-20, Xf+20, yq, "40", Yb) + dimH(Xf+20, Xf+50, yq, "30", Yb) + dimH(Xf-50, Xf+50, yq+u, "100", Yb);
+  s += popis([Xf-XW*0.6, Yw-bPr*0.5], Xf-XW-u*2.2, Yw-bPr-fs*1.5, `horní práh ${F.n(bPr,0)}/${F.n(hP,0)} mm`);
+  s += popis([Xf-bS/2+6, Yw-20], Xf-XW-u*2.2, Yw+fs*1.2, `sloupek ${F.n(bS,0)}/140 mm (pod prahem)`);
+  const minX = Lx-235, maxX = Math.max(xf1+u+fs*2, xLv+u+fs*2), minY = Math.min(yD2-fs*4.2, yP1-u-fs*4.2), maxY = yq+u+fs*2;
+  return `<svg class="drw" viewBox="${R(minX)} ${R(minY)} ${R(maxX-minX)} ${R(maxY-minY)}" style="width:100%;max-width:820px;height:auto;display:block" role="img" aria-label="náhled konzoly – řez, pohled, půdorys">${s}</svg>`;
 }
 POSUDKY.push({
   id:"ds-atrium-konzola", kategorie:"drevostavby", vyrobceStavby:"Atrium", skupina:"Atrium – konzoly a trny na fasádě",
@@ -7502,7 +7659,10 @@ POSUDKY.push({
       {k:"prvek", sym:"prvek", unit:"", def:"K3", opts:Object.keys(KZ_TYP), label:"K3 (3 řady vrutů), K4 (5 řad), OT3 (trn se svorníkem M16)"},
       {k:"nap", sym:"napojení", unit:"", def:KZ_NAP[0], opts:KZ_NAP, label:"do sloupku 100/140 (síla podél vláken) nebo do horního prahu (síla kolmo k vláknům)"},
       {k:"mat", sym:"dřevo", unit:"", def:"podle výkresu", opts:["podle výkresu","C24","GL24h","GL28c"], label:"podle výkresu: sloupek C24, práh 140/220 C24, u K4 práh 220/280 GL28c"},
-      {k:"hP", sym:"h<sub>prahu</sub>", unit:"mm", def:0, step:10, label:"výška prahu pro štípání; 0 = podle výkresu (220, u K4 280)"},
+      {k:"bPr", sym:"b<sub>prahu</sub>", unit:"mm", def:0, step:10, label:"šířka horního prahu (napříč stěnou); 0 = podle výkresu (140, u K4 220) – lze měnit kótou v náhledu"},
+      {k:"hP", sym:"h<sub>prahu</sub>", unit:"mm", def:0, step:10, label:"výška horního prahu (štípání); 0 = podle výkresu (220, u K4 280) – lze měnit kótou v náhledu"},
+      {k:"zH", sym:"z<sub>K</sub>", unit:"mm", def:-1, step:5, label:"horní líc konzoly / trnu pod horním lícem prahu (stěny); −1 = podle výkresu (do prahu K3/K4 0, OT3 15; do sloupu = h<sub>prahu</sub>) – lze měnit kótou v náhledu"},
+      {k:"bS", sym:"b<sub>sloupku</sub>", unit:"mm", def:100, step:10, label:"šířka sloupku podél stěny (tloušťka stěny 140) – jen výkres"},
     ]},
     {skupina:"Zatížení", polozky:[
       {k:"VEd", sym:"V<sub>Ed</sub>", unit:"kN", def:9.3, step:0.1, label:"návrhová svislá síla na konzolu / trn (OT3 podle výkresu MSÚ 9,3 kN)"},
@@ -7537,6 +7697,8 @@ POSUDKY.push({
     const i = odvod(i0); const r = {kontroly:[]}; const o = r.o = kzVypocet(i);
     r.eta = Math.max(o.eta, o.etaCF);
     if (o.drikVDreve < 4*i.d) r.kontroly.push(`Hladký dřík zasahuje do dřeva jen ${F.n(o.drikVDreve,0)} mm &lt; 4d – výpočet jako svorník je nepřesný.`);
+    if (!o.sloup && o.yPosl > o.hP - 2*i.d) r.kontroly.push(`Nejnižší řada vrutů je ${F.n(o.yPosl,0)} mm pod horním lícem prahu výšky ${F.n(o.hP,0)} mm – vruty nejsou celé v prahu (okraj min. 2d).`);
+    if (o.sloup && o.zH < o.hP) r.kontroly.push(`Konzola začíná ${F.n(o.zH,0)} mm pod horním lícem stěny, tj. ještě v prahu výšky ${F.n(o.hP,0)} mm – pro napojení do sloupu má být z<sub>K</sub> ≥ h<sub>prahu</sub>.`);
     if (!o.sloup && o.heh < 0.7) r.kontroly.push(`Štípání prahu: h<sub>e</sub>/h = ${F.n(o.heh,2)} &lt; 0,7 – ověřte podle 11.6.`);
     r.ok = r.eta<=1+1e-9 && !r.kontroly.length;
     r.souhrn = `${i.prvek} ${i.nap} (${o.prvekTxt}): V<sub>Rd</sub> = ${F.n(o.VRd,2)} kN (vruty ${F.n(o.VRdV,2)}, podložka ${F.n(o.VRdCF,2)}) · V<sub>Ed</sub> = ${F.n(i.VEd,2)} kN · využití ${F.n(r.eta*100,0)} %`;
@@ -7544,12 +7706,13 @@ POSUDKY.push({
   },
   sekce:[
     {id:"hlav", nazev:"Hlavička", tisk:true, vysledek:true, html:G2SEC.hlavicka},
-    {id:"schema", nazev:"Schéma a rozdělení sil", tisk:true, html:({i,r})=>kzSvg(i,r)},
+    {id:"schema", nazev:"Náhled spoje – řez, pohled, půdorys", tisk:true, html:({i,r})=>kzVykres(i,r)+`<p class="note-p">Kóty s modrým číslem (rozměry prahu, sloupku, odsazení konzoly od horního líce prahu z<sub>K</sub>, rameno e, délka vrutu, podložka) lze změnit kliknutím přímo v náhledu.</p>`},
     {id:"vst", nazev:"Vstupy", tisk:true, html:({i,r})=>{ const o=r.o; return F.tbl([
       ["prvek",i.prvek,"",o.T.txt,1],["napojení",i.nap,"",`${o.prvekTxt}, síla ${o.sloup?"rovnoběžně s vlákny (α = 0°)":"kolmo k vláknům (α = 90°)"}`,1],
       ["V<sub>Ed</sub>",F.n(i.VEd,2),"kN","návrhová svislá síla",1],["e",F.n(o.e,0),"mm","rameno od líce dřeva",1],
       ["M<sub>Ed</sub>",F.n(o.MEd/1000,3),"kNm","V<sub>Ed</sub> e",0],
       ["vruty",`${o.n} × Ø${F.n(i.d,0)} × ${F.n(i.L,0)}`,"",`Hašpl DIN 571 s podložkou, ${o.T.rows.length} řad × 2, řady ${o.T.rows.join(", ")} mm od horního okraje desky (výška ${o.T.H} mm)`,1],
+      ["práh b/h",`${F.n(o.bPr,0)}/${F.n(o.hP,0)}`,"mm",`horní práh ${o.matPr}; sloupek ${F.n(o.bS,0)}/140 ${o.matS}`,1],["z<sub>K</sub>",F.n(o.zH,0),"mm","horní líc konzoly pod horním lícem prahu (stěny)",1],
       ["t<sub>d</sub> / t<sub>CF</sub>",`${F.n(i.td,0)} / ${F.n(i.ti,0)}`,"mm","plech konzoly / podložka COMPACFOAM CF200",1],
       [S.kmod,F.n(o.km,2),"",`třída použití ${i.tp}, ${i.ztz} zatížení (tab. 5.4)`,0],
       ["ρ<sub>k</sub> / ρ<sub>mean</sub>",`${o.rho} / ${o.rhom}`,"kg/m³",o.mat,0]]); }},
@@ -7572,7 +7735,7 @@ POSUDKY.push({
         `<div class="eq"><span>F<sub>ax,Rd</sub> = min = </span><span class="res">${F.n(o.FaxRd,2)} kN</span></div><div class="choice">Hlava s podložkou se opírá o ocelový plech – protažení hlavy se neposuzuje.</div>`; }},
     {id:"tah", nazev:"Rozdělení tahu od excentricity", tisk:true, vysledek:true, html:({i,r})=>{ const o=r.o, pr=i.model===KZ_MODEL[0];
       const rows = o.T.rows.map((rw,j)=>`<tr><td>${j+1}</td><td style="text-align:right">${rw}</td><td style="text-align:right">${o.ys[j]}</td><td style="text-align:right">${F.n(o.Tj[j],2)}</td></tr>`).join("");
-      return (pr ? F.eq("K<sub>SLS,ax</sub>","160 (ρ<sub>mean</sub>/420)<sup>0,85</sup> d<sup>0,9</sup> l<sub>w</sub><sup>0,6</sup>",`160 · (${F.v(o.rhom,0)}/420)<sup>0,85</sup> · ${F.v(i.d,0)}<sup>0,9</sup> · ${F.v(Math.min(o.lw,20*i.d),0)}<sup>0,6</sup>`,`${F.n(o.Kw,0)} N/mm`)+
+      return kzSilySvg(i,r)+(pr ? F.eq("K<sub>SLS,ax</sub>","160 (ρ<sub>mean</sub>/420)<sup>0,85</sup> d<sup>0,9</sup> l<sub>w</sub><sup>0,6</sup>",`160 · (${F.v(o.rhom,0)}/420)<sup>0,85</sup> · ${F.v(i.d,0)}<sup>0,9</sup> · ${F.v(Math.min(o.lw,20*i.d),0)}<sup>0,6</sup>`,`${F.n(o.Kw,0)} N/mm`)+
           F.eq("k<sub>ax</sub>","1/(1/K<sub>SLS,ax</sub> + l<sub>g</sub>/(E A<sub>dřík</sub>))",`1/(1/${F.v(o.Kw,0)} + 1/${F.v(o.Ks,0)})`,`${F.n(o.kax,0)} N/mm`)+
           F.eq("k<sub>CF</sub>","E<sub>CF</sub>/t<sub>CF</sub>",`${F.v(i.Ecf,0)}/${F.v(i.ti,0)}`,`${F.n(o.kcf,2)} N/mm³`)+
           F.eq("x","z rovnováhy 2 k<sub>ax</sub> Σ(y<sub>j</sub> − x) = k<sub>CF</sub> b x²/2",`${F.n(o.c,1)} mm`)+
@@ -7588,7 +7751,7 @@ POSUDKY.push({
         `<div class="choice">Pro srovnání: dovolené dlouhodobé napětí CF200 1,01 MPa (2 % deformace) – vztahuje se k provoznímu zatížení.</div>`+
         F.tbl([["V<sub>Rd,vruty</sub>",`<b>${F.n(o.VRdV,2)}</b>`,"kN","maximální síla podle (11.28)"],["V<sub>Rd,CF</sub>",`<b>${F.n(o.VRdCF,2)}</b>`,"kN","maximální síla podle tlaku v podložce"],
           ["V<sub>Rd</sub>",`<b>${F.n(o.VRd,2)}</b>`,"kN","únosnost konzoly / trnu"]])+
-        (!o.sloup ? `<p class="note-p">Štípání prahu: h<sub>e</sub> = ${F.n(o.hP,0)} − ${o.T.off} − ${o.T.rows[0]} = ${F.n(o.he,0)} mm, h<sub>e</sub>/h = ${F.n(o.heh,2)} ${o.heh>=0.7?"≥ 0,7 → zanedbá se (11.6.1(3))":"&lt; 0,7 → nutno ověřit"}.</p>` : "")+
+        (!o.sloup ? `<p class="note-p">Štípání prahu: h<sub>e</sub> = h − z<sub>K</sub> − a<sub>1. řada</sub> = ${F.n(o.hP,0)} − ${F.n(o.zH,0)} − ${o.T.rows[0]} = ${F.n(o.he,0)} mm, h<sub>e</sub>/h = ${F.n(o.heh,2)} ${o.heh>=0.7?"≥ 0,7 → zanedbá se (11.6.1(3))":"&lt; 0,7 → nutno ověřit"}.</p>` : "")+
         `<p style="margin:8px 0 0">Využití ${F.n(r.eta*100,0)} % ${F.pass(r.ok,"Vyhovuje","NEVYHOVUJE")}</p>`+
         (r.kontroly.length?`<div class="choice" style="margin-top:6px">${r.kontroly.map(x=>"• "+x).join("<br>")}</div>`:""); }},
   ],
