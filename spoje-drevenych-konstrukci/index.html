@@ -980,7 +980,7 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
   r.plate = {x1:r.x0-bp1, x2:r.x0+r.Lgrp+bp2, y1:cyg-hp/2, y2:cyg+hp/2, L:bp, H:hp, bpMin, hpMin, bp1, bp2};
   r.e1 = Math.min(bp1, bp2); r.e2 = (hp-r.Hgrp)/2;
   if (!r.dd && r.bpExc && r.e1 < r.e12-1e-9) r.geomChyby.push(`Okraj desky ve směru vláken e<sub>1</sub> = min(b<sub>p1</sub>; b<sub>p2</sub>) = ${F.n(r.e1,0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm.`);
-  if (!r.dd && r.plate.x1 < -1e-9 && r.konec!=="průběžný prvek") r.geomChyby.push(`Deska přesahuje konec dřevěného prvku o ${F.n(-r.plate.x1,0)} mm (b<sub>p1</sub> &gt; a<sub>3</sub>).`);
+  r.geomPozn = []; if (!r.dd && r.plate.x1 < -1e-9 && r.konec!=="průběžný prvek") r.geomPozn.push(`Deska přesahuje konec dřevěného prvku o ${F.n(-r.plate.x1,0)} mm (b<sub>p1</sub> &gt; a<sub>3</sub>) – např. deska přivařená k ocelovému nosníku; na únosnost spoje to nemá vliv.`);
   if (!r.dd && r.bpZad && !r.bpExc && bp < bpMin-1e-9) r.geomChyby.push(`Šířka desky b<sub>p</sub> = ${F.n(bp,0)} mm &lt; ${F.n(bpMin,0)} mm: okraj e<sub>1</sub> = ${F.n(r.e1,0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm.`);
   if (!r.dd && r.hpZad && hp < hpMin-1e-9) r.geomChyby.push(`Výška desky h<sub>p</sub> = ${F.n(hp,0)} mm &lt; ${F.n(hpMin,0)} mm: okraj e<sub>2</sub> = ${F.n(r.e2,0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm.`);
   if (r.geomChyby.length){ r.ok=false; r.kontroly = (r.kontroly||[]).concat(r.geomChyby); }
@@ -1277,7 +1277,8 @@ G2SEC.rozmisteni = ({i,r})=>{
     ["h<sub>p</sub>",F.n(r.plate.H,0),"mm",`výška ocelové desky${r.hpZad?" (zadáno)":" (navrženo)"}, min. ${F.n(r.plate.hpMin,0)} mm, e<sub>2</sub> = ${F.n(r.e2,0)} mm`],
     ["t<sub>d</sub>",F.n(i.td,0),"mm",`tloušťka desky; min. okraje e<sub>1</sub>, e<sub>2</sub> ≥ 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm, d<sub>0</sub> = ${F.n(r.d0,0)} mm (EN 1993-1-8, předpoklad)`]]),
   ])+(r.rozsireno?`<p class="note-p" style="color:#a3221b">Do zadané výšky prvku se potřebný počet nevešel, proto je výška prvku zvětšena.</p>`:"")
-    +(r.geomChyby.length?`<ul class="note-p" style="color:#a3221b;padding-left:18px">${r.geomChyby.map(x=>`<li>${x}</li>`).join("")}</ul>`:"");
+    +(r.geomChyby.length?`<ul class="note-p" style="color:#a3221b;padding-left:18px">${r.geomChyby.map(x=>`<li>${x}</li>`).join("")}</ul>`:"")
+    +(r.geomPozn&&r.geomPozn.length?`<ul class="note-p" style="padding-left:18px">${r.geomPozn.map(x=>`<li>${x}</li>`).join("")}</ul>`:"");
 };
 G2SEC.nahled = (typ)=>({i,r})=>g2Vykres(i,r,typ)+`<p class="note-p">Schematický náhled, kóty v mm. h<sub>d</sub>, b<sub>d</sub> jsou výška a šířka dřevěného průřezu, b<sub>p</sub>, h<sub>p</sub> šířka a výška ocelové desky. Deska je zakreslena v rozměru b<sub>p</sub> × h<sub>p</sub>, vystředěná na skupinu spojovacích prostředků; napojení na další konstrukci není kresleno.</p>`;
 
