@@ -7389,6 +7389,211 @@ function slStavbaSek(list, popisRozm){ return {id:"stavba", nazev:"Únosnosti sl
   M.sekce.splice(M.sekce.findIndex(s=>s.id==="tab"), 0, slStavbaSek(lm, "b/h")); M.panel = slPanel(lm);
 })();
 
+/* =====================================================================
+   ATRIUM – KONZOLY K3, K4 A TRNY OT3 NA FASÁDĚ (2. generace, Robert 4. 12.)
+   kotevní deska přes podložku COMPACFOAM CF200 tl. 10 mm, vruty Hašpl DIN 571 Ø8 × 140 s podložkou
+   ===================================================================== */
+const KZ_TYP = {
+  "K3":  {H:221, rows:[46,86,186], e:166, off:0, txt:"konzola K3 – plech tl. 6 mm, kotevní deska 100 × 221, 6 vrutů"},
+  "K4":  {H:271, rows:[46,86,126,196,236], e:166, off:0, txt:"konzola K4 – plech tl. 6 mm, kotevní deska 100 × 271, 10 vrutů"},
+  "OT3": {H:200, rows:[35,75,165], e:171, off:15, txt:"trn OT3 – plech tl. 6 mm, kotevní deska 100 × 200, 6 vrutů, svorník M16"},
+};
+const KZ_NAP = ["do sloupu","do prahu"];
+const KZ_MAT = {"C24":{rho:350, rhom:420}, "GL24h":{rho:385, rhom:420}, "GL28c":{rho:390, rhom:430}};
+const KZ_MODEL = ["pružný – podložka CF200 a vruty (doporučeno)","lineárně k patě desky (jako Excel)"];
+function kzVypocet(i){
+  const T = KZ_TYP[i.prvek] || KZ_TYP.K3, o = {T};
+  o.sloup = i.nap===KZ_NAP[0];
+  o.mat = i.mat!=="podle výkresu" ? i.mat : (o.sloup ? "C24" : (i.prvek==="K4" ? "GL28c" : "C24"));
+  o.hP = i.hP>0 ? i.hP : (o.sloup ? 0 : (i.prvek==="K4" ? 280 : 220));
+  o.prvekTxt = o.sloup ? `sloupek 100/140 ${o.mat}` : `horní práh ${i.prvek==="K4"?"220/280":"140/220"} ${o.mat}`;
+  const M = KZ_MAT[o.mat], d = i.d, alfa = o.sloup ? 0 : 90;
+  o.alfa = alfa; o.rho = M.rho; o.rhom = M.rhom;
+  o.e = i.e>0 ? i.e : T.e; o.n2 = 2; o.n = T.rows.length*o.n2; o.H = T.H;
+  o.km = KMOD_TAB[i.tp][i.ztz];
+  /* boční únosnost – vrut se šestihrannou hlavou (DIN 571) s hladkým dříkem ve střižné rovině → pravidla pro svorníky */
+  o.tw = i.tw; o.t1 = i.L - i.td - i.tw - i.ti; o.b = Math.round(0.6*i.L); o.lg = i.L - o.b;
+  o.drikVDreve = o.lg - i.td - i.tw - i.ti;
+  o.fh0 = 0.082*(1-0.01*d)*o.rho; o.k90 = 1.35 + 0.015*d;
+  o.fh1 = o.fh0/(o.k90*Math.sin(alfa*Math.PI/180)**2 + Math.cos(alfa*Math.PI/180)**2);
+  o.fhi = i.fcf; o.kmi = 1;
+  o.My = 0.3*i.fu*d**2.6;
+  o.K = K4({pripojena:false, km1:o.km, fh1:o.fh1, kmi:o.kmi, fhi:o.fhi, t1:o.t1, ti:i.ti, d, My:o.My, td:i.td});
+  o.Fvk = o.K.Fvk/1000; o.Fvd = o.Fvk/i.gM;   /* K4 vrací N */
+  const pm = m => ({a:1, b:1.5, c:2})[m];
+  o.pT = ({a:1, b:1.5})[o.K.tn.mode]; o.pK = pm(o.K.tk.mode);
+  o.p = o.K.ratio<=0.5 ? o.pT : (o.K.ratio>=1 ? o.pK : Math.min(o.pT, o.pK));
+  /* účinný počet: síla rovnoběžně s vlákny (sloup) – řada vrutů nad sebou */
+  o.a1 = Math.min(...T.rows.slice(1).map((y,j)=>y-T.rows[j]));
+  o.kef = o.sloup ? G2.kef(o.a1/d, true) : 1;
+  o.nef = o.sloup ? o.n2*T.rows.length**o.kef : o.n;
+  /* osová únosnost – vytažení (tab. 11.2 (4)) a tah oceli */
+  o.lw = Math.max(Math.min(o.b, o.t1) - d, 0);
+  o.fw = 8.2*G2.kwVrut(90)*d**-0.33*(o.rho/350)**G2.krhoVrut(90);
+  o.Fwk = Math.PI*d*o.lw*o.fw/1000; o.Fwd = o.km*o.Fwk/i.gM;
+  o.d1 = 0.65*d; o.Ftk = 0.9*Math.PI*o.d1**2/4*i.fu/1000; o.Ftd = o.Ftk/i.gM;
+  o.FaxRd = Math.min(o.Fwd, o.Ftd);
+  /* tuhosti pro rozdělení tahu: K_SLS,ax (tab. 11.14) v sérii s hladkým dříkem; podložka E/t */
+  o.Kw = 160*(o.rhom/420)**0.85*d**0.9*Math.min(o.lw, 20*d)**0.6;
+  o.Ks = 210000*Math.PI*d*d/4/o.lg;
+  o.kax = 1/(1/o.Kw + 1/o.Ks);
+  o.kcf = i.Ecf/i.ti; o.bw = 100;
+  const ys = T.rows.map(r=>T.H - r);   /* výška řad nad patou desky */
+  o.ys = ys;
+  if (i.model===KZ_MODEL[1]){
+    o.c = 0; const S2 = o.n2*ys.reduce((s,y)=>s+y*y,0);
+    o.tU = ys.map(y=>y/S2);        /* tah na 1 vrut na 1 Nmm momentu */
+    o.sU = 0; o.S2 = S2;
+  } else {
+    const f = c => o.n2*o.kax*ys.reduce((s,y)=>s+Math.max(y-c,0),0) - o.kcf*o.bw*c*c/2;
+    let lo = 0, hi = T.H; for (let k=0;k<80;k++){ const m=(lo+hi)/2; if (f(m)>0) lo=m; else hi=m; }
+    o.c = (lo+hi)/2;
+    o.S = o.n2*o.kax*ys.reduce((s,y)=>s+Math.max(y-o.c,0)**2,0) + o.kcf*o.bw*o.c**3/3;
+    o.tU = ys.map(y=>o.kax*Math.max(y-o.c,0)/o.S);
+    o.sU = o.kcf*o.c/o.S;            /* σ max v podložce na 1 Nmm */
+  }
+  o.MEd = i.VEd*o.e;               /* kNmm */
+  o.Tj = o.tU.map(t=>t*o.MEd);     /* kN na vrut v řadě */
+  o.Tmax = Math.max(...o.Tj); o.jmax = o.Tj.indexOf(o.Tmax);
+  o.Fv1 = i.VEd/o.nef;             /* kN na vrut (účinně) */
+  o.eta = (o.Tmax/o.FaxRd)**o.p + (o.Fv1/o.Fvd)**o.p;
+  const tu = o.tU[o.jmax]*o.e, vu = 1/o.nef;
+  o.VRdV = ((tu/o.FaxRd)**o.p + (vu/o.Fvd)**o.p)**(-1/o.p);
+  o.sigma = o.sU*o.MEd*1000;       /* MPa */
+  o.fcfd = i.fcf/i.gcf;
+  o.VRdCF = o.sU>0 ? o.fcfd/(o.sU*o.e*1000) : Infinity;
+  o.VRd = Math.min(o.VRdV, o.VRdCF);
+  o.etaCF = o.sigma/o.fcfd;
+  /* štípání prahu (11.6): síla dolů, h_e od spodního líce k nejvyšší řadě */
+  if (!o.sloup){ o.he = o.hP - T.off - T.rows[0]; o.heh = o.he/o.hP; }
+  return o;
+}
+function kzSvg(i, r){
+  const o = r.o, T = o.T, s = 1.15, x0 = 150, y0 = 40, H = T.H*s, tw = (o.sloup?140:140)*s, xt = x0 - tw;
+  const C = {wood:"#f2e2bf", woodS:"#8a6a3a", cf:"#cde7d3", st:"#5a6470", f:"#b3261e", dim:"#2e5a85", t:"#1b232c"};
+  const xs = x0 + i.ti*s, xp = xs + i.td*s, arm = (o.e + 50 - i.ti)*s;
+  let g = `<rect x="${xt}" y="${y0-50}" width="${tw}" height="${H+100}" fill="${C.wood}" stroke="${C.woodS}"/>`+
+    `<rect x="${x0}" y="${y0}" width="${i.ti*s}" height="${H}" fill="${C.cf}" stroke="#6a9a76"/>`+
+    `<rect x="${xs}" y="${y0}" width="${i.td*s}" height="${H}" fill="${C.st}"/>`+
+    `<rect x="${xs}" y="${y0}" width="${arm}" height="${i.td*s}" fill="${C.st}"/>`+
+    `<polygon points="${xp},${y0+i.td*s} ${xs+arm*0.92},${y0+i.td*s} ${xp},${y0+H-10}" fill="none" stroke="${C.st}" stroke-width="1.5"/>`;
+  const xF = x0 + o.e*s;
+  g += `<line x1="${xF}" y1="${y0-46}" x2="${xF}" y2="${y0-3}" stroke="${C.f}" stroke-width="2.5"/><polygon points="${xF},${y0} ${xF-5},${y0-10} ${xF+5},${y0-10}" fill="${C.f}"/>`+
+    `<text x="${xF+8}" y="${y0-30}" font-size="12" fill="${C.f}">V<tspan baseline-shift="sub" font-size="9">Ed</tspan> = ${F.n(i.VEd,1)} kN</text>`+
+    `<line x1="${x0}" y1="${y0-14}" x2="${xF}" y2="${y0-14}" stroke="${C.dim}"/><text x="${(x0+xF)/2}" y="${y0-18}" font-size="11" fill="${C.dim}" text-anchor="middle">e = ${F.n(o.e,0)}</text>`;
+  T.rows.forEach((rw,j)=>{ const y = y0 + rw*s, Lp = o.t1*s;
+    g += `<line x1="${xp+4}" y1="${y}" x2="${x0-Lp}" y2="${y}" stroke="#333" stroke-width="${i.d*s*0.55}"/><rect x="${xp}" y="${y-7}" width="5" height="14" fill="#333"/>`;
+    const Tj = o.Tj[j]; if (Tj>1e-6) g += `<text x="${xp+10}" y="${y+4}" font-size="11" fill="${C.f}">T = ${F.n(Tj,2)} kN</text>`; });
+  if (o.c>0){ const yc = y0 + H - o.c*s, w = 26;
+    g += `<polygon points="${x0},${yc} ${x0},${y0+H} ${x0-w},${y0+H}" fill="rgba(46,90,133,.18)" stroke="${C.dim}"/>`+
+      `<text x="${x0-w-6}" y="${y0+H-4}" font-size="11" fill="${C.dim}" text-anchor="end">σ<tspan baseline-shift="sub" font-size="8">CF</tspan> = ${F.n(o.sigma,2)} MPa</text>`+
+      `<text x="${x0-w-6}" y="${yc+4}" font-size="11" fill="${C.dim}" text-anchor="end">x = ${F.n(o.c,0)}</text>`; }
+  g += `<text x="${xt+tw/2}" y="${y0+H+70}" font-size="11" fill="${C.t}" text-anchor="middle">${o.prvekTxt}</text>`+
+    `<text x="${x0+5}" y="${y0+H+22}" font-size="11" fill="${C.t}">CF200 ${F.n(i.ti,0)} mm</text>`;
+  return `<svg class="sch" viewBox="0 0 560 ${y0+H+84}" style="width:100%;max-width:560px;height:auto;display:block" font-family="IBM Plex Sans, Arial, sans-serif" role="img" aria-label="schéma konzoly">${g}</svg>`;
+}
+POSUDKY.push({
+  id:"ds-atrium-konzola", kategorie:"drevostavby", vyrobceStavby:"Atrium", skupina:"Atrium – konzoly a trny na fasádě",
+  nazev:"Konzoly K3, K4 a trny OT3 – do sloupu / do prahu (2. generace)",
+  titulek:"KONZOLY K3, K4 A TRNY OT3 NA FASÁDĚ – ATRIUM – EN 1995-1-1, 2. GENERACE",
+  popis:"Ocelová konzola nebo trn z plechu tl. 6 mm kotvený přes izolační podložku COMPACFOAM CF200 tl. 10 mm vruty Hašpl DIN 571 Ø8 × 140 s podložkou do sloupku 100/140 nebo do horního prahu. Svislá síla na rameni e vyvolá v horních vrutech tah (tlak přenáší podložka u paty desky) – vruty se posuzují na kombinaci smyku a tahu (11.3.6).",
+  vstupy:[
+    {skupina:"Prvek a napojení", polozky:[
+      {k:"prvek", sym:"prvek", unit:"", def:"K3", opts:Object.keys(KZ_TYP), label:"K3 (3 řady vrutů), K4 (5 řad), OT3 (trn se svorníkem M16)"},
+      {k:"nap", sym:"napojení", unit:"", def:KZ_NAP[0], opts:KZ_NAP, label:"do sloupku 100/140 (síla podél vláken) nebo do horního prahu (síla kolmo k vláknům)"},
+      {k:"mat", sym:"dřevo", unit:"", def:"podle výkresu", opts:["podle výkresu","C24","GL24h","GL28c"], label:"podle výkresu: sloupek C24, práh 140/220 C24, u K4 práh 220/280 GL28c"},
+      {k:"hP", sym:"h<sub>prahu</sub>", unit:"mm", def:0, step:10, label:"výška prahu pro štípání; 0 = podle výkresu (220, u K4 280)"},
+    ]},
+    {skupina:"Zatížení", polozky:[
+      {k:"VEd", sym:"V<sub>Ed</sub>", unit:"kN", def:9.3, step:0.1, label:"návrhová svislá síla na konzolu / trn (OT3 podle výkresu MSÚ 9,3 kN)"},
+      {k:"e", sym:"e", unit:"mm", def:0, step:5, label:"rameno síly od líce dřeva; 0 = podle výkresu (K3/K4 166 = podložka 10 + osa trámu 156, OT3 171 = 10 + 6 + 155)"},
+      {k:"model", sym:"rozdělení tahu", unit:"", def:KZ_MODEL[0], opts:KZ_MODEL, label:"pružný model: deska se pootočí, tlak přenáší podložka CF200, tah vruty úměrně jejich protažení; Excel: lineárně k patě desky"},
+    ]},
+    {skupina:"Vruty a podložka", polozky:[
+      {k:"d", sym:"d", unit:"mm", def:8, step:1, label:"vrut Hašpl DIN 571 (šestihranná hlava, s podložkou DIN 125)"},
+      {k:"L", sym:"L", unit:"mm", def:140, step:10, label:"délka vrutu; závit b ≈ 0,6 L"},
+      {k:"fu", sym:"f<sub>u,k</sub>", unit:"MPa", def:450, step:10, label:"pevnost oceli vrutu (Hašpl DIN 571, nekalená)"},
+      {k:"td", sym:"t<sub>d</sub>", unit:"mm", def:6, step:1, label:"tloušťka plechu konzoly"},
+      {k:"tw", sym:"t<sub>podl</sub>", unit:"mm", def:1.6, step:0.1, label:"tloušťka podložky pod hlavou"},
+      {k:"ti", sym:"t<sub>CF</sub>", unit:"mm", def:10, step:1, label:"tloušťka izolační podložky COMPACFOAM CF200"},
+      {k:"Ecf", sym:"E<sub>CF</sub>", unit:"MPa", def:74, step:1, label:"modul pružnosti v tlaku CF200 (výrobce, technický list)"},
+      {k:"fcf", sym:"f<sub>c,CF</sub>", unit:"MPa", def:3.5, step:0.1, label:"pevnost v tlaku CF200 při 10 % stlačení (EN 826, výrobce); použita i jako otlačení mezivrstvy"},
+      {k:"gcf", sym:"γ<sub>CF</sub>", unit:"", def:1.3, step:0.05, label:"dílčí součinitel podložky (předpoklad – výrobce návrhovou hodnotu neuvádí)"},
+    ]},
+    {skupina:"Součinitele", polozky:[
+      {k:"tp", sym:"použití", unit:"", def:"1", opts:["1","2"], label:"třída použití dřeva ve stěně"},
+      {k:"ztz", sym:"trvání", unit:"", def:"střednědobé", opts:Object.keys(KMOD_TAB["1"]), label:"třída trvání zatížení (sníh na přístřešku = střednědobé)"},
+      {k:"gM", sym:"γ<sub>R</sub>", unit:"", def:1.3, step:0.05, label:"spoje (tab. 4.4)"},
+    ]},
+  ],
+  poznamky:[
+    "Zdroj: ČSN EN 1995-1-1:2026 – 11.2.3 a příloha F (F.4.3.1, mezivrstva nespojená s dřevem, tenká/tlustá deska s interpolací), tab. 11.7 otlačení (svorníky, f<sub>h,α</sub> s k<sub>90</sub>), 11.2.2 vytažení (tab. 11.2 (4)), 11.3.6 interakce (11.28) s exponentem p z tab. 11.12, tab. 11.14 osový modul K<sub>SLS,ax</sub>, 11.3.4 účinný počet, 11.6 štípání.",
+    "Vruty Hašpl DIN 571 jsou vruty se šestihrannou hlavou a hladkým dříkem (závit b ≈ 0,6 L). Hladký dřík zasahuje do dřeva ≥ 4d, proto se boční únosnost počítá jako u svorníku s d = 8 mm (otlačení 0,082 (1 − 0,01d) ρ<sub>k</sub>, M<sub>y,k</sub> = 0,3 f<sub>u,k</sub> d<sup>2,6</sup>). Předvrtání podle 11.3.10 (d pro dřík, 0,7d pro závit). Lanový efekt se nepočítá (vrut je současně tažen).",
+    "COMPACFOAM CF200 (technický list výrobce, baubook 2019 / esco 2025): pevnost v tlaku 3,5 MPa při 10 % stlačení (EN 826), 1,48 MPa při 2 %, dovolené dlouhodobé napětí 1,01 MPa (2 % dlouhodobé deformace), modul v tlaku 74 MPa. Smykovou pevnost ani návrhové hodnoty výrobce neuvádí – podložka se proto v příloze F uvažuje jako mezivrstva s otlačením f<sub>c,CF</sub> (prakticky jako mezera) a v tlaku se posuzuje σ ≤ f<sub>c,CF</sub>/γ<sub>CF</sub>.",
+    "Rozdělení tahu (pružný model): kotevní deska je tuhá a pootočí se kolem neutrální osy ve výšce x nad patou. Pod ní je podložka CF200 tlačena (tuhost E<sub>CF</sub>/t<sub>CF</sub> na mm²), nad ní jsou vruty taženy úměrně vzdálenosti (osová tuhost K<sub>SLS,ax</sub> v sérii s dříkem). x vychází z rovnováhy ΣT = C, pootočení z M = V<sub>Ed</sub> e. Měkká podložka posune tlak výš než k patě desky, proto je tah horních vrutů větší než při rozdělení lineárně k patě (Excel).",
+    "Neposuzuje se: ocelový plech a výztuha konzoly, svorník M16 trnu OT3, vrut Ø8 × 300 trámu T1 (v posudku se jím nepočítá) a vruty Ø6 trámu na konzole. Štípání prahu: síla dolů, h<sub>e</sub> od spodního líce k nejvyšší řadě; při h<sub>e</sub>/h ≥ 0,7 se zanedbá (11.6.1(3)).",
+  ],
+  vypocet(i0){
+    const i = odvod(i0); const r = {kontroly:[]}; const o = r.o = kzVypocet(i);
+    r.eta = Math.max(o.eta, o.etaCF);
+    if (o.drikVDreve < 4*i.d) r.kontroly.push(`Hladký dřík zasahuje do dřeva jen ${F.n(o.drikVDreve,0)} mm &lt; 4d – výpočet jako svorník je nepřesný.`);
+    if (!o.sloup && o.heh < 0.7) r.kontroly.push(`Štípání prahu: h<sub>e</sub>/h = ${F.n(o.heh,2)} &lt; 0,7 – ověřte podle 11.6.`);
+    r.ok = r.eta<=1+1e-9 && !r.kontroly.length;
+    r.souhrn = `${i.prvek} ${i.nap} (${o.prvekTxt}): V<sub>Rd</sub> = ${F.n(o.VRd,2)} kN (vruty ${F.n(o.VRdV,2)}, podložka ${F.n(o.VRdCF,2)}) · V<sub>Ed</sub> = ${F.n(i.VEd,2)} kN · využití ${F.n(r.eta*100,0)} %`;
+    return r;
+  },
+  sekce:[
+    {id:"hlav", nazev:"Hlavička", tisk:true, vysledek:true, html:G2SEC.hlavicka},
+    {id:"schema", nazev:"Schéma a rozdělení sil", tisk:true, html:({i,r})=>kzSvg(i,r)},
+    {id:"vst", nazev:"Vstupy", tisk:true, html:({i,r})=>{ const o=r.o; return F.tbl([
+      ["prvek",i.prvek,"",o.T.txt,1],["napojení",i.nap,"",`${o.prvekTxt}, síla ${o.sloup?"rovnoběžně s vlákny (α = 0°)":"kolmo k vláknům (α = 90°)"}`,1],
+      ["V<sub>Ed</sub>",F.n(i.VEd,2),"kN","návrhová svislá síla",1],["e",F.n(o.e,0),"mm","rameno od líce dřeva",1],
+      ["M<sub>Ed</sub>",F.n(o.MEd/1000,3),"kNm","V<sub>Ed</sub> e",0],
+      ["vruty",`${o.n} × Ø${F.n(i.d,0)} × ${F.n(i.L,0)}`,"",`Hašpl DIN 571 s podložkou, ${o.T.rows.length} řad × 2, řady ${o.T.rows.join(", ")} mm od horního okraje desky (výška ${o.T.H} mm)`,1],
+      ["t<sub>d</sub> / t<sub>CF</sub>",`${F.n(i.td,0)} / ${F.n(i.ti,0)}`,"mm","plech konzoly / podložka COMPACFOAM CF200",1],
+      [S.kmod,F.n(o.km,2),"",`třída použití ${i.tp}, ${i.ztz} zatížení (tab. 5.4)`,0],
+      ["ρ<sub>k</sub> / ρ<sub>mean</sub>",`${o.rho} / ${o.rhom}`,"kg/m³",o.mat,0]]); }},
+    {id:"bocni", nazev:"Boční únosnost vrutu přes podložku (příloha F)", tisk:true, vysledek:true, html:({i,r})=>{ const o=r.o, K=o.K;
+      return F.eq("t<sub>1</sub>","L − t<sub>d</sub> − t<sub>podl</sub> − t<sub>CF</sub>",`${F.v(i.L,0)} − ${F.v(i.td,0)} − ${F.v(i.tw,1)} − ${F.v(i.ti,0)}`,`${F.n(o.t1,1)} mm`)+
+        F.eq("f<sub>h,0,k</sub>","0,082 (1 − 0,01d) ρ<sub>k</sub>",`0,082 · (1 − 0,01 · ${F.v(i.d,0)}) · ${F.v(o.rho,0)}`,`${F.n(o.fh0,2)} MPa`)+
+        (o.alfa ? F.eq("f<sub>h,90,k</sub>","f<sub>h,0,k</sub> / k<sub>90</sub>, k<sub>90</sub> = 1,35 + 0,015d",`${F.v(o.fh0,2)} / ${F.v(o.k90,3)}`,`${F.n(o.fh1,2)} MPa`) : "")+
+        F.eq("M<sub>y,k</sub>","0,3 f<sub>u,k</sub> d<sup>2,6</sup>",`0,3 · ${F.v(i.fu,0)} · ${F.v(i.d,0)}<sup>2,6</sup>`,`${F.n(o.My,0)} Nmm`)+
+        F.eq("δ","f<sub>c,CF</sub> / (k<sub>mod</sub> f<sub>h,1,k</sub>)",`${F.v(i.fcf,2)} / (${F.v(o.km,2)} · ${F.v(o.fh1,2)})`,F.n(K.delta,3))+
+        `<div class="choice" style="margin-top:-2px">F.4.3.1 – mezivrstva nespojená s dřevem; t<sub>d</sub>/d = ${F.n(K.ratio,2)} → ${K.typ}</div>`+
+        F.tbl([["tenká deska",F.kN(K.tn.F),"kN",`mód (${K.tn.mode}), b<sub>1</sub> = ${F.n(K.tn.b1,1)}, b<sub>2</sub> = ${F.n(K.tn.b2,1)} mm`],
+               ["tlustá deska",F.kN(K.tk.F),"kN",`mód (${K.tk.mode}), b<sub>1</sub> = ${F.n(K.tk.b1,1)}, b<sub>2</sub> = ${F.n(K.tk.b2,1)} mm`],
+               ["F<sub>v,k</sub>",F.n(o.Fvk,2),"kN","interpolace / rozhodující"],["F<sub>v,Rd</sub>",`<b>${F.n(o.Fvd,2)}</b>`,"kN",`F<sub>v,k</sub>/γ<sub>R</sub> (k<sub>mod</sub> je ve vzorcích)`],
+               ["n<sub>ef</sub>",F.n(o.nef,2),"",o.sloup?`2 svislé řady po ${o.T.rows.length}, a<sub>1</sub> = ${F.n(o.a1,0)} mm, k<sub>ef</sub> = ${F.n(o.kef,3)} (tab. 11.10)`:"síla kolmo k vláknům → n<sub>ef</sub> = n"]]); }},
+    {id:"osova", nazev:"Osová únosnost vrutu (11.2.2)", tisk:true, html:({i,r})=>{ const o=r.o;
+      return F.eq("l<sub>w</sub>","min(b; t<sub>1</sub>) − d",`min(${F.v(o.b,0)}; ${F.v(o.t1,1)}) − ${F.v(i.d,0)}`,`${F.n(o.lw,0)} mm`)+
+        F.eq("f<sub>w,k</sub>",`8,2 k<sub>w</sub> d<sup>−0,33</sup> (ρ<sub>k</sub>/350)<sup>${F.n(G2.krhoVrut(90),1)}</sup>`,`8,2 · 1 · ${F.v(i.d,0)}<sup>−0,33</sup> · (${F.v(o.rho,0)}/350)<sup>${F.n(G2.krhoVrut(90),1)}</sup>`,`${F.n(o.fw,2)} MPa`)+
+        F.eq("F<sub>w,Rd</sub>","k<sub>mod</sub> π d l<sub>w</sub> f<sub>w,k</sub> / γ<sub>R</sub>",`${F.v(o.km,2)} · π · ${F.v(i.d,0)} · ${F.v(o.lw,0)} · ${F.v(o.fw,2)} / ${F.v(i.gM,2)}`,`${F.n(o.Fwd,2)} kN`)+
+        F.eq("F<sub>t,Rd</sub>","0,9 π d<sub>1</sub>²/4 f<sub>u,k</sub> / γ<sub>R</sub>, d<sub>1</sub> = 0,65d",`0,9 · π · ${F.v(o.d1,2)}²/4 · ${F.v(i.fu,0)} / ${F.v(i.gM,2)}`,`${F.n(o.Ftd,2)} kN`)+
+        `<div class="eq"><span>F<sub>ax,Rd</sub> = min = </span><span class="res">${F.n(o.FaxRd,2)} kN</span></div><div class="choice">Hlava s podložkou se opírá o ocelový plech – protažení hlavy se neposuzuje.</div>`; }},
+    {id:"tah", nazev:"Rozdělení tahu od excentricity", tisk:true, vysledek:true, html:({i,r})=>{ const o=r.o, pr=i.model===KZ_MODEL[0];
+      const rows = o.T.rows.map((rw,j)=>`<tr><td>${j+1}</td><td style="text-align:right">${rw}</td><td style="text-align:right">${o.ys[j]}</td><td style="text-align:right">${F.n(o.Tj[j],2)}</td></tr>`).join("");
+      return (pr ? F.eq("K<sub>SLS,ax</sub>","160 (ρ<sub>mean</sub>/420)<sup>0,85</sup> d<sup>0,9</sup> l<sub>w</sub><sup>0,6</sup>",`160 · (${F.v(o.rhom,0)}/420)<sup>0,85</sup> · ${F.v(i.d,0)}<sup>0,9</sup> · ${F.v(Math.min(o.lw,20*i.d),0)}<sup>0,6</sup>`,`${F.n(o.Kw,0)} N/mm`)+
+          F.eq("k<sub>ax</sub>","1/(1/K<sub>SLS,ax</sub> + l<sub>g</sub>/(E A<sub>dřík</sub>))",`1/(1/${F.v(o.Kw,0)} + 1/${F.v(o.Ks,0)})`,`${F.n(o.kax,0)} N/mm`)+
+          F.eq("k<sub>CF</sub>","E<sub>CF</sub>/t<sub>CF</sub>",`${F.v(i.Ecf,0)}/${F.v(i.ti,0)}`,`${F.n(o.kcf,2)} N/mm³`)+
+          F.eq("x","z rovnováhy 2 k<sub>ax</sub> Σ(y<sub>j</sub> − x) = k<sub>CF</sub> b x²/2",`${F.n(o.c,1)} mm`)+
+          F.eq("σ<sub>CF,max</sub>","k<sub>CF</sub> θ x",`M<sub>Ed</sub> = ${F.v(o.MEd/1000,3)} kNm`,`${F.n(o.sigma,2)} MPa`)
+        : `<p class="note-p">Deska se otáčí kolem paty, tah vrutu T<sub>j</sub> = M<sub>Ed</sub> y<sub>j</sub> / (2 Σ y<sub>j</sub>²), Σ y² = ${F.n(o.S2/2,0)} mm² (Excel).</p>`)+
+        `<table class="grid" style="margin-top:6px"><thead><tr><th>řada</th><th>od horního okraje [mm]</th><th>y nad patou [mm]</th><th>T na 1 vrut [kN]</th></tr></thead><tbody>${rows}</tbody></table>`; }},
+    {id:"posudek", nazev:"Posudek – kombinace smyku a tahu (11.28)", tisk:true, vysledek:true, html:({i,r})=>{ const o=r.o;
+      return F.eq("F<sub>v,Ed</sub>","V<sub>Ed</sub> / n<sub>ef</sub>",`${F.v(i.VEd,2)} / ${F.v(o.nef,2)}`,`${F.n(o.Fv1,2)} kN`)+
+        F.eq("F<sub>ax,Ed</sub>",`T řady ${o.jmax+1}`,`${F.n(o.Tmax,2)} kN`)+
+        F.eq("p","tab. 11.12 podle módu",`tenká (${o.K.tn.mode}) → ${F.n(o.pT,1)}, tlustá (${o.K.tk.mode}) → ${F.n(o.pK,1)}`,F.n(o.p,1))+
+        F.eq("(F<sub>ax,Ed</sub>/F<sub>ax,Rd</sub>)<sup>p</sup> + (F<sub>v,Ed</sub>/F<sub>v,Rd</sub>)<sup>p</sup>",`(${F.v(o.Tmax,2)}/${F.v(o.FaxRd,2)})<sup>${F.n(o.p,1)}</sup> + (${F.v(o.Fv1,2)}/${F.v(o.Fvd,2)})<sup>${F.n(o.p,1)}</sup>`,`${F.n(o.eta,3)}`)+
+        F.eq("σ<sub>CF</sub> / f<sub>c,CF,d</sub>",`${F.v(o.sigma,2)} / (${F.v(i.fcf,2)}/${F.v(i.gcf,2)})`,F.n(o.etaCF,3))+
+        `<div class="choice">Pro srovnání: dovolené dlouhodobé napětí CF200 1,01 MPa (2 % deformace) – vztahuje se k provoznímu zatížení.</div>`+
+        F.tbl([["V<sub>Rd,vruty</sub>",`<b>${F.n(o.VRdV,2)}</b>`,"kN","maximální síla podle (11.28)"],["V<sub>Rd,CF</sub>",`<b>${F.n(o.VRdCF,2)}</b>`,"kN","maximální síla podle tlaku v podložce"],
+          ["V<sub>Rd</sub>",`<b>${F.n(o.VRd,2)}</b>`,"kN","únosnost konzoly / trnu"]])+
+        (!o.sloup ? `<p class="note-p">Štípání prahu: h<sub>e</sub> = ${F.n(o.hP,0)} − ${o.T.off} − ${o.T.rows[0]} = ${F.n(o.he,0)} mm, h<sub>e</sub>/h = ${F.n(o.heh,2)} ${o.heh>=0.7?"≥ 0,7 → zanedbá se (11.6.1(3))":"&lt; 0,7 → nutno ověřit"}.</p>` : "")+
+        `<p style="margin:8px 0 0">Využití ${F.n(r.eta*100,0)} % ${F.pass(r.ok,"Vyhovuje","NEVYHOVUJE")}</p>`+
+        (r.kontroly.length?`<div class="choice" style="margin-top:6px">${r.kontroly.map(x=>"• "+x).join("<br>")}</div>`:""); }},
+  ],
+});
+
 /* ============ Atrium 2.NP – kotevní body K–N (Robert 3. 12.) a bod J (1.NP) ============
    Strop 2.NP je dřevěný: deska podlahy t_D (22 mm) na stropnici / výměně (min. 80–100/220). Dolní práh 2.NP 100 mm.
    K = krajní tahová kotva obvodové stěny (AKR205G na lati předstěny, HBS PLATE do stropu)
