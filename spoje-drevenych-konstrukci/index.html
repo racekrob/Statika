@@ -848,13 +848,14 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
   const RZ = R._R0 || R;
   const Z = {a1min:ceil5(RZ.a1), a2:ceil5(RZ.a2), a3t:ceil5(kr*R.a3t), a3c:ceil5(kr*R.a3c), a4t:ceil5(kr*R.a4t), a4c:ceil5(kr*R.a4c)};
   r.Z=Z;
-  r.konec = i.konec;
+  const kolmo = i.konec==="zatížený konec" && i.alfa >= 90 - 1e-6;   // síla ⊥ vláknům: konec není zatížen
+  r.konec = kolmo ? "nezatížený konec" : i.konec; r.konecKolmo = kolmo;
   // minimální vzdálenosti podle směru zatížení: síla míří k dolnímu okraji (zatížený a4,t pro α > 0), konec dle volby polohy
-  const zat = i.alfa>0, kt = i.konec==="zatížený konec";
+  const zat = i.alfa>0, kt = r.konec==="zatížený konec";
   r.limity = {
     a1:[Z.a1min, "rozteč v řadě a<sub>1</sub> (tab. 11.16)"],
     a2:[Z.a2, "rozteč řad a<sub>2</sub>"],
-    ...(i.konec!=="průběžný prvek" ? {a3:[kt?Z.a3t:Z.a3c, kt?"zatížený konec a<sub>3,t</sub>":"nezatížený konec a<sub>3,c</sub>"]} : {}),
+    ...(i.konec!=="průběžný prvek" ? {a3:[kt?Z.a3t:Z.a3c, kt?"zatížený konec a<sub>3,t</sub>":kolmo?"nezatížený konec a<sub>3,c</sub> (α = 90°: síla nemá složku ke konci)":"nezatížený konec a<sub>3,c</sub>"]} : {}),
     a4h:[Z.a4c, "nezatížený okraj a<sub>4,c</sub>"],
     a4d:[zat?Z.a4t:Z.a4c, zat?"zatížený okraj a<sub>4,t</sub> (síla míří k němu)":"nezatížený okraj a<sub>4,c</sub>"],
   };
@@ -872,7 +873,7 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
   let fitDD = null, hRows = hIn;
   if (r.dd){
     const g = ((Number(i.gama)||0)%180+180)%180, rot = g>1e-6, h2in = i.h2>0 ? i.h2 : hIn;
-    r.a3x = i.konec==="nezatížený konec" ? Z.a3c : Z.a3t;
+    r.a3x = r.konec==="nezatížený konec" ? Z.a3c : Z.a3t;
     r.lp = (!rot && i.lp>0) ? i.lp : 0;
     if (!rot) hRows = Math.min(hIn, h2in);
     const sg=Math.abs(Math.sin(G2.rad(g))), cg=Math.abs(Math.cos(G2.rad(g))), a42=((r.alfa2||0)>0?Z.a4t:Z.a4c)+Z.a4c;
