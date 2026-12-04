@@ -965,11 +965,23 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
   // deska: b_p podél vláken, h_p kolmo k vláknům; 0 = navrhne program, jinak vystředěno na skupinu
   const bpMin = r.Lgrp + 2*r.e12, hpMin = r.Hgrp + 2*r.e12;
   r.bpZad = i.bp>0; r.hpZad = i.hp>0;
-  const bp = r.bpZad ? i.bp : bpMin, hp = r.hpZad ? i.hp : hpMin;
-  const cxg = r.x0 + r.Lgrp/2, cyg = r.y0 + r.Hgrp/2;
-  r.plate = {x1:cxg-bp/2, x2:cxg+bp/2, y1:cyg-hp/2, y2:cyg+hp/2, L:bp, H:hp, bpMin, hpMin};
-  r.e1 = (bp-r.Lgrp)/2; r.e2 = (hp-r.Hgrp)/2;
-  if (!r.dd && r.bpZad && bp < bpMin-1e-9) r.geomChyby.push(`Šířka desky b<sub>p</sub> = ${F.n(bp,0)} mm &lt; ${F.n(bpMin,0)} mm: okraj e<sub>1</sub> = ${F.n(r.e1,0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm.`);
+  const hp = r.hpZad ? i.hp : hpMin;
+  /* vodorovná poloha skupiny na desce: b_p1 od levého (bližšího ke konci) okraje desky k první řadě, b_p2 od poslední řady k pravému okraji; 0 = vystředěno */
+  const z1 = i.bp1>0, z2 = i.bp2>0;
+  let bp1, bp2;
+  if (z1 && z2){ bp1 = i.bp1; bp2 = i.bp2;
+    if (r.bpZad && Math.abs(i.bp - (bp1+r.Lgrp+bp2)) > 0.5) r.kontroly = (r.kontroly||[]).concat([`Zadané b<sub>p</sub> = ${F.n(i.bp,0)} mm neodpovídá b<sub>p1</sub> + skupina + b<sub>p2</sub> = ${F.n(bp1+r.Lgrp+bp2,0)} mm – použito b<sub>p1</sub> a b<sub>p2</sub>.`]); }
+  else if (z1){ bp1 = i.bp1; bp2 = r.bpZad ? i.bp - r.Lgrp - bp1 : r.e12; }
+  else if (z2){ bp2 = i.bp2; bp1 = r.bpZad ? i.bp - r.Lgrp - bp2 : r.e12; }
+  else { const b0 = r.bpZad ? i.bp : bpMin; bp1 = bp2 = (b0 - r.Lgrp)/2; }
+  const bp = bp1 + r.Lgrp + bp2;
+  r.bpZad = r.bpZad || z1 || z2; r.bpExc = z1 || z2;
+  const cyg = r.y0 + r.Hgrp/2;
+  r.plate = {x1:r.x0-bp1, x2:r.x0+r.Lgrp+bp2, y1:cyg-hp/2, y2:cyg+hp/2, L:bp, H:hp, bpMin, hpMin, bp1, bp2};
+  r.e1 = Math.min(bp1, bp2); r.e2 = (hp-r.Hgrp)/2;
+  if (!r.dd && r.bpExc && r.e1 < r.e12-1e-9) r.geomChyby.push(`Okraj desky ve směru vláken e<sub>1</sub> = min(b<sub>p1</sub>; b<sub>p2</sub>) = ${F.n(r.e1,0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm.`);
+  if (!r.dd && r.plate.x1 < -1e-9 && r.konec!=="průběžný prvek") r.geomChyby.push(`Deska přesahuje konec dřevěného prvku o ${F.n(-r.plate.x1,0)} mm (b<sub>p1</sub> &gt; a<sub>3</sub>).`);
+  if (!r.dd && r.bpZad && !r.bpExc && bp < bpMin-1e-9) r.geomChyby.push(`Šířka desky b<sub>p</sub> = ${F.n(bp,0)} mm &lt; ${F.n(bpMin,0)} mm: okraj e<sub>1</sub> = ${F.n(r.e1,0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm.`);
   if (!r.dd && r.hpZad && hp < hpMin-1e-9) r.geomChyby.push(`Výška desky h<sub>p</sub> = ${F.n(hp,0)} mm &lt; ${F.n(hpMin,0)} mm: okraj e<sub>2</sub> = ${F.n(r.e2,0)} mm &lt; 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm.`);
   if (r.geomChyby.length){ r.ok=false; r.kontroly = (r.kontroly||[]).concat(r.geomChyby); }
   r.kontroly = r.kontroly||[];
@@ -1135,7 +1147,9 @@ function g2Vykres(i, r, typ){
   if (end) s += dimH(0, r.x0, yD1, `a<tspan baseline-shift="sub" font-size="${fs*0.7}">${r.konec==="zatížený konec"?"3,t":"3,c"}</tspan> = ${F.n(r.a3,0)}`, h, "a3", r.a3, r.nRada>1 && (r.a3<fs*5 || r.a1v*(r.nRada-1)<fs*(r.nRada>2?9:5)));
   if (r.nRada>1) s += dimH(r.x0, r.x0+r.Lgrp, yD1, r.nRada>2?`${r.nRada-1} × ${F.n(r.a1v,0)} = ${F.n(r.Lgrp,0)}`:`a<tspan baseline-shift="sub" font-size="${fs*0.7}">1</tspan> = ${F.n(r.a1v,0)}`, h, "a1", r.a1v);
   // deska – délka (nahoře)
-  s += dimH(P.x1, P.x2, -fs*2.8, `b<tspan baseline-shift="sub" font-size="${fs*0.7}">p</tspan> = ${F.n(P.L,0)}`, P.y1, "bp", P.L);
+  s += dimH(P.x1, P.x2, -fs*4.4, `b<tspan baseline-shift="sub" font-size="${fs*0.7}">p</tspan> = ${F.n(P.L,0)}`, P.y1, "bp", P.L);
+  s += dimH(P.x1, r.x0, -fs*2.2, `b<tspan baseline-shift="sub" font-size="${fs*0.7}">p1</tspan> = ${F.n(P.bp1,0)}`, P.y1, "bp1", P.bp1)
+     + dimH(r.x0+r.Lgrp, P.x2, -fs*2.2, `b<tspan baseline-shift="sub" font-size="${fs*0.7}">p2</tspan> = ${F.n(P.bp2,0)}`, P.y1, "bp2", P.bp2);
   // kóty svislé (vpravo za zlomem)
   const xV = xe + fs*1.8, xV2 = xe + fs*4;
   s += dimV(0, r.y0, xV, `${F.n(r.y0,0)}`, xe, "a4h", r.y0);
@@ -1259,6 +1273,7 @@ G2SEC.rozmisteni = ({i,r})=>{
     ["h<sub>d</sub>",F.n(r.h,0),"mm",`výška dřevěného průřezu (potřeba ${F.n(r.hReq,0)} mm)${r.hUpr?` <b>– zvětšeno ze zadaných ${F.n(i.h,0)} mm</b>`:""}`],
     ["b<sub>d</sub>",F.n(r.b,0),"mm",`šířka dřevěného průřezu (min. ${F.n(r.bMin,0)} mm)${r.bUpr?` <b>– zvětšeno</b>`:""}`],
     ["b<sub>p</sub>",F.n(r.plate.L,0),"mm",`šířka ocelové desky podél vláken${r.bpZad?" (zadáno)":" (navrženo)"}, min. ${F.n(r.plate.bpMin,0)} mm, e<sub>1</sub> = ${F.n(r.e1,0)} mm`],
+    ["b<sub>p1</sub> / b<sub>p2</sub>",`${F.n(r.plate.bp1,0)} / ${F.n(r.plate.bp2,0)}`,"mm",`poloha skupiny na desce od levého / pravého okraje${r.bpExc?" (zadáno – excentricky)":" (vystředěno)"}`],
     ["h<sub>p</sub>",F.n(r.plate.H,0),"mm",`výška ocelové desky${r.hpZad?" (zadáno)":" (navrženo)"}, min. ${F.n(r.plate.hpMin,0)} mm, e<sub>2</sub> = ${F.n(r.e2,0)} mm`],
     ["t<sub>d</sub>",F.n(i.td,0),"mm",`tloušťka desky; min. okraje e<sub>1</sub>, e<sub>2</sub> ≥ 1,2 d<sub>0</sub> = ${F.n(r.e12,0)} mm, d<sub>0</sub> = ${F.n(r.d0,0)} mm (EN 1993-1-8, předpoklad)`]]),
   ])+(r.rozsireno?`<p class="note-p" style="color:#a3221b">Do zadané výšky prvku se potřebný počet nevešel, proto je výška prvku zvětšena.</p>`:"")
@@ -1272,6 +1287,8 @@ const G2ROZM = {
     {k:"h", sym:"h<sub>d</sub>", unit:"mm", def:hDef, step:10, label:"výška dřevěného průřezu (kolmo k vláknům, v rovině desky); při automatickém návrhu se případně zvětší"},
     ...(sB?[{k:"b", sym:"b<sub>d</sub>", unit:"mm", def:bDef, step:10, label:"šířka dřevěného průřezu kolmo k desce"}]:[]),
     {k:"bp", sym:"b<sub>p</sub>", unit:"mm", def:0, step:5, label:"šířka ocelové desky podél vláken; 0 = navrhne program"},
+    {k:"bp1", sym:"b<sub>p1</sub>", unit:"mm", def:0, step:5, label:"vzdálenost první řady (u konce prvku) od levého okraje desky; 0 = skupina vystředěná na desce"},
+    {k:"bp2", sym:"b<sub>p2</sub>", unit:"mm", def:0, step:5, label:"vzdálenost poslední řady od pravého okraje desky; 0 = dopočte se z b<sub>p</sub> nebo vystředí"},
     {k:"hp", sym:"h<sub>p</sub>", unit:"mm", def:0, step:5, label:"výška ocelové desky kolmo k vláknům; 0 = navrhne program"},
     {k:"konec", sym:"poloha", unit:"", def:"zatížený konec", opts:["zatížený konec","nezatížený konec","průběžný prvek"], label:"spoj u konce prvku nebo v průběžném prvku"},
     {k:"a3", sym:"a<sub>3</sub>", unit:"mm", def:0, step:5, label:"vzdálenost od konce prvku; 0 = minimum"},
@@ -2183,7 +2200,7 @@ const G2DD = {
   ],
   metoda:{k:"metoda", sym:"metoda", unit:"", def:"podrobná (11.14)", opts:["podrobná (11.14)","zjednodušená (11.16)"], label:"výpočet F<sub>D,k</sub> – podrobná: všechny způsoby porušení; zjednodušená: mód (f) s redukcí podle hloubek vniku (tab. 11.4)"},
   rozm:(hDef)=>{ const g=G2ROZM.vstupy(hDef,0,false);
-    g.polozky = g.polozky.filter(p=>!["bp","hp"].includes(p.k)).map(p=>p.k==="h"?{...p, sym:"h<sub>1</sub>", label:"výška prvku 1 (kolmo k vláknům, v rovině spoje); při automatickém návrhu se případně zvětší"}:p);
+    g.polozky = g.polozky.filter(p=>!["bp","bp1","bp2","hp"].includes(p.k)).map(p=>p.k==="h"?{...p, sym:"h<sub>1</sub>", label:"výška prvku 1 (kolmo k vláknům, v rovině spoje); při automatickém návrhu se případně zvětší"}:p);
     g.polozky.splice(2,0,{k:"h2", sym:"h<sub>2</sub>", unit:"mm", def:0, step:10, label:"výška prvku 2; 0 = stejná jako prvek 1"},
       {k:"a42", sym:"a<sub>4,t,2</sub>", unit:"mm", def:0, step:5, label:"jen prvky pod úhlem (γ ≠ 0, např. sloup × trám): vzdálenost nejbližší řady od zatíženého okraje prvku 2 kolmo k jeho vláknům; 0 = prvek 2 vystředěn na skupinu. Rozhoduje o štípání prvku 2 (11.6, h<sub>e</sub>)"},
       {k:"lp", sym:"l<sub>p</sub>", unit:"mm", def:0, step:10, label:"délka překrytí prvků při γ = 0 (přeplátování, příložka); 0 = navrhne program. Pod úhlem je překryv dán výškami h<sub>1</sub>, h<sub>2</sub> a úhlem γ"});
@@ -4837,7 +4854,7 @@ const PORADI_OD = {
   geom:["td","s","ti","t1","h","b"],
   mat:["mat","rho","np","mezi","rhoi","spoj","tp","ztz","gM"],
   spoj:["navrh","rady","nRada","a1","red"],
-  kontrola:["bp","hp","konec","a3","a4h","a4d","a2"],
+  kontrola:["bp","bp1","bp2","hp","konec","a3","a4h","a4d","a2"],
 };
 [["g2-vrut-ocel-drevo-1s","Spojovací prostředek – vrut"],["g2-hrebik-ocel-drevo-1s","Spojovací prostředek – hřebík"],
  ["g2-svornik-ocel-drevo-1s","Spojovací prostředek"],["g2-svornik-vnitrni-deska","Spojovací prostředek – svorník"],
