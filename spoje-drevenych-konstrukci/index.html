@@ -4789,7 +4789,7 @@ const KATEGORIE=[
   {id:"drevostavby", nazev:"Montované dřevostavby"},
 ];
 /* Montované dřevostavby: volba výrobce (Robert 1. 12.) */
-const DS_VYROBCI = ["Atrium","CELET","Martinice Group"];
+const DS_VYROBCI = ["Atrium","CELET","Pila Martinice"];
 const katTypu=p=>p.kategorie||"prostredky";
 function initTypes(){
   const ks=$("kat");
@@ -7187,7 +7187,7 @@ function sloupSvg(i, r){
   s += `<line x1="${xd}" y1="${yT}" x2="${xd}" y2="${yB}" stroke="${C.dim}"/><text x="${xd+6}" y="${(yT+yB)/2}" font-size="${fs}" fill="${C.dim}">L = ${F.n(i.L,0)}</text>`+
     `<text x="${x0-36}" y="${y0+hH/2+4}" font-size="${fs-1}" fill="${C.t}" text-anchor="end">horní práh h = ${F.n(i.hH,0)}</text>`+
     `<text x="${x0-36}" y="${yB+hD/2+4}" font-size="${fs-1}" fill="${C.t}" text-anchor="end">dolní práh h = ${F.n(i.hD,0)}</text>`+
-    `<text x="${x0-8}" y="${(yT+yB)/2}" font-size="${fs-1}" fill="${C.t}" text-anchor="end">sloup ${F.n(i.hS,0)}/${F.n(i.bS,0)} ${i.mat}</text>`+
+    `<text x="${x0-8}" y="${(yT+yB)/2}" font-size="${fs-1}" fill="${C.t}" text-anchor="end">sloup h × b = ${F.n(i.hS,0)} × ${F.n(i.bS,0)} ${i.mat}</text>`+
     `<text x="${x0+w/2}" y="${yB+hD+26}" font-size="${fs-1}" fill="${C.t}" text-anchor="middle">řez kolmo ke stěně (rozměr sloupu ${F.n(i.hS,0)} mm = tloušťka rámu)</text>`;
   return `<svg class="sch" viewBox="0 0 560 ${yB+hD+40}" style="width:100%;max-width:560px;height:auto;display:block" font-family="IBM Plex Sans, Arial, sans-serif" role="img" aria-label="schéma sloupu">${s}</svg>`;
 }
@@ -7298,6 +7298,45 @@ POSUDKY.push({
       <table class="grid"><thead><tr><th>h/b</th><th>třída</th><th>tlak e</th><th>horní práh uprostřed</th><th>horní práh na kraji</th><th>dolní práh uprostřed</th><th>dolní práh na kraji</th></tr></thead><tbody>${rows}</tbody></table>`; }},
   ],
 });
+
+/* ============ Pila Martinice – sloupy stěn (Robert 4. 12.), odvozeno z posudku Atrium ============ */
+const SLM_SORT = (()=>{ const L=[], a=(b,h,mat,sam)=>L.push({k:`${b}/${h} ${mat}${sam?" – samostatný sloup":` – stěna ${h}`}`, b, h, mat, sam:!!sam});
+  [60,80,120,200].forEach(b=>a(b,100,"C24")); [240,280,320,360,400].forEach(b=>a(b,100,"GL24h"));
+  [60,80].forEach(b=>a(b,140,"C24")); [140,240,280,320,360,400].forEach(b=>a(b,140,"GL24h"));
+  [60,100].forEach(b=>a(b,200,"C24")); a(140,200,"GL24h");
+  a(140,140,"GL24h",1); a(160,140,"GL24h",1); a(240,140,"GL24h",1);
+  L.push({k:"vlastní rozměr"}); return L; })();
+function slmSync(i, s){
+  if (typeof document==="undefined") return;
+  [["hS",s&&s.h],["bS",s&&s.b],["mat",s&&s.mat],["vyzt",s&&(s.sam?SL_VYZT[1]:SL_VYZT[0])]].forEach(([k,v])=>{ const e=document.getElementById("in_"+k); if(!e) return;
+    e.disabled = !!s; e.title = s ? "určeno sortimentem" : ""; if (s && v!==undefined){ e.value = v; if (typeof state!=="undefined" && state.vals) state.vals[k] = v; } });
+}
+(()=>{
+  const A = POSUDKY.find(p=>p.id==="ds-atrium-sloup");
+  const vst = A.vstupy.map(g=>({...g, polozky:g.polozky.map(p=>({...p}))}));
+  const gS = vst.find(g=>g.skupina==="Sloup");
+  gS.polozky.unshift({k:"sort", sym:"sortiment", unit:"", def:SLM_SORT[0].k, opts:SLM_SORT.map(s=>s.k), label:"sloup ze sortimentu Pily Martinice (b/h – b podél stěny, h = tloušťka rámu); samostatné sloupy bez opláštění (vybočení v obou směrech)"});
+  gS.polozky.find(p=>p.k==="hS").label = "rozměr sloupu kolmo ke stěně (tloušťka rámu 100 / 140 / 200)";
+  gS.polozky.find(p=>p.k==="hS").def = 100; gS.polozky.find(p=>p.k==="mat").def = "C24";
+  const t = vst.find(g=>g.skupina==="Součinitele"); t.polozky = t.polozky.map(p=>({...p, label:p.label.replace(/ \(Excel[^)]*\)/,"").replace(/ \(Excel: k<sub>mod<\/sub> = 0,7\)/,"")}));
+  const sek = A.sekce.filter(s=>s.id!=="tab").concat([{id:"tab", nazev:"Tabulka únosností sortimentu Pily Martinice", tisk:false, vysledek:false, html:({i})=>{
+    const rows = SLM_SORT.filter(s=>s.h).map(s=>{ const o = slVypocet({...i, hS:s.h, bS:s.b, mat:s.mat, vyzt:s.sam?SL_VYZT[1]:SL_VYZT[0]});
+      const v = [o.NRd, o.H.FS, o.H.FK, o.D.FS, o.D.FK];
+      return `<tr><td>${s.b}/${s.h}</td><td>${s.mat}</td><td>${s.sam?"samostatný":"stěna "+s.h}</td>${v.map(x=>`<td style="text-align:right">${F.n(x,1)}</td>`).join("")}</tr>`; }).join("");
+    return `<p class="note-p">2. generace s aktuálním nastavením (k<sub>mod</sub> = ${F.n(i.kmod,2)}, L = ${F.n(i.L,0)} mm, e = ${F.n(i.e,0)} mm, prahy ${F.n(i.hH,0)} / ${F.n(i.hD,0)} mm, k<sub>mat</sub> ${i.kmH} / ${i.kmD}). Průřez b/h: b podél stěny, h kolmo ke stěně. Samostatné sloupy bez opláštění – vybočení v obou směrech. Únosnosti v kN.</p>
+    <table class="grid"><thead><tr><th>b/h</th><th>třída</th><th>umístění</th><th>tlak e</th><th>horní práh uprostřed</th><th>horní práh na kraji</th><th>dolní práh uprostřed</th><th>dolní práh na kraji</th></tr></thead><tbody>${rows}</tbody></table>`; }}]);
+  POSUDKY.push({...A,
+    id:"ds-martinice-sloup", vyrobceStavby:"Pila Martinice", skupina:"Pila Martinice – sloupy stěn",
+    titulek:"SLOUP STĚNY – TLAK S EXCENTRICITOU A OTLAČENÍ HORNÍHO A DOLNÍHO PRAHU – PILA MARTINICE – EN 1995-1-1, 2. GENERACE",
+    popis:"Dřevěný sloup ve stěně dřevostavby Pila Martinice (délka 3,0 m) ze sortimentu firmy: vzpěrný tlak s excentricitou e = 20 mm (8.2.2.2, (8.39)/(8.40)) a otlačení horního a dolního prahu kolmo k vláknům (8.1.6). Samostatné sloupy 140/140, 140/160 a 140/240 GL24h bez opláštění. Prahy a délka převzaty z posudku Atrium.",
+    vstupy:vst,
+    poznamky:A.poznamky.slice(0,3).concat(["Sortiment Pily Martinice (Robert 4. 12. 2026): stěna 100 – 60, 80, 120, 200/100 C24 a 240–400/100 GL24h; stěna 140 – 60, 80/140 C24 a 140, 240–400/140 GL24h; stěna 200 – 60, 100/200 C24 a 140/200 GL24h; samostatné sloupy 140/140, 160/140, 240/140 GL24h. Řady 240–400 po 40 mm."]),
+    vypocet(i){ const s = SLM_SORT.find(x=>x.k===i.sort && x.h);
+      if (s){ i.hS = s.h; i.bS = s.b; i.mat = s.mat; i.vyzt = s.sam ? SL_VYZT[1] : SL_VYZT[0]; }
+      slmSync(i, s); const r = A.vypocet(i);
+      if (s) r.souhrn = r.souhrn.replace(/^sloup [^,]*/, `sloup ${s.b}/${s.h} ${s.mat}${s.sam?" (samostatný)":""}`); return r; },
+    sekce:sek});
+})();
 
 /* ============ Atrium 2.NP – kotevní body K–N (Robert 3. 12.) a bod J (1.NP) ============
    Strop 2.NP je dřevěný: deska podlahy t_D (22 mm) na stropnici / výměně (min. 80–100/220). Dolní práh 2.NP 100 mm.
