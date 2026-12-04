@@ -276843,7 +276843,7 @@ LINE
 100
 AcDbEntity
 8
-ocel
+TRUSS_OUTLINE
 100
 AcDbLine
 10
@@ -827517,7 +827517,7 @@ LINE
 100
 AcDbEntity
 8
-ocel
+TRUSS_OUTLINE
 100
 AcDbLine
 10
@@ -838275,7 +838275,7 @@ LINE
 100
 AcDbEntity
 8
-ocel
+TRUSS_OUTLINE
 100
 AcDbLine
 10
