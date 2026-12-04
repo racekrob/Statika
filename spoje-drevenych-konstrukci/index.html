@@ -7172,25 +7172,34 @@ function slVypocet(i){
 }
 
 function sloupSvg(i, r){
-  const o = r.o, sc = 0.09, Hh = i.L*sc, w = i.hS*1.1, hH = i.hH*0.9, hD = i.hD*0.9, x0 = 150, y0 = 30, fs = 12;
-  const C = {wood:"#f2e2bf", woodS:"#8a6a3a", dim:"#2e5a85", f:"#b3261e", t:"#1b232c"};
-  const yT = y0 + hH, yB = yT + Hh, ex = Math.max(i.e*1.1, 8);
-  let s = `<rect x="${x0-30}" y="${y0}" width="${w+60}" height="${hH}" fill="${C.wood}" stroke="${C.woodS}"/>`+
-    `<rect x="${x0}" y="${yT}" width="${w}" height="${Hh}" fill="${C.wood}" stroke="${C.woodS}"/>`+
-    `<rect x="${x0-30}" y="${yB}" width="${w+60}" height="${hD}" fill="${C.wood}" stroke="${C.woodS}"/>`+
-    `<line x1="${x0-50}" y1="${yB+hD}" x2="${x0+w+50}" y2="${yB+hD}" stroke="#555" stroke-width="2"/>`;
-  const xa = x0 + w/2 + ex;
-  s += `<line x1="${xa}" y1="${y0-28}" x2="${xa}" y2="${y0-4}" stroke="${C.f}" stroke-width="2.5"/><polygon points="${xa},${y0} ${xa-5},${y0-10} ${xa+5},${y0-10}" fill="${C.f}"/>`+
-    `<text x="${xa+8}" y="${y0-14}" font-size="${fs}" fill="${C.f}">N<tspan baseline-shift="sub" font-size="9">Ed</tspan> = ${F.n(i.NEk,1)} kN</text>`+
-    `<line x1="${x0+w/2}" y1="${y0-24}" x2="${x0+w/2}" y2="${yB+hD+10}" stroke="${C.dim}" stroke-width="0.8" stroke-dasharray="8 3 2 3"/>`+
-    `<text x="${x0+w/2+ex/2}" y="${y0-32}" font-size="${fs-1}" fill="${C.dim}" text-anchor="middle">e = ${F.n(i.e,0)}</text>`;
-  const xd = x0 + w + 48;
-  s += `<line x1="${xd}" y1="${yT}" x2="${xd}" y2="${yB}" stroke="${C.dim}"/><text x="${xd+6}" y="${(yT+yB)/2}" font-size="${fs}" fill="${C.dim}">L = ${F.n(i.L,0)}</text>`+
-    `<text x="${x0-36}" y="${y0+hH/2+4}" font-size="${fs-1}" fill="${C.t}" text-anchor="end">horní práh h = ${F.n(i.hH,0)}</text>`+
-    `<text x="${x0-36}" y="${yB+hD/2+4}" font-size="${fs-1}" fill="${C.t}" text-anchor="end">dolní práh h = ${F.n(i.hD,0)}</text>`+
-    `<text x="${x0-8}" y="${(yT+yB)/2}" font-size="${fs-1}" fill="${C.t}" text-anchor="end">sloup h × b = ${F.n(i.hS,0)} × ${F.n(i.bS,0)} ${i.mat}</text>`+
-    `<text x="${x0+w/2}" y="${yB+hD+26}" font-size="${fs-1}" fill="${C.t}" text-anchor="middle">řez kolmo ke stěně (rozměr sloupu ${F.n(i.hS,0)} mm = tloušťka rámu)</text>`;
-  return `<svg class="sch" viewBox="0 0 560 ${yB+hD+40}" style="width:100%;max-width:560px;height:auto;display:block" font-family="IBM Plex Sans, Arial, sans-serif" role="img" aria-label="schéma sloupu">${s}</svg>`;
+  const o = r.o, sc = 0.09, Hh = i.L*sc, k = 1.1, hH = i.hH*0.9, hD = i.hD*0.9, y0 = 46, fs = 12;
+  const C = {wood:"#f2e2bf", woodS:"#8a6a3a", dim:"#2e5a85", f:"#b3261e", t:"#1b232c", sp:"#c77d1a"};
+  const yT = y0 + hH, yB = yT + Hh, yZ = yB + hD;
+  const R = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.wood}" stroke="${C.woodS}"/>`;
+  const T = (x,y,t,a="middle",c=C.t) => `<text x="${x}" y="${y}" font-size="${fs-1}" fill="${c}" text-anchor="${a}">${t}</text>`;
+  const kota = (x1,x2,y,t) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${C.dim}"/><line x1="${x1}" y1="${y-4}" x2="${x1}" y2="${y+4}" stroke="${C.dim}"/><line x1="${x2}" y1="${y-4}" x2="${x2}" y2="${y+4}" stroke="${C.dim}"/>`+T((x1+x2)/2,y-4,t,"middle",C.dim);
+  /* 1) řez kolmo ke stěně: sloup i prahy mají šířku h (tloušťka rámu), síla s excentricitou e */
+  const w = i.hS*k, x0 = 150, ex = Math.max(i.e*k, 8), xa = x0 + w/2 + ex;
+  let s = R(x0,y0,w,hH) + R(x0,yT,w,Hh) + R(x0,yB,w,hD) + `<line x1="${x0-30}" y1="${yZ}" x2="${x0+w+30}" y2="${yZ}" stroke="#555" stroke-width="2"/>`+
+    `<line x1="${xa}" y1="${y0-26}" x2="${xa}" y2="${y0-4}" stroke="${C.f}" stroke-width="2.5"/><polygon points="${xa},${y0} ${xa-5},${y0-10} ${xa+5},${y0-10}" fill="${C.f}"/>`+
+    `<text x="${xa+8}" y="${y0-12}" font-size="${fs}" fill="${C.f}">N<tspan baseline-shift="sub" font-size="9">Ed</tspan></text>`+
+    `<line x1="${x0+w/2}" y1="${y0-30}" x2="${x0+w/2}" y2="${yZ}" stroke="${C.dim}" stroke-width="0.8" stroke-dasharray="8 3 2 3"/>`+
+    T(x0+w/2+ex/2, y0-32, `e = ${F.n(i.e,0)}`, "middle", C.dim)+
+    T(x0-8, y0+hH/2+4, `horní práh ${F.n(i.hH,0)}`, "end") + T(x0-8, yB+hD/2+4, `dolní práh ${F.n(i.hD,0)}`, "end")+
+    T(x0-8, (yT+yB)/2, `sloup ${i.mat}`, "end") + kota(x0, x0+w, yZ+20, `h = ${F.n(i.hS,0)}`)+
+    T(x0+w/2, yZ+44, "řez kolmo ke stěně") + T(x0+w/2, yZ+58, "h = tloušťka rámu");
+  const xd = x0 + w + 24;
+  s += `<line x1="${xd}" y1="${yT}" x2="${xd}" y2="${yB}" stroke="${C.dim}"/><line x1="${xd-4}" y1="${yT}" x2="${xd+4}" y2="${yT}" stroke="${C.dim}"/><line x1="${xd-4}" y1="${yB}" x2="${xd+4}" y2="${yB}" stroke="${C.dim}"/>`+T(xd+6,(yT+yB)/2,`L = ${F.n(i.L,0)}`,"start",C.dim);
+  /* 2) pohled podél stěny: sloup šířky b, prahy průběžné, roznos 45° do prahů */
+  const bw = i.bS*k, x1 = 470, lp = 120, xc = x1 + bw/2;
+  s += R(x1-lp,y0,bw+2*lp,hH) + R(x1,yT,bw,Hh) + R(x1-lp,yB,bw+2*lp,hD) + `<line x1="${x1-lp-10}" y1="${yZ}" x2="${x1+bw+lp+10}" y2="${yZ}" stroke="#555" stroke-width="2"/>`+
+    `<polyline points="${x1-hH},${y0} ${x1},${yT} ${x1+bw},${yT} ${x1+bw+hH},${y0}" fill="none" stroke="${C.sp}" stroke-dasharray="4 3"/>`+
+    `<polyline points="${x1-hD},${yZ} ${x1},${yB} ${x1+bw},${yB} ${x1+bw+hD},${yZ}" fill="none" stroke="${C.sp}" stroke-dasharray="4 3"/>`+
+    `<line x1="${xc}" y1="${y0-14}" x2="${xc}" y2="${y0-2}" stroke="${C.f}" stroke-width="2.5"/><polygon points="${xc},${y0} ${xc-5},${y0-8} ${xc+5},${y0-8}" fill="${C.f}"/>`+
+    kota(x1, x1+bw, yZ+20, `b = ${F.n(i.bS,0)}`)+
+    T(x1+bw+lp, y0-6, `l<tspan baseline-shift="sub" font-size="8">ef</tspan> = b + 2 h<tspan baseline-shift="sub" font-size="8">ef</tspan>`, "end", C.sp)+
+    T(xc, yZ+44, "pohled na líc stěny") + T(xc, yZ+58, "b = podél stěny, roznos 45° do prahů");
+  return `<svg class="sch" viewBox="0 0 720 ${yZ+66}" style="width:100%;max-width:720px;height:auto;display:block" font-family="IBM Plex Sans, Arial, sans-serif" role="img" aria-label="schéma sloupu">${s}</svg>`;
 }
 
 POSUDKY.push({
@@ -7301,11 +7310,12 @@ POSUDKY.push({
 });
 
 /* ============ Pila Martinice – sloupy stěn (Robert 4. 12.), odvozeno z posudku Atrium ============ */
-const SLM_SORT = (()=>{ const L=[], a=(b,h,mat,sam)=>L.push({k:`${b}/${h} ${mat}${sam?" – samostatný sloup":` – stěna ${h}`}`, b, h, mat, sam:!!sam});
-  [60,80,120,200].forEach(b=>a(b,100,"C24")); [240,280,320,360,400].forEach(b=>a(b,100,"GL24h"));
-  [60,80].forEach(b=>a(b,140,"C24")); [140,240,280,320,360,400].forEach(b=>a(b,140,"GL24h"));
+const SLM_SORT = (()=>{ const L=[], a=(b,h,mat,sam,n)=>{ n = n || `${b}/${h}`; L.push({k:`${n} ${mat}${sam?" – samostatný sloup":` – stěna ${h}`}`, n, b, h, mat, sam:!!sam}); };
+  /* n = označení podle Pily Martinice (C24 b/h, GL řady tloušťka/šířka); b podél stěny, h = tloušťka rámu */
+  [60,80,120,200].forEach(b=>a(b,100,"C24")); [240,280,320,360,400].forEach(b=>a(b,100,"GL24h",0,`100/${b}`));
+  [60,80].forEach(b=>a(b,140,"C24")); [140,160,240,280,320,360,400].forEach(b=>a(b,140,"GL24h",0,`140/${b}`));
   [60,100].forEach(b=>a(b,200,"C24")); a(140,200,"GL24h");
-  a(140,140,"GL24h",1); a(160,140,"GL24h",1); a(240,140,"GL24h",1);
+  a(140,140,"GL24h",1,"140/140"); a(160,140,"GL24h",1,"140/160"); a(240,140,"GL24h",1,"140/240");
   L.push({k:"vlastní rozměr"}); return L; })();
 function slmSync(i, s){
   if (typeof document==="undefined") return;
@@ -7324,7 +7334,7 @@ function slmSync(i, s){
   const sek = A.sekce.filter(s=>s.id!=="tab").concat([{id:"tab", nazev:"Tabulka únosností sortimentu Pily Martinice", tisk:false, vysledek:false, html:({i})=>{
     const rows = SLM_SORT.filter(s=>s.h).map(s=>{ const o = slVypocet({...i, hS:s.h, bS:s.b, mat:s.mat, vyzt:s.sam?SL_VYZT[1]:SL_VYZT[0]});
       const v = [o.NRd, o.H.FS, o.H.FK, o.D.FS, o.D.FK];
-      return `<tr><td>${s.b}/${s.h}</td><td>${s.mat}</td><td>${s.sam?"samostatný":"stěna "+s.h}</td>${v.map(x=>`<td style="text-align:right">${F.n(x,1)}</td>`).join("")}</tr>`; }).join("");
+      return `<tr><td>${s.n}</td><td>${s.mat}</td><td>${s.sam?"samostatný":"stěna "+s.h}</td>${v.map(x=>`<td style="text-align:right">${F.n(x,1)}</td>`).join("")}</tr>`; }).join("");
     return `<p class="note-p">2. generace s aktuálním nastavením (k<sub>mod</sub> = ${F.n(i.kmod,2)}, L = ${F.n(i.L,0)} mm, e = ${F.n(i.e,0)} mm, prahy ${F.n(i.hH,0)} / ${F.n(i.hD,0)} mm, k<sub>mat</sub> ${i.kmH} / ${i.kmD}). Průřez b/h: b podél stěny, h kolmo ke stěně. Samostatné sloupy bez opláštění – vybočení v obou směrech. Únosnosti v kN.</p>
     <table class="grid"><thead><tr><th>b/h</th><th>třída</th><th>umístění</th><th>tlak e</th><th>horní práh uprostřed</th><th>horní práh na kraji</th><th>dolní práh uprostřed</th><th>dolní práh na kraji</th></tr></thead><tbody>${rows}</tbody></table>`; }}]);
   POSUDKY.push({...A,
@@ -7332,11 +7342,11 @@ function slmSync(i, s){
     titulek:"SLOUP STĚNY – TLAK S EXCENTRICITOU A OTLAČENÍ HORNÍHO A DOLNÍHO PRAHU – PILA MARTINICE – EN 1995-1-1, 2. GENERACE",
     popis:"Dřevěný sloup ve stěně dřevostavby Pila Martinice (délka 3,0 m) ze sortimentu firmy: vzpěrný tlak s excentricitou e = 20 mm (8.2.2.2, (8.39)/(8.40)) a otlačení horního a dolního prahu kolmo k vláknům (8.1.6). Samostatné sloupy 140/140, 140/160 a 140/240 GL24h bez opláštění. Horní práh 80 mm, dolní práh a délka převzaty z posudku Atrium.",
     vstupy:vst,
-    poznamky:A.poznamky.slice(0,3).concat(["Sortiment Pily Martinice (Robert 4. 12. 2026): stěna 100 – 60, 80, 120, 200/100 C24 a 240–400/100 GL24h; stěna 140 – 60, 80/140 C24 a 140, 240–400/140 GL24h; stěna 200 – 60, 100/200 C24 a 140/200 GL24h; samostatné sloupy 140/140, 160/140, 240/140 GL24h. Řady 240–400 po 40 mm. Základní horní práh výšky 80 mm (Robert 4. 12.)."]),
+    poznamky:A.poznamky.slice(0,3).concat(["Sortiment Pily Martinice (Robert 4. 12. 2026): stěna 100 – 60, 80, 120, 200/100 C24 a 100/240–400 GL24h; stěna 140 – 60, 80/140 C24 a 140/140, 140/160, 140/240–400 GL24h; stěna 200 – 60, 100/200 C24 a 140/200 GL24h; samostatné sloupy 140/140, 140/160, 140/240 GL24h (označení GL řad: tloušťka/šířka). Řady 240–400 po 40 mm. Základní horní práh výšky 80 mm (Robert 4. 12.)."]),
     vypocet(i){ const s = SLM_SORT.find(x=>x.k===i.sort && x.h);
       if (s){ i.hS = s.h; i.bS = s.b; i.mat = s.mat; i.vyzt = s.sam ? SL_VYZT[1] : SL_VYZT[0]; }
       slmSync(i, s); const r = A.vypocet(i);
-      if (s) r.souhrn = r.souhrn.replace(/^sloup [^,]*/, `sloup ${s.b}/${s.h} ${s.mat}${s.sam?" (samostatný)":""}`); return r; },
+      if (s) r.souhrn = r.souhrn.replace(/^sloup [^,]*/, `sloup ${s.n} ${s.mat} (b = ${s.b}, h = ${s.h})${s.sam?" (samostatný)":""}`); return r; },
     sekce:sek});
 })();
 
@@ -7366,16 +7376,16 @@ function slStavbaSek(list, popisRozm){ return {id:"stavba", nazev:"Únosnosti sl
         td(T, hl(T)) + td(o.H.FS, o.H.FS===mS && T!==mS) + td(o.H.FK, o.H.FK===mK && T!==mK) + td(o.D.FS, o.D.FS===mS && T!==mS && o.H.FS!==mS) + td(o.D.FK, o.D.FK===mK && T!==mK && o.H.FK!==mK) + `</tr>`; }).join(""); }).join("");
   return (vyb.length ? `<table class="grid" style="font-size:12px"><thead>
       <tr><th rowspan="3">Konstrukce</th><th colspan="2">Typ sloupu</th><th colspan="5">Návrhová hodnota únosnosti v kN</th></tr>
-      <tr><th rowspan="2">Průřez<br>${popisRozm}</th><th rowspan="2">Materiál</th><th rowspan="2">Tlak<br>s excentricitou<br>e = ${F.n(i.e,0)} mm</th><th colspan="2">Otlačení horního prahu<br>výšky ${F.n(i.hH,0)} mm</th><th colspan="2">Otlačení dolního prahu<br>výšky ${F.n(i.hD,0)} mm</th></tr>
+      <tr><th rowspan="2">Průřez${popisRozm==="h/b"?"<br>h/b":""}</th><th rowspan="2">Materiál</th><th rowspan="2">Tlak<br>s excentricitou<br>e = ${F.n(i.e,0)} mm</th><th colspan="2">Otlačení horního prahu<br>výšky ${F.n(i.hH,0)} mm</th><th colspan="2">Otlačení dolního prahu<br>výšky ${F.n(i.hD,0)} mm</th></tr>
       <tr><th>Uprostřed</th><th>Na kraji</th><th>Uprostřed</th><th>Na kraji</th></tr></thead><tbody>${rows}</tbody></table>`
       : `<p class="note-p" style="color:var(--accent)">Vyberte sloupy použité na stavbě v levém panelu (Sloupy stavby – tabulka A4).</p>`)+
-    `<p class="note-p" style="margin-top:6px">Návrhové únosnosti podle ČSN EN 1995-1-1:2026: sloup dl. L = ${F.n(i.L,0)} mm, tlak s excentricitou (8.2.2.2), otlačení prahů ${i.matP} (8.1.6, k<sub>mat</sub> ${i.kmH} / ${i.kmD}), k<sub>mod</sub> = ${F.n(i.kmod,2)}, třída použití ${i.tp}. Podbarvena rozhodující hodnota pro sloup uprostřed prahu a pro sloup na kraji prahu. ${popisRozm.includes("b/h")?"Průřez b/h: b podél stěny, h kolmo ke stěně":"Průřez h/b: h kolmo ke stěně, b podél stěny"}${list.some(s=>s.sam)?"; samostatně stojící sloupy bez opláštění":""}.</p>`; }}; }
+    `<p class="note-p" style="margin-top:6px">Návrhové únosnosti podle ČSN EN 1995-1-1:2026: sloup dl. L = ${F.n(i.L,0)} mm, tlak s excentricitou (8.2.2.2), otlačení prahů ${i.matP} (8.1.6, k<sub>mat</sub> ${i.kmH} / ${i.kmD}), k<sub>mod</sub> = ${F.n(i.kmod,2)}, třída použití ${i.tp}. Podbarvena rozhodující hodnota pro sloup uprostřed prahu a pro sloup na kraji prahu. ${popisRozm.includes("b/h")?"Průřez podle označení výrobce (C24 šířka/tloušťka, GL tloušťka/šířka); šířka sloupu je podél stěny, tloušťka = tloušťka rámu":"Průřez h/b: h kolmo ke stěně (tloušťka rámu), b podél stěny"}${list.some(s=>s.sam)?"; samostatně stojící sloupy bez opláštění":""}.</p>`; }}; }
 (()=>{
   const A = POSUDKY.find(p=>p.id==="ds-atrium-sloup"), M = POSUDKY.find(p=>p.id==="ds-martinice-sloup");
   const la = Object.keys(SL_EXCEL).map(k=>{ const [h,b] = k.split("/").map(Number);
     return {id:k, label:k, h, b, mat:(h===100 && b<=220) || (h===140 && b<=220) || (h===220 && b<=200) ? "C24" : "GL28c"}; });
   A.sekce.splice(A.sekce.findIndex(s=>s.id==="tab"), 0, slStavbaSek(la, "h/b")); A.panel = slPanel(la);
-  const lm = SLM_SORT.filter(s=>s.h).map(s=>({id:`${s.b}/${s.h}${s.sam?"s":""}`, label:`${s.b}/${s.h}`, h:s.h, b:s.b, mat:s.mat, sam:s.sam}));
+  const lm = SLM_SORT.filter(s=>s.h).map(s=>({id:`${s.b}/${s.h}${s.sam?"s":""}`, label:s.n, h:s.h, b:s.b, mat:s.mat, sam:s.sam}));
   M.sekce.splice(M.sekce.findIndex(s=>s.id==="tab"), 0, slStavbaSek(lm, "b/h")); M.panel = slPanel(lm);
 })();
 
