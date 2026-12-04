@@ -7318,6 +7318,7 @@ function slmSync(i, s){
   gS.polozky.unshift({k:"sort", sym:"sortiment", unit:"", def:SLM_SORT[0].k, opts:SLM_SORT.map(s=>s.k), label:"sloup ze sortimentu Pily Martinice (b/h – b podél stěny, h = tloušťka rámu); samostatné sloupy bez opláštění (vybočení v obou směrech)"});
   gS.polozky.find(p=>p.k==="hS").label = "rozměr sloupu kolmo ke stěně (tloušťka rámu 100 / 140 / 200)";
   gS.polozky.find(p=>p.k==="hS").def = 100; gS.polozky.find(p=>p.k==="mat").def = "C24";
+  vst.find(g=>g.skupina==="Prahy").polozky.find(p=>p.k==="hH").def = 80;
   const t = vst.find(g=>g.skupina==="Součinitele"); t.polozky = t.polozky.map(p=>({...p, label:p.label.replace(/ \(Excel[^)]*\)/,"").replace(/ \(Excel: k<sub>mod<\/sub> = 0,7\)/,"")}));
   const sek = A.sekce.filter(s=>s.id!=="tab").concat([{id:"tab", nazev:"Tabulka únosností sortimentu Pily Martinice", tisk:false, vysledek:false, html:({i})=>{
     const rows = SLM_SORT.filter(s=>s.h).map(s=>{ const o = slVypocet({...i, hS:s.h, bS:s.b, mat:s.mat, vyzt:s.sam?SL_VYZT[1]:SL_VYZT[0]});
@@ -7328,9 +7329,9 @@ function slmSync(i, s){
   POSUDKY.push({...A,
     id:"ds-martinice-sloup", vyrobceStavby:"Pila Martinice", skupina:"Pila Martinice – sloupy stěn",
     titulek:"SLOUP STĚNY – TLAK S EXCENTRICITOU A OTLAČENÍ HORNÍHO A DOLNÍHO PRAHU – PILA MARTINICE – EN 1995-1-1, 2. GENERACE",
-    popis:"Dřevěný sloup ve stěně dřevostavby Pila Martinice (délka 3,0 m) ze sortimentu firmy: vzpěrný tlak s excentricitou e = 20 mm (8.2.2.2, (8.39)/(8.40)) a otlačení horního a dolního prahu kolmo k vláknům (8.1.6). Samostatné sloupy 140/140, 140/160 a 140/240 GL24h bez opláštění. Prahy a délka převzaty z posudku Atrium.",
+    popis:"Dřevěný sloup ve stěně dřevostavby Pila Martinice (délka 3,0 m) ze sortimentu firmy: vzpěrný tlak s excentricitou e = 20 mm (8.2.2.2, (8.39)/(8.40)) a otlačení horního a dolního prahu kolmo k vláknům (8.1.6). Samostatné sloupy 140/140, 140/160 a 140/240 GL24h bez opláštění. Horní práh 80 mm, dolní práh a délka převzaty z posudku Atrium.",
     vstupy:vst,
-    poznamky:A.poznamky.slice(0,3).concat(["Sortiment Pily Martinice (Robert 4. 12. 2026): stěna 100 – 60, 80, 120, 200/100 C24 a 240–400/100 GL24h; stěna 140 – 60, 80/140 C24 a 140, 240–400/140 GL24h; stěna 200 – 60, 100/200 C24 a 140/200 GL24h; samostatné sloupy 140/140, 160/140, 240/140 GL24h. Řady 240–400 po 40 mm."]),
+    poznamky:A.poznamky.slice(0,3).concat(["Sortiment Pily Martinice (Robert 4. 12. 2026): stěna 100 – 60, 80, 120, 200/100 C24 a 240–400/100 GL24h; stěna 140 – 60, 80/140 C24 a 140, 240–400/140 GL24h; stěna 200 – 60, 100/200 C24 a 140/200 GL24h; samostatné sloupy 140/140, 160/140, 240/140 GL24h. Řady 240–400 po 40 mm. Základní horní práh výšky 80 mm (Robert 4. 12.)."]),
     vypocet(i){ const s = SLM_SORT.find(x=>x.k===i.sort && x.h);
       if (s){ i.hS = s.h; i.bS = s.b; i.mat = s.mat; i.vyzt = s.sam ? SL_VYZT[1] : SL_VYZT[0]; }
       slmSync(i, s); const r = A.vypocet(i);
