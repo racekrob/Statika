@@ -851,16 +851,19 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
   const kolmo = i.konec==="zatížený konec" && i.alfa >= 90 - 1e-6;   // síla ⊥ vláknům: konec není zatížen
   r.konec = kolmo ? "nezatížený konec" : i.konec; r.konecKolmo = kolmo;
   // minimální vzdálenosti podle směru zatížení: síla míří k dolnímu okraji (zatížený a4,t pro α > 0), konec dle volby polohy
-  const zat = i.alfa>0, kt = r.konec==="zatížený konec";
+  const zat = i.alfa>0, kt = r.konec==="zatížený konec", nah = zat && !r.dd && i.smerF==="nahoru";
+  r.nahoru = nah;
+  const Zx = {a1min:RZ.a1, a2:RZ.a2, a3t:kr*R.a3t, a3c:kr*R.a3c, a4t:kr*R.a4t, a4c:kr*R.a4c};
   r.limity = {
     a1:[Z.a1min, "rozteč v řadě a<sub>1</sub> (tab. 11.16)"],
     a2:[Z.a2, "rozteč řad a<sub>2</sub>"],
-    ...(i.konec!=="průběžný prvek" ? {a3:[kt?Z.a3t:Z.a3c, kt?"zatížený konec a<sub>3,t</sub>":kolmo?"nezatížený konec a<sub>3,c</sub> (α = 90°: síla nemá složku ke konci)":"nezatížený konec a<sub>3,c</sub>"]} : {}),
-    a4h:[Z.a4c, "nezatížený okraj a<sub>4,c</sub>"],
-    a4d:[zat?Z.a4t:Z.a4c, zat?"zatížený okraj a<sub>4,t</sub> (síla míří k němu)":"nezatížený okraj a<sub>4,c</sub>"],
+    ...(i.konec!=="průběžný prvek" ? {a3:[kt?Z.a3t:Z.a3c, kt?"zatížený konec a<sub>3,t</sub>":kolmo?"nezatížený konec a<sub>3,c</sub> (α = 90°: síla nemá složku ke konci)":"nezatížený konec a<sub>3,c</sub>", kt?Zx.a3t:Zx.a3c]} : {}),
+    a4h:nah ? [Z.a4t, "zatížený okraj a<sub>4,t</sub> (síla míří k němu)", Zx.a4t] : [Z.a4c, "nezatížený okraj a<sub>4,c</sub>", Zx.a4c],
+    a4d:(zat&&!nah) ? [Z.a4t, "zatížený okraj a<sub>4,t</sub> (síla míří k němu)", Zx.a4t] : [Z.a4c, "nezatížený okraj a<sub>4,c</sub>", Zx.a4c],
   };
+  r.limity.a1.push(Zx.a1min); r.limity.a2.push(Zx.a2);
   r.podMin = [];
-  const use = k => { const mn = r.limity[k] ? r.limity[k][0] : 0; if (i[k]>0 && i[k]<mn-1e-9) r.podMin.push([k, i[k], mn]); return i[k]>0 ? i[k] : mn; };
+  const use = k => { const L = r.limity[k], mn = L ? L[0] : 0, mx = L ? (L[2]??L[0]) : 0; if (i[k]>0 && i[k]<mx-1e-6) r.podMin.push([k, i[k], mx]); return i[k]>0 ? i[k] : mn; };
   r.zad = {a2:i.a2>0, a3:i.a3>0, a4h:i.a4h>0, a4d:i.a4d>0};
   r.eTop = use("a4h");
   r.eBot = use("a4d");
@@ -987,7 +990,7 @@ function g2Rozmisteni(i, r, {nefTyp, typ}){
   r.kontroly = r.kontroly||[];
   if (i.a4Info){ const je4 = x => x[0]==="a4h"||x[0]==="a4d"; r.a4Info = r.podMin.filter(je4); r.podMin = r.podMin.filter(x=>!je4(x)); }
   if (r.podMin.length){ r.ok=false; const nz={a1:"a<sub>1</sub>",a2:"a<sub>2</sub>",a3:"a<sub>3</sub>",a4h:"a<sub>4,h</sub>",a4d:"a<sub>4,d</sub>"};
-    r.podMin.forEach(([k,v,mn])=>r.kontroly.push(`${nz[k]} = ${F.n(v,0)} mm &lt; min. ${F.n(mn,0)} mm (${r.limity[k]?r.limity[k][1]:"tab. 11.16"}).`)); }
+    r.podMin.forEach(([k,v,mn])=>r.kontroly.push(`${nz[k]} = ${F.n(v,0)} mm &lt; min. ${F.n(mn,Math.abs(mn-Math.round(mn))>0.05?1:0)} mm (${r.limity[k]?r.limity[k][1]:"tab. 11.16"}).`)); }
   if (!r.dd && (r.plate.y1<-1e-9 || r.plate.y2>r.h+1e-9)) r.kontroly.push("Ocelová deska přesahuje výšku dřevěného průřezu h<sub>d</sub> – zvětšete h<sub>d</sub> nebo zmenšete h<sub>p</sub>.");
 }
 
@@ -1137,7 +1140,7 @@ function g2Vykres(i, r, typ){
   }
   // síla
   const cx=r.x0+r.Lgrp/2, cy=r.y0+r.Hgrp/2, al=G2.rad(i.alfa);
-  const dirx = (r.konec==="zatížený konec"? -1 : 1)*Math.cos(al), diry=Math.sin(al), La=Math.max(h*0.35, fs*5);
+  const dirx = (r.konec==="zatížený konec"? -1 : 1)*Math.cos(al), diry=(r.nahoru?-1:1)*Math.sin(al), La=Math.max(h*0.35, fs*5);
   const fx2=cx+dirx*La, fy2=cy+diry*La, hd=fs*0.9, ang=Math.atan2(diry,dirx);
   s += line(cx,cy,fx2,fy2,C.force,sw*2.2);
   s += `<polygon points="${fx2},${fy2} ${fx2-hd*Math.cos(ang-0.4)},${fy2-hd*Math.sin(ang-0.4)} ${fx2-hd*Math.cos(ang+0.4)},${fy2-hd*Math.sin(ang+0.4)}" fill="${C.force}"/>`;
@@ -1293,8 +1296,9 @@ const G2ROZM = {
     {k:"hp", sym:"h<sub>p</sub>", unit:"mm", def:0, step:5, label:"výška ocelové desky kolmo k vláknům; 0 = navrhne program"},
     {k:"konec", sym:"poloha", unit:"", def:"zatížený konec", opts:["zatížený konec","nezatížený konec","průběžný prvek"], label:"spoj u konce prvku nebo v průběžném prvku"},
     {k:"a3", sym:"a<sub>3</sub>", unit:"mm", def:0, step:5, label:"vzdálenost od konce prvku; 0 = minimum"},
-    {k:"a4h", sym:"a<sub>4,h</sub>", unit:"mm", def:0, step:5, label:"vzdálenost od horního (nezatíženého) okraje; 0 = minimum, skupina se vystředí"},
-    {k:"a4d", sym:"a<sub>4,d</sub>", unit:"mm", def:0, step:5, label:"vzdálenost od dolního okraje (zatížený při α &gt; 0); 0 = minimum"},
+    {k:"smerF", sym:"síla ⊥", unit:"", def:"dolů", opts:["dolů","nahoru"], label:"kam působí složka síly kolmo k vláknům na dřevěný prvek: dolů (zavěšené břemeno) nebo nahoru (podporová reakce nosníku uloženého na spoji, např. trám na ocelovém nosníku); určuje zatížený okraj a h<sub>e</sub> pro štípání"},
+    {k:"a4h", sym:"a<sub>4,h</sub>", unit:"mm", def:0, step:5, label:"vzdálenost od horního okraje; 0 = minimum, skupina se vystředí"},
+    {k:"a4d", sym:"a<sub>4,d</sub>", unit:"mm", def:0, step:5, label:"vzdálenost od dolního okraje; 0 = minimum"},
     {k:"a2", sym:"a<sub>2</sub>", unit:"mm", def:0, step:5, label:"rozteč řad; 0 = minimum"},
   ]}),
 };
@@ -4753,7 +4757,8 @@ function g2Krehke(i, r){
   const l1 = (r.konec||i.konec)==="průběžný prvek" ? null : (r.a3||0);
   if (Math.sin(al1)>1e-6){
     const bef = r.dd ? (ds?2*i.t1:i.t1) : (r.vnitrni ? 2*i.t1 : r.b);
-    K.stip.push(g2Stipani({nazev: r.dd?(ds?"boční prvky 1 a 3":"prvek 1"):(r.vnitrni?"boční prvky (2 ×)":"dřevěný prvek"), mat:mat1, rho:i.rho, bef, h:r.h, he:r.h-r.y0, rowsH:rows1, bcon:(n0-1)*r.a1v, l1, F90:FE*Math.sin(al1)}, S)); }
+    K.stip.push(g2Stipani({nazev: r.dd?(ds?"boční prvky 1 a 3":"prvek 1"):(r.vnitrni?"boční prvky (2 ×)":"dřevěný prvek"), mat:mat1, rho:i.rho, bef, h:r.h, he:r.nahoru ? r.y0+(n90-1)*r.a2v : r.h-r.y0, rowsH:r.nahoru ? rows1.map(y=>r.h-y).sort((a,b)=>a-b) : rows1, bcon:(n0-1)*r.a1v, l1, F90:FE*Math.sin(al1)}, S));
+    if (r.nahoru) K.pozn.push(`Složka síly kolmo k vláknům působí na dřevo nahoru (podporová reakce): zatížený je horní okraj, h<sub>e</sub> = vzdálenost od horního okraje k nejnižší řadě. Štípání se neposuzuje pro h<sub>e</sub>/h ≥ 0,7 (11.6.1(3)) – prostředky umístit co nejníže.`); }
   if (r.dd && Math.sin(G2.rad(r.alfa2||0))>1e-6){
     const g = G2.rad(Number(r.gama)||0), h2 = r.h2 || r.h;
     if (Math.abs(Math.sin(g))<1e-6){ const off=(h2-r.h)/2, rows=rows1.map(y=>y+off).reverse().map(y=>h2-y);   // zatížený okraj prvku 2 je horní
@@ -4855,7 +4860,7 @@ const PORADI_OD = {
   geom:["td","s","ti","t1","h","b"],
   mat:["mat","rho","np","mezi","rhoi","spoj","tp","ztz","gM"],
   spoj:["navrh","rady","nRada","a1","red"],
-  kontrola:["bp","bp1","bp2","hp","konec","a3","a4h","a4d","a2"],
+  kontrola:["bp","bp1","bp2","hp","konec","a3","smerF","a4h","a4d","a2"],
 };
 [["g2-vrut-ocel-drevo-1s","Spojovací prostředek – vrut"],["g2-hrebik-ocel-drevo-1s","Spojovací prostředek – hřebík"],
  ["g2-svornik-ocel-drevo-1s","Spojovací prostředek"],["g2-svornik-vnitrni-deska","Spojovací prostředek – svorník"],
@@ -7501,9 +7506,9 @@ function render(){
   if (r.limity){ let zmena=false;
     ["a1","a2","a3","a4h","a4d"].forEach(k=>{ const el=$("min_"+k); const L=r.limity[k];
       if(!L){ if(el) el.innerHTML = k==="a3" ? "průběžný prvek – nepoužije se" : ""; return; }
-      const [mn,txt]=L, zad=state.vals[k];
-      const low = zad>0 && zad<mn-1e-9 && !(k==="a1" && i.navrh==="automaticky");
-      if (el){ el.innerHTML=`min. <b>${F.n(mn,0)} mm</b> – ${txt}${low?` · <b>zadáno ${F.n(zad,0)} mm – nesplňuje minimální požadavek</b>`:""}`; el.classList.toggle("low",low);
+      const [mn0,txt]=L, mn=L[2]??mn0, zad=state.vals[k];
+      const low = zad>0 && zad<mn-1e-6 && !(k==="a1" && i.navrh==="automaticky");
+      if (el){ el.innerHTML=`min. <b>${F.n(mn,Math.abs(mn-Math.round(mn))>0.05?1:0)} mm</b> – ${txt}${low?` · <b>zadáno ${F.n(zad,0)} mm – nesplňuje minimální požadavek</b>`:""}`; el.classList.toggle("low",low);
         const row=el.closest(".inrow"); if(row) row.classList.toggle("lowrow",low); }
       const f=$("in_"+k); if(f) f.min=0;
     });
