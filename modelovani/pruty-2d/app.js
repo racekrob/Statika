@@ -46,7 +46,7 @@ let V = null, chyba = "";     // výsledky výpočtu
 let verze = 0;                // počítadlo změn (cache)
 const undo = [], redo = [];
 const ui = { nastroj: "vyber", sel: { uzly: new Set(), pruty: new Set() }, aktStav: "ZS1", zdroj: "", vel: "model", meritko: 1,
-  pohled: null, tab: "uzly", strom: "projekt", vysTab: "reakce", prutStart: null, mys: null, drag: null };
+  pohled: null, tab: "uzly", strom: "projekt", vysTab: "reakce", prutStart: null, mys: null, drag: null, hover: null, prich: { rastr: true, stredy: true, naPrutu: true, ortho: false } };
 
 function zmena(fn, bezPrepoctu) {
   undo.push(JSON.stringify(M)); if (undo.length > 150) undo.shift(); redo.length = 0;
@@ -212,6 +212,9 @@ function kresli(o) {
   /* podpory */
   for (const pd of M.podpory) { const u = uzel(pd.uzel); if (u) kresliPodporu(out, S(u.x, u.z), pd); }
   if (data && vel === "R") kresliReakce(o, S, out, sipka, txt, data);
+  /* zvýraznění pod kurzorem */
+  if (o.hover) { if (o.hover.typ === "prut") { const p = prut(o.hover.id), a = p && uzel(p.a), b = p && uzel(p.b); if (a && b) line(S(a.x, a.z), S(b.x, b.z), `stroke="#f5b041" stroke-width="9" stroke-linecap="round" opacity=".45"`); }
+    else { const u = uzel(o.hover.id); if (u) { const [x, y] = S(u.x, u.z); out.push(`<circle cx="${x}" cy="${y}" r="9" fill="#f5b041" opacity=".5"/>`); } } }
   /* styčníky */
   for (const u of M.uzly) { const [x, y] = S(u.x, u.z), sel = o.sel && o.sel.uzly.has(String(u.id));
     out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sel ? 5.5 : 3.5}" fill="${sel ? "#e67e22" : "#1b232c"}"/>`);
@@ -219,7 +222,15 @@ function kresli(o) {
   /* náhled kreslení prutu */
   if (o.nahled) { const [a, b] = o.nahled; line(S(a.x, a.z), S(b.x, b.z), `stroke="#e67e22" stroke-width="2" stroke-dasharray="6 4"`); }
   if (o.box) { const b = o.box; out.push(`<rect x="${Math.min(b[0], b[2])}" y="${Math.min(b[1], b[3])}" width="${Math.abs(b[2] - b[0])}" height="${Math.abs(b[3] - b[1])}" fill="rgba(31,90,133,.08)" stroke="#1f5a85" stroke-dasharray="4 3"/>`); }
-  if (o.snap) { const [x, y] = S(o.snap.x, o.snap.z); out.push(`<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="none" stroke="#e67e22" stroke-width="1.5"/>`); }
+  if (o.snap) { const [x, y] = S(o.snap.x, o.snap.z), t = o.snap.typ || "", st = `fill="none" stroke="#e67e22" stroke-width="1.8"`;
+    if (t === "styčník") out.push(`<rect x="${x - 6}" y="${y - 6}" width="12" height="12" ${st}/>`);
+    else if (t === "střed prutu") out.push(`<path d="M${x},${y - 7}l7,12h-14z" ${st}/>`);
+    else if (t.startsWith("na prutu")) out.push(`<path d="M${x - 6},${y - 6}l12,12M${x + 6},${y - 6}l-12,12" ${st}/>`);
+    else if (t === "rastr") out.push(`<path d="M${x - 7},${y}h14M${x},${y - 7}v14" ${st}/>`);
+    else if (t === "ortho" || t.startsWith("úhel")) out.push(`<circle cx="${x}" cy="${y}" r="5" ${st}/>`);
+    else out.push(`<circle cx="${x}" cy="${y}" r="2.5" fill="#e67e22"/>`);
+    if (o.nahled && (t === "ortho" || t.startsWith("úhel"))) { const [ax, ay] = S(o.nahled[0].x, o.nahled[0].z), dx = x - ax, dy = y - ay, L = Math.hypot(dx, dy) || 1;
+      out.push(`<line x1="${ax}" y1="${ay}" x2="${(ax + dx / L * 4000).toFixed(1)}" y2="${(ay + dy / L * 4000).toFixed(1)}" stroke="#e67e22" stroke-width=".7" stroke-dasharray="2 4" opacity=".7"/>`); } }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${o.w} ${o.h}" width="${o.w}" height="${o.h}">${out.join("")}</svg>`;
 }
 function kresliPodporu(out, [x, y], pd) {
@@ -346,7 +357,7 @@ function prekresli() {
   let nahled = null;
   if (ui.nastroj === "prut" && ui.prutStart && ui.mys) nahled = [ui.prutStart, ui.mys.snap];
   svg().innerHTML = kresli({ w, h, pohled: ui.pohled, vel: ui.vel, zdroj: ui.zdroj, stav: ui.aktStav, sel: ui.sel, interaktivni: true, meritko: ui.meritko,
-    nahled, box: ui.drag && ui.drag.typ === "box" ? ui.drag.box : null, snap: ui.mys && ui.nastroj !== "vyber" ? ui.mys.snap : null }).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+    nahled, box: ui.drag && ui.drag.typ === "box" ? ui.drag.box : null, snap: ui.mys && (ui.nastroj === "prut" || ui.nastroj === "uzel" || ui.drag && ui.drag.typ === "posun" && ui.drag.aktivni) ? ui.mys.snap : null, hover: ui.drag ? null : ui.hover }).replace(/^<svg[^>]*>|<\/svg>$/g, "");
   svg().setAttribute("viewBox", `0 0 ${w} ${h}`);
   legenda();
 }
@@ -362,21 +373,44 @@ function legenda() {
 }
 function naModel(ev) { const r = svg().getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, P = ui.pohled;
   return { sx: x, sy: y, x: (x - P.ox) / P.s, z: (P.oy - y) / P.s }; }
-function prichyt(m) {
-  /* nejbližší styčník do 10 px, jinak rastr */
-  let best = null, bd = 10 / ui.pohled.s;
-  for (const u of M.uzly) { const d = Math.hypot(u.x - m.x, u.z - m.z); if (d < bd) { bd = d; best = u; } }
-  if (best) return { x: best.x, z: best.z, uzel: best.id };
-  const g = +$("rastr").value, r = v => Math.round(Math.round(v / g) * g * 1e6) / 1e6;
-  return { x: r(m.x), z: r(m.z) };
+const kroky = () => +$("rastr").value;
+const zaokr = v => Math.round(v * 1e6) / 1e6;
+/* bod na prutu nejbližší k m (t ∈ ⟨0,1⟩), vzdálenost v m */
+function naPrutu(p, m) { const a = uzel(p.a), b = uzel(p.b); if (!a || !b) return null; const L2 = (b.x - a.x) ** 2 + (b.z - a.z) ** 2;
+  const t = Math.max(0, Math.min(1, ((m.x - a.x) * (b.x - a.x) + (m.z - a.z) * (b.z - a.z)) / L2));
+  return { t, x: a.x + t * (b.x - a.x), z: a.z + t * (b.z - a.z), d: Math.hypot(a.x + t * (b.x - a.x) - m.x, a.z + t * (b.z - a.z) - m.z), L: Math.sqrt(L2) }; }
+/** Přichycení bodu: styčník → střed prutu → (při kreslení) směr ortho/polární → bod na prutu → rastr / volně. */
+function prichyt(m, start, bez) {
+  const tol = 11 / ui.pohled.s, P = ui.prich;
+  let best = null, bd = tol;
+  for (const u of M.uzly) { if (bez && bez.has(String(u.id))) continue; const d = Math.hypot(u.x - m.x, u.z - m.z); if (d < bd) { bd = d; best = { x: u.x, z: u.z, uzel: u.id, typ: "styčník" }; } }
+  if (best) return best;
+  if (P.stredy) for (const p of M.pruty) { if (bez && (bez.has(String(p.a)) || bez.has(String(p.b)))) continue; const a = uzel(p.a), b = uzel(p.b); if (!a || !b) continue; const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, d = Math.hypot(x - m.x, z - m.z);
+    if (d < bd) { bd = d; best = { x: zaokr(x), z: zaokr(z), prut: p.id, t: 0.5, typ: "střed prutu" }; } }
+  if (best) return best;
+  const g = kroky(), rr = v => zaokr(Math.round(v / g) * g);
+  if (start) { /* směr od počátku: ortho (F8) nebo polární úhly po 15° */
+    const dx = m.x - start.x, dz = m.z - start.z, L = Math.hypot(dx, dz), uh = Math.atan2(dz, dx) * 180 / Math.PI;
+    const krok = P.ortho ? 90 : 15, u2 = Math.round(uh / krok) * krok;
+    if (L > 1e-9 && (P.ortho || Math.abs(uh - u2) < 3)) { const Ls = P.rastr ? Math.max(g, Math.round(L / g) * g) : L, r = u2 * Math.PI / 180;
+      const q = { x: zaokr(start.x + Ls * Math.cos(r)), z: zaokr(start.z + Ls * Math.sin(r)), typ: P.ortho ? "ortho" : `úhel ${u2}°` };
+      /* průsečík směru s existujícím styčníkem v zákrytu má přednost */
+      for (const u of M.uzly) { const vx = u.x - start.x, vz = u.z - start.z, Lu = Math.hypot(vx, vz); if (Lu < 1e-9) continue;
+        if (Math.abs(Math.atan2(vz, vx) - r) < 1e-6 && Math.abs(Lu - Ls) < 11 / ui.pohled.s) return { x: u.x, z: u.z, uzel: u.id, typ: "styčník" }; }
+      return q; }
+  }
+  if (P.naPrutu) { let bp = null, bdp = 7 / ui.pohled.s;
+    for (const p of M.pruty) { if (bez && (bez.has(String(p.a)) || bez.has(String(p.b)))) continue; const q = naPrutu(p, m); if (q && q.d < bdp && q.t > 1e-6 && q.t < 1 - 1e-6) { bdp = q.d; bp = { prut: p.id, q }; } }
+    if (bp) { const L = bp.q.L, a = uzel(prut(bp.prut).a); let t = bp.q.t; if (P.rastr) t = Math.min(Math.max(Math.round(t * L / g) * g / L, 0), 1);
+      if (t > 1e-6 && t < 1 - 1e-6) { const b = uzel(prut(bp.prut).b); return { x: zaokr(a.x + t * (b.x - a.x)), z: zaokr(a.z + t * (b.z - a.z)), prut: bp.prut, t, typ: `na prutu ${bp.prut} (${fmt(t * L, 3)} m)` }; } } }
+  if (P.rastr) return { x: rr(m.x), z: rr(m.z), typ: "rastr" };
+  return { x: zaokr(Math.round(m.x * 1000) / 1000), z: zaokr(Math.round(m.z * 1000) / 1000), typ: "volně" };
 }
 function najdi(m) {
-  const tol = 8 / ui.pohled.s;
+  const tol = 9 / ui.pohled.s;
   for (const u of M.uzly) if (Math.hypot(u.x - m.x, u.z - m.z) < tol) return { typ: "uzel", id: u.id };
-  let best = null, bd = 6 / ui.pohled.s;
-  for (const p of M.pruty) { const a = uzel(p.a), b = uzel(p.b); if (!a || !b) continue; const L2 = (b.x - a.x) ** 2 + (b.z - a.z) ** 2;
-    const t = Math.max(0, Math.min(1, ((m.x - a.x) * (b.x - a.x) + (m.z - a.z) * (b.z - a.z)) / L2));
-    const d = Math.hypot(a.x + t * (b.x - a.x) - m.x, a.z + t * (b.z - a.z) - m.z); if (d < bd) { bd = d; best = { typ: "prut", id: p.id, t, x: t * Math.sqrt(L2) }; } }
+  let best = null, bd = 7 / ui.pohled.s;
+  for (const p of M.pruty) { const q = naPrutu(p, m); if (q && q.d < bd) { bd = q.d; best = { typ: "prut", id: p.id, t: q.t, x: q.t * q.L }; } }
   return best;
 }
 function vyber(typ, id, pridat) {
@@ -384,65 +418,258 @@ function vyber(typ, id, pridat) {
   if (typ) { const s = typ === "uzel" ? ui.sel.uzly : ui.sel.pruty; const k = String(id); if (pridat && s.has(k)) s.delete(k); else s.add(k); }
   prekresli(); vlastnosti(); tabulka();
 }
+/** Rozdělí prut v poměru t (0–1) novým styčníkem; zatížení prutu se rozdělí. Vrací id nového styčníku. */
+function rozdelPrut(m, prutId, t) {
+  const p = m.pruty.find(q => String(q.id) === String(prutId)), a = m.uzly.find(u => String(u.id) === String(p.a)), b = m.uzly.find(u => String(u.id) === String(p.b));
+  const L = Math.hypot(b.x - a.x, b.z - a.z), xs = t * L, x = zaokr(a.x + t * (b.x - a.x)), z = zaokr(a.z + t * (b.z - a.z));
+  let n = m.uzly.find(u => Math.abs(u.x - x) < 1e-9 && Math.abs(u.z - z) < 1e-9);
+  if (!n) { n = { id: dalsiId(m.uzly), x, z }; m.uzly.push(n); }
+  const p2 = Object.assign({}, p, { id: dalsiId(m.pruty), a: n.id, kloubA: false }); p.b = n.id; p.kloubB = false; p2.kloubB = !!p2.kloubB;
+  const idx = m.pruty.indexOf(p); m.pruty.splice(idx + 1, 0, p2);
+  const nove = [];
+  for (const zz of m.zatizeni) {
+    if (zz.typ === "uzel" || String(zz.prut) !== String(p.id)) { nove.push(zz); continue; }
+    const pos = (k, d) => { let v = zz[k] === undefined || zz[k] === "" ? d : cis(zz[k]); if (zz.relativne) v *= L; return Math.min(Math.max(v, 0), L); };
+    if (zz.typ === "spojite") { const a0 = pos("a", 0), b0 = pos("b", L), q1 = cis(zz.q1), q2 = zz.q2 === undefined || zz.q2 === "" ? q1 : cis(zz.q2), q = s => b0 > a0 ? q1 + (q2 - q1) * (s - a0) / (b0 - a0) : q1;
+      const cele = (zz.a === undefined || zz.a === "") && (zz.b === undefined || zz.b === "") && q1 === q2;
+      if (cele) { nove.push(Object.assign({}, zz)); nove.push(Object.assign({}, zz, { prut: p2.id })); continue; }
+      if (a0 < xs) nove.push(Object.assign({}, zz, { a: a0, b: Math.min(b0, xs), q1: q(a0), q2: q(Math.min(b0, xs)), relativne: false }));
+      if (b0 > xs) nove.push(Object.assign({}, zz, { prut: p2.id, a: Math.max(a0, xs) - xs, b: b0 - xs, q1: q(Math.max(a0, xs)), q2: q(b0), relativne: false }));
+    } else { const a0 = pos("a", 0); nove.push(a0 < xs ? Object.assign({}, zz, { a: a0, relativne: false }) : Object.assign({}, zz, { prut: p2.id, a: a0 - xs, relativne: false })); }
+  }
+  m.zatizeni = nove;
+  return n.id;
+}
 function zajistiUzel(m, b) {
-  if (b.uzel !== undefined) return b.uzel;
+  if (b.uzel !== undefined && m.uzly.some(u => String(u.id) === String(b.uzel))) return b.uzel;
   const ex = m.uzly.find(u => Math.abs(u.x - b.x) < 1e-9 && Math.abs(u.z - b.z) < 1e-9); if (ex) return ex.id;
+  if (b.prut !== undefined && m.pruty.some(p => String(p.id) === String(b.prut))) {
+    /* bod na prutu – prut se rozdělí (poloha se dopočte znovu, prut mohl být mezitím rozdělen) */
+    const p = m.pruty.find(q => String(q.id) === String(b.prut)), A = m.uzly.find(u => String(u.id) === String(p.a)), B = m.uzly.find(u => String(u.id) === String(p.b));
+    const L2 = (B.x - A.x) ** 2 + (B.z - A.z) ** 2, t = ((b.x - A.x) * (B.x - A.x) + (b.z - A.z) * (B.z - A.z)) / L2;
+    if (t > 1e-9 && t < 1 - 1e-9) return rozdelPrut(m, p.id, t);
+  }
   const id = dalsiId(m.uzly); m.uzly.push({ id, x: b.x, z: b.z }); return id;
 }
 function aktPrurez() { return ui.posledniPrurez && M.prurezy.some(p => p.id === ui.posledniPrurez) ? ui.posledniPrurez : (M.prurezy[0] || {}).id; }
 function hodnotaZat() { return cis($("zatHodn").value) || 1; }
+function pridejPrut(st, kon) {
+  zmena(mm => { const a = zajistiUzel(mm, st), b = zajistiUzel(mm, kon);
+    if (String(a) !== String(b) && !mm.pruty.some(p => (String(p.a) === String(a) && String(p.b) === String(b)) || (String(p.a) === String(b) && String(p.b) === String(a)))) mm.pruty.push({ id: dalsiId(mm.pruty), a, b, prurez: aktPrurez() });
+    const u = mm.uzly.find(q => String(q.id) === String(b)); ui.prutStart = { x: u.x, z: u.z, uzel: b, typ: "styčník" }; });
+}
+
+/* ---------- kurzor, kóta a příkazový řádek ---------- */
+function kurzorInfo() {
+  const k = $("kurzor"), m = ui.mys; if (!m || ui.nastroj === "vyber" && !ui.drag || ui.cmdOtevren) { if (!ui.cmdOtevren) k.hidden = true; return; }
+  let t = m.snap ? m.snap.typ || "" : "";
+  if (ui.nastroj === "prut" && ui.prutStart && m.snap) { const dx = m.snap.x - ui.prutStart.x, dz = m.snap.z - ui.prutStart.z;
+    t = `L = ${fmt(Math.hypot(dx, dz), 3)} m   ∠ ${fmt(Math.atan2(dz, dx) * 180 / Math.PI, 1)}°<br><span>${esc(t)} · zadejte délku a Enter</span>`; }
+  else if (ui.drag && ui.drag.typ === "posun" && ui.drag.dx !== undefined) t = `Δx = ${fmt(ui.drag.dx, 3)}  Δz = ${fmt(ui.drag.dz, 3)} m`;
+  else if (ui.nastroj === "prut") t = `${esc(t)}<br><span>klikněte počátek prutu nebo zadejte x;z</span>`;
+  k.innerHTML = t; k.hidden = !t; k.style.left = (m.sx + 16) + "px"; k.style.top = (m.sy + 16) + "px";
+}
+function otevriCmd(prvni) {
+  const c = $("cmd"), m = ui.mys || { sx: 40, sy: 40 }; ui.cmdOtevren = true;
+  c.hidden = false; c.style.left = (m.sx + 16) + "px"; c.style.top = (m.sy + 16) + "px";
+  const i = c.querySelector("input"); i.value = prvni || ""; i.focus();
+  c.querySelector("span").textContent = ui.prutStart ? "délka [m], nebo délka<úhel, nebo dx;dz – Enter" : "souřadnice x;z [m] – Enter";
+}
+function zavriCmd() { $("cmd").hidden = true; ui.cmdOtevren = false; svg().focus(); }
+function provedCmd(txt) {
+  const t = String(txt).trim().replace(/,/g, ".").replace(/\s+/g, ""); if (!t) return zavriCmd();
+  let bod = null; const st = ui.prutStart;
+  const m1 = t.match(/^(-?[\d.]+)<(-?[\d.]+)$/), m2 = t.match(/^@?(-?[\d.]+);(-?[\d.]+)$/), m3 = t.match(/^(-?[\d.]+)$/);
+  if (st && m1) { const L = +m1[1], r = +m1[2] * Math.PI / 180; bod = { x: zaokr(st.x + L * Math.cos(r)), z: zaokr(st.z + L * Math.sin(r)) }; }
+  else if (st && m2) bod = { x: zaokr(st.x + +m2[1]), z: zaokr(st.z + +m2[2]) };
+  else if (!st && m2) bod = { x: +m2[1], z: +m2[2] };
+  else if (st && m3) { const s = ui.mys && ui.mys.snap || { x: st.x + 1, z: st.z }; let dx = s.x - st.x, dz = s.z - st.z, L = Math.hypot(dx, dz); if (L < 1e-9) { dx = 1; dz = 0; L = 1; }
+    bod = { x: zaokr(st.x + +m3[1] * dx / L), z: zaokr(st.z + +m3[1] * dz / L) }; }
+  zavriCmd();
+  if (!bod) return hlaska("Nerozumím zadání – např. 4 (délka ve směru kurzoru), 4<30 (délka a úhel), 3;2 (posun dx;dz).", true);
+  const ex = M.uzly.find(u => Math.abs(u.x - bod.x) < 1e-9 && Math.abs(u.z - bod.z) < 1e-9); if (ex) bod.uzel = ex.id;
+  if (ui.nastroj === "uzel") return zmena(mm => { zajistiUzel(mm, bod); });
+  if (!st) { ui.prutStart = bod; prekresli(); return; }
+  pridejPrut(st, bod);
+}
+
+/* ---------- kontextové menu ---------- */
+function menu(ev, polozky) {
+  const el = $("menu"); el.innerHTML = polozky.map((p, i) => p === "-" ? "<hr>" : `<button data-i="${i}" ${p.dis ? "disabled" : ""}>${p.ch !== undefined ? `<span class="ch">${p.ch ? "✓" : ""}</span>` : ""}${esc(p.t)}${p.k ? `<small>${esc(p.k)}</small>` : ""}</button>`).join("");
+  el.hidden = false; const r = $("kresba").getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.min(ev.clientX - r.left, r.width - w - 4) + "px"; el.style.top = Math.max(4, Math.min(ev.clientY - r.top, r.height - h - 4)) + "px";
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return; el.hidden = true; const p = polozky[+b.dataset.i]; if (p && p.f) p.f(); };
+}
+function zavriMenu() { $("menu").hidden = true; }
+function kontextMenu(ev, m) {
+  const hit = najdi(m), hod = hodnotaZat(), g = kroky(), poz = [];
+  if (hit && hit.typ === "uzel") {
+    const id = hit.id, t = typPodpory(podporaUzlu(id)); if (!ui.sel.uzly.has(String(id))) vyber("uzel", id);
+    poz.push({ t: `Styčník ${id}`, dis: true }, "-");
+    for (const [k, n] of [["pin", "Podpora kloubová neposuvná"], ["rolZ", "Podpora posuvná (svisle podepřená)"], ["rolX", "Podpora posuvná (vodorovně podepřená)"], ["vetk", "Vetknutí"], ["", "Bez podpory"]]) poz.push({ t: n, ch: t === k, f: () => zmena(mm => nastavPodporu(mm, id, k)) });
+    poz.push("-", { t: `Síla do styčníku ${fmt(hod)} kN ↓ (${ui.aktStav})`, f: () => zmena(mm => mm.zatizeni.push({ stav: ui.aktStav, typ: "uzel", uzel: id, Fx: 0, Fz: -hod, My: 0 })) },
+      { t: "Kreslit prut z tohoto styčníku", f: () => { nastavNastroj("prut"); const u = uzel(id); ui.prutStart = { x: u.x, z: u.z, uzel: id }; prekresli(); } },
+      { t: "Smazat styčník", k: "Del", f: () => smazVybrane() });
+  } else if (hit && hit.typ === "prut") {
+    const p = prut(hit.id), L = delka(p), x = zaokr(Math.round(hit.x / g) * g); if (!ui.sel.pruty.has(String(p.id))) vyber("prut", p.id);
+    poz.push({ t: `Prut ${p.id} – L = ${fmt(L, 3)} m`, dis: true }, "-",
+      { t: "Kloub na začátku (a)", ch: !!p.kloubA, f: () => zmena(mm => { const q = mm.pruty.find(r => r.id === p.id); q.kloubA = !q.kloubA; }) },
+      { t: "Kloub na konci (b)", ch: !!p.kloubB, f: () => zmena(mm => { const q = mm.pruty.find(r => r.id === p.id); q.kloubB = !q.kloubB; }) }, "-",
+      { t: `Spojité zatížení ${fmt(hod)} kN/m ↓ (${ui.aktStav})`, f: () => zmena(mm => mm.zatizeni.push({ stav: ui.aktStav, typ: "spojite", prut: p.id, smer: "G", q1: hod })) },
+      { t: `Osamělá síla ${fmt(hod)} kN ↓ v x = ${fmt(x, 3)} m`, f: () => zmena(mm => mm.zatizeni.push({ stav: ui.aktStav, typ: "bodove", prut: p.id, smer: "G", F: hod, a: x })) }, "-",
+      { t: `Rozdělit prut v x = ${fmt(x, 3)} m`, dis: !(x > 1e-6 && x < L - 1e-6), f: () => zmena(mm => rozdelPrut(mm, p.id, x / L)) },
+      { t: "Rozdělit prut na stejné díly…", f: () => dialog(`<h3>Rozdělit prut ${esc(p.id)}</h3><div class="pole"><label>počet dílů</label><input name="n" type="number" value="2" min="2"></div>`, f => { const n = Math.round(cis(f.get("n"))); if (n < 2) return;
+          zmena(mm => { let id = p.id; for (let k = n; k > 1; k--) { rozdelPrut(mm, id, 1 / k); id = mm.pruty[mm.pruty.findIndex(r => r.id === id) + 1].id; } }); }) },
+      { t: "Otočit směr prutu", f: () => zmena(mm => { const q = mm.pruty.find(r => r.id === p.id); [q.a, q.b] = [q.b, q.a]; [q.kloubA, q.kloubB] = [q.kloubB, q.kloubA];
+          for (const z of mm.zatizeni) if (z.typ !== "uzel" && String(z.prut) === String(q.id)) { if (z.typ === "spojite") { const a = z.a === undefined || z.a === "" ? 0 : cis(z.a), b = z.b === undefined || z.b === "" ? L : cis(z.b); z.a = zaokr(L - b); z.b = zaokr(L - a); if (z.q2 !== undefined && z.q2 !== "") [z.q1, z.q2] = [z.q2, z.q1]; } else z.a = zaokr(L - cis(z.a || 0)); } }) }, "-");
+    for (const q of M.prurezy) poz.push({ t: `Průřez ${q.id} – ${(() => { try { return PRU.vlastnosti(q).popis; } catch (e) { return ""; } })()}`, ch: p.prurez === q.id, f: () => zmena(mm => { for (const r of mm.pruty) if (r.id === p.id || ui.sel.pruty.has(String(r.id))) r.prurez = q.id; ui.posledniPrurez = q.id; }) });
+    poz.push("-", { t: "Smazat prut", k: "Del", f: () => smazVybrane() });
+  } else {
+    const s = prichyt(m);
+    poz.push({ t: "Kreslit pruty", k: "P", f: () => nastavNastroj("prut") }, { t: `Styčník zde (${fmt(s.x, 3)}; ${fmt(s.z, 3)})`, f: () => zmena(mm => { zajistiUzel(mm, s); }) });
+    if (ui.sel.uzly.size || ui.sel.pruty.size) poz.push("-", { t: "Kopírovat výběr…", k: "Ctrl+C", f: () => kopirujVyber() }, { t: "Posunout výběr…", f: () => kopirujVyber(true) }, { t: "Smazat výběr", k: "Del", f: () => smazVybrane() });
+    poz.push("-", { t: "Vybrat vše", k: "Ctrl+A", f: () => { M.uzly.forEach(u => ui.sel.uzly.add(String(u.id))); M.pruty.forEach(p => ui.sel.pruty.add(String(p.id))); vse(); } },
+      { t: "Zobrazit vše", k: "Home", f: () => { ui.pohled = null; prekresli(); } }, "-",
+      { t: "Přichytávat k rastru", k: "F9", ch: ui.prich.rastr, f: () => prepniPrich("rastr") }, { t: "Ortho – jen vodorovně a svisle", k: "F8", ch: ui.prich.ortho, f: () => prepniPrich("ortho") },
+      { t: "Přichytávat ke středům prutů", ch: ui.prich.stredy, f: () => prepniPrich("stredy") }, { t: "Přichytávat k bodům na prutu", ch: ui.prich.naPrutu, f: () => prepniPrich("naPrutu") });
+  }
+  menu(ev, poz);
+}
+function prepniPrich(k) { ui.prich[k] = !ui.prich[k]; try { localStorage.setItem("statika-pruty2d-prich", JSON.stringify(ui.prich)); } catch (e) {} stavPrich(); prekresli(); }
+function stavPrich() { document.querySelectorAll("[data-prich]").forEach(b => b.classList.toggle("on", !!ui.prich[b.dataset.prich])); }
+/* kopírování / posun výběru */
+function vybraneUzly() { const s = new Set(ui.sel.uzly); for (const p of M.pruty) if (ui.sel.pruty.has(String(p.id))) { s.add(String(p.a)); s.add(String(p.b)); } return s; }
+function kopirujVyber(posun) {
+  if (!ui.sel.uzly.size && !ui.sel.pruty.size) return hlaska("Nejdřív vyberte pruty nebo styčníky.", true);
+  dialog(`<h3>${posun ? "Posunout" : "Kopírovat"} výběr</h3><div class="pole"><label>posun Δx [m]</label><input name="dx" value="${ui.kopie?.dx ?? 4}"><label>posun Δz [m]</label><input name="dz" value="${ui.kopie?.dz ?? 0}">
+    ${posun ? "" : `<label>počet kopií</label><input name="n" type="number" min="1" value="${ui.kopie?.n ?? 1}"><label>se zatížením prutů</label><select name="zat"><option value="1">ano (všechny stavy)</option><option value="0">ne</option></select><label>spojit konce kopií pruty</label><select name="spoj"><option value="0">ne</option><option value="1">ano (např. příčle mezi sloupy)</option></select>`}</div>`, f => {
+    const dx = cis(f.get("dx")), dz = cis(f.get("dz")), n = posun ? 1 : Math.max(1, Math.round(cis(f.get("n")))), sZat = f.get("zat") === "1", spoj = f.get("spoj") === "1"; ui.kopie = { dx, dz, n };
+    const uz = vybraneUzly();
+    zmena(mm => {
+      if (posun) { for (const u of mm.uzly) if (uz.has(String(u.id))) { u.x = zaokr(u.x + dx); u.z = zaokr(u.z + dz); } return; }
+      const pr = mm.pruty.filter(p => ui.sel.pruty.has(String(p.id))), novySel = { u: new Set(), p: new Set() }; let predMapa = null;
+      for (let k = 1; k <= n; k++) {
+        const mapa = new Map();
+        for (const id of uz) { const u = mm.uzly.find(q => String(q.id) === id); const b = { x: zaokr(u.x + k * dx), z: zaokr(u.z + k * dz) }; mapa.set(id, zajistiUzel(mm, b)); novySel.u.add(String(mapa.get(id))); }
+        for (const p of pr) { const a = mapa.get(String(p.a)), b = mapa.get(String(p.b));
+          if (mm.pruty.some(q => (String(q.a) === String(a) && String(q.b) === String(b)) || (String(q.a) === String(b) && String(q.b) === String(a)))) continue;
+          const np = Object.assign({}, p, { id: dalsiId(mm.pruty), a, b }); mm.pruty.push(np); novySel.p.add(String(np.id));
+          if (sZat) for (const z of mm.zatizeni.filter(z => z.typ !== "uzel" && String(z.prut) === String(p.id))) mm.zatizeni.push(Object.assign({}, z, { prut: np.id })); }
+        /* podpory zkopírovaných styčníků */
+        for (const id of uz) { const pd = mm.podpory.find(q => String(q.uzel) === id), c = mapa.get(id); if (pd && !mm.podpory.some(q => String(q.uzel) === String(c))) mm.podpory.push(Object.assign({}, pd, { uzel: c })); }
+        /* spojit odpovídající styčníky sousedních kopií (podepřené styčníky ne) */
+        if (spoj) for (const id of uz) { if (mm.podpory.some(q => String(q.uzel) === id)) continue; const z0 = k === 1 ? id : predMapa.get(id), z1 = mapa.get(id);
+          if (z0 !== undefined && String(z0) !== String(z1) && !mm.pruty.some(q => (String(q.a) === String(z0) && String(q.b) === String(z1)) || (String(q.a) === String(z1) && String(q.b) === String(z0)))) { const np = { id: dalsiId(mm.pruty), a: z0, b: z1, prurez: aktPrurez() }; mm.pruty.push(np); novySel.p.add(String(np.id)); } }
+        predMapa = mapa;
+      }
+      ui.sel.uzly = novySel.u; ui.sel.pruty = novySel.p;
+    });
+  });
+}
 
 function initPlocha() {
   const el = svg();
   el.addEventListener("pointermove", ev => {
-    const m = naModel(ev); ui.mys = { ...m, snap: prichyt(m) };
+    const m = naModel(ev), d = ui.drag;
+    const start = ui.nastroj === "prut" ? ui.prutStart : d && d.typ === "posun" ? d.start : null;
+    ui.mys = { ...m, snap: prichyt(m, start, d && d.typ === "posun" ? d.uzly : null) };
+    ui.hover = ui.nastroj === "vyber" || ui.nastroj.startsWith("zat") || ui.nastroj === "podpora" || ui.nastroj === "kloub" ? najdi(m) : null;
     $("souradnice").textContent = `X = ${fmt(ui.mys.snap.x, 3)} m   Z = ${fmt(ui.mys.snap.z, 3)} m`;
-    const d = ui.drag;
     if (d && d.typ === "pan") { ui.pohled.ox = d.ox + ev.clientX - d.cx; ui.pohled.oy = d.oy + ev.clientY - d.cy; }
     if (d && d.typ === "box") d.box = [d.sx, d.sy, m.sx, m.sy];
-    if (d && d.typ === "uzel") { const s = ui.mys.snap, u = uzel(d.id); if (s.uzel === undefined || String(s.uzel) === String(d.id)) { if (!d.zmeneno && (u.x !== s.x || u.z !== s.z)) { undo.push(JSON.stringify(M)); redo.length = 0; d.zmeneno = true; } u.x = s.x; u.z = s.z; } }
-    if (d || ui.nastroj !== "vyber") prekresli();
+    if (d && d.typ === "posun") {
+      if (!d.aktivni && Math.hypot(m.sx - d.sx, m.sy - d.sy) > 4) { d.aktivni = true; d.zaloha = JSON.stringify(M); }
+      if (d.aktivni) { const s = ui.mys.snap; d.dx = zaokr(s.x - d.start.x); d.dz = zaokr(s.z - d.start.z);
+        for (const u of M.uzly) { const o = d.puvodni.get(String(u.id)); if (o) { u.x = zaokr(o[0] + d.dx); u.z = zaokr(o[1] + d.dz); } } }
+    }
+    prekresli(); kurzorInfo();
   });
+  el.addEventListener("pointerleave", () => { ui.hover = null; ui.mys = null; $("kurzor").hidden = true; prekresli(); });
   el.addEventListener("pointerdown", ev => {
-    el.focus(); const m = naModel(ev);
-    if (ev.button === 1 || ev.button === 2 && ui.nastroj === "vyber") { ui.drag = { typ: "pan", cx: ev.clientX, cy: ev.clientY, ox: ui.pohled.ox, oy: ui.pohled.oy }; el.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
-    if (ev.button === 2) { ui.prutStart = null; prekresli(); return; }
+    zavriMenu(); if (ui.cmdOtevren) zavriCmd(); el.focus(); const m = naModel(ev);
+    if (ev.button === 1 || (ev.button === 0 && ui.mezernik)) { ui.drag = { typ: "pan", cx: ev.clientX, cy: ev.clientY, ox: ui.pohled.ox, oy: ui.pohled.oy }; el.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+    if (ev.button === 2) { ui.pravy = { x: ev.clientX, y: ev.clientY, ox: ui.pohled.ox, oy: ui.pohled.oy, posun: false }; el.setPointerCapture(ev.pointerId); return; }
     if (ev.button !== 0) return;
-    const hit = najdi(m), s = prichyt(m), hod = hodnotaZat();
+    const hit = najdi(m), hod = hodnotaZat();
     switch (ui.nastroj) {
-      case "vyber":
-        if (hit) { vyber(hit.typ, hit.id, ev.shiftKey || ev.ctrlKey); if (hit.typ === "uzel") { ui.drag = { typ: "uzel", id: hit.id }; el.setPointerCapture(ev.pointerId); } }
-        else { if (!ev.shiftKey && !ev.ctrlKey) vyber(null); ui.drag = { typ: "box", sx: m.sx, sy: m.sy, box: [m.sx, m.sy, m.sx, m.sy], pridat: ev.shiftKey || ev.ctrlKey }; el.setPointerCapture(ev.pointerId); }
-        break;
-      case "uzel": zmena(mm => { zajistiUzel(mm, s); }); break;
-      case "prut":
-        if (!ui.prutStart) { ui.prutStart = s; prekresli(); break; }
+      case "vyber": {
+        const pridat = ev.shiftKey || ev.ctrlKey;
+        if (hit) {
+          const vybrano = (hit.typ === "uzel" ? ui.sel.uzly : ui.sel.pruty).has(String(hit.id));
+          if (!vybrano || pridat) vyber(hit.typ, hit.id, pridat);
+          /* tažením se posouvají vybrané styčníky (u prutu jeho konce) */
+          const uz = vybraneUzly(), start = hit.typ === "uzel" ? uzel(hit.id) : prichyt(m);
+          ui.drag = { typ: "posun", sx: m.sx, sy: m.sy, uzly: uz, start: { x: start.x, z: start.z }, puvodni: new Map([...uz].map(id => { const u = uzel(id); return [id, [u.x, u.z]]; })) };
+          el.setPointerCapture(ev.pointerId);
+        } else { if (!pridat) vyber(null); ui.drag = { typ: "box", sx: m.sx, sy: m.sy, box: [m.sx, m.sy, m.sx, m.sy] }; el.setPointerCapture(ev.pointerId); }
+        break; }
+      case "uzel": { const s = prichyt(m); zmena(mm => { zajistiUzel(mm, s); }); break; }
+      case "prut": {
+        const s = prichyt(m, ui.prutStart);
+        if (!ui.prutStart) { ui.prutStart = s; prekresli(); kurzorInfo(); break; }
         if (Math.hypot(s.x - ui.prutStart.x, s.z - ui.prutStart.z) < 1e-9) break;
-        { const st = ui.prutStart; zmena(mm => { const a = zajistiUzel(mm, st), b = zajistiUzel(mm, s);
-            if (!mm.pruty.some(p => (String(p.a) === String(a) && String(p.b) === String(b)) || (String(p.a) === String(b) && String(p.b) === String(a)))) mm.pruty.push({ id: dalsiId(mm.pruty), a, b, prurez: aktPrurez() });
-            ui.prutStart = { x: s.x, z: s.z, uzel: b }; }); }
-        break;
+        pridejPrut(ui.prutStart, s);
+        if (s.uzel !== undefined && ui.prich.konecUzel) ui.prutStart = null;
+        break; }
       case "podpora": if (hit && hit.typ === "uzel") { const por = ["pin", "rolZ", "vetk", ""], t = typPodpory(podporaUzlu(hit.id)); const n = por[(por.indexOf(t) + 1) % por.length];
           zmena(mm => nastavPodporu(mm, hit.id, n)); vyber("uzel", hit.id); } break;
       case "kloub": if (hit && hit.typ === "prut") zmena(mm => { const p = mm.pruty.find(q => q.id === hit.id); const k = hit.t < 0.5 ? "kloubA" : "kloubB"; p[k] = !p[k]; }); break;
       case "zatUzel": if (hit && hit.typ === "uzel") zmena(mm => mm.zatizeni.push({ stav: ui.aktStav, typ: "uzel", uzel: hit.id, Fx: 0, Fz: -hod, My: 0 })); break;
-      case "zatSpoj": if (hit && hit.typ === "prut") zmena(mm => mm.zatizeni.push({ stav: ui.aktStav, typ: "spojite", prut: hit.id, smer: "G", q1: hod })); break;
-      case "zatBod": if (hit && hit.typ === "prut") { const g = +$("rastr").value; zmena(mm => mm.zatizeni.push({ stav: ui.aktStav, typ: "bodove", prut: hit.id, smer: "G", F: hod, a: Math.round(hit.x / g) * g })); } break;
+      case "zatSpoj": if (hit && hit.typ === "prut") zmena(mm => { const ps = ui.sel.pruty.has(String(hit.id)) ? [...ui.sel.pruty] : [String(hit.id)];
+          for (const id of ps) mm.zatizeni.push({ stav: ui.aktStav, typ: "spojite", prut: isNaN(+id) ? id : +id, smer: "G", q1: hod }); }); break;
+      case "zatBod": if (hit && hit.typ === "prut") { const g = kroky(); zmena(mm => mm.zatizeni.push({ stav: ui.aktStav, typ: "bodove", prut: hit.id, smer: "G", F: hod, a: zaokr(ui.prich.rastr ? Math.round(hit.x / g) * g : hit.x) })); } break;
     }
   });
+  el.addEventListener("pointermove", ev => { const r = ui.pravy; if (!r) return; const dx = ev.clientX - r.x, dy = ev.clientY - r.y;
+    if (!r.posun && Math.hypot(dx, dy) > 4) r.posun = true; if (r.posun) { ui.pohled.ox = r.ox + dx; ui.pohled.oy = r.oy + dy; prekresli(); } });
   el.addEventListener("pointerup", ev => {
+    if (ev.button === 2 && ui.pravy) { const r = ui.pravy; ui.pravy = null;
+      if (!r.posun) { if (ui.nastroj === "prut" && ui.prutStart) { ui.prutStart = null; prekresli(); kurzorInfo(); } else kontextMenu(ev, naModel(ev)); } return; }
     const d = ui.drag; ui.drag = null; if (!d) return;
     if (d.typ === "box") { const [x0, y0, x1, y1] = d.box, P = ui.pohled, inn = (x, z) => { const X = P.ox + x * P.s, Y = P.oy - z * P.s; return X >= Math.min(x0, x1) && X <= Math.max(x0, x1) && Y >= Math.min(y0, y1) && Y <= Math.max(y0, y1); };
-      if (Math.abs(x1 - x0) > 3 || Math.abs(y1 - y0) > 3) { for (const u of M.uzly) if (inn(u.x, u.z)) ui.sel.uzly.add(String(u.id));
-        for (const p of M.pruty) { const a = uzel(p.a), b = uzel(p.b); if (a && b && inn(a.x, a.z) && inn(b.x, b.z)) ui.sel.pruty.add(String(p.id)); } }
+      if (Math.abs(x1 - x0) > 3 || Math.abs(y1 - y0) > 3) { const cely = x1 >= x0; /* zleva doprava = celé uvnitř, zprava doleva = i protnuté */
+        for (const u of M.uzly) if (inn(u.x, u.z)) ui.sel.uzly.add(String(u.id));
+        for (const p of M.pruty) { const a = uzel(p.a), b = uzel(p.b); if (!a || !b) continue; const ia = inn(a.x, a.z), ib = inn(b.x, b.z);
+          if (cely ? ia && ib : ia || ib || protinaObdelnik(a, b, d.box)) ui.sel.pruty.add(String(p.id)); } }
       vlastnosti(); tabulka(); }
-    if (d.typ === "uzel" && d.zmeneno) { verze++; ulozLokalne(); prepocet(); vse(); return; }
-    prekresli();
+    if (d.typ === "posun" && d.aktivni) {
+      if (Math.abs(d.dx || 0) + Math.abs(d.dz || 0) > 1e-9) {
+        /* sloučení se styčníkem, na který byl jediný tažený styčník puštěn */
+        const zal = d.zaloha; undo.push(zal); if (undo.length > 150) undo.shift(); redo.length = 0;
+        if (d.uzly.size === 1) { const id = [...d.uzly][0], u = uzel(id), cil = M.uzly.find(q => String(q.id) !== id && Math.abs(q.x - u.x) < 1e-9 && Math.abs(q.z - u.z) < 1e-9);
+          if (cil) slucUzly(M, id, cil.id); }
+        verze++; ulozLokalne(); prepocet(); vse();
+      } else { M = JSON.parse(d.zaloha); prekresli(); }
+      return; }
+    prekresli(); kurzorInfo();
   });
+  el.addEventListener("dblclick", ev => { if (ui.nastroj === "prut") { ui.prutStart = null; prekresli(); } });
   el.addEventListener("contextmenu", ev => ev.preventDefault());
   el.addEventListener("wheel", ev => { ev.preventDefault(); const m = naModel(ev), f = Math.exp(-ev.deltaY * 0.0015), P = ui.pohled;
-    P.s *= f; P.ox = m.sx - m.x * P.s; P.oy = m.sy + m.z * P.s; prekresli(); }, { passive: false });
+    P.s = Math.min(Math.max(P.s * f, 0.5), 20000); P.ox = m.sx - m.x * P.s; P.oy = m.sy + m.z * P.s; prekresli(); }, { passive: false });
+  el.addEventListener("keydown", ev => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if ((ui.nastroj === "prut" || ui.nastroj === "uzel") && /^[0-9\-.,@]$/.test(ev.key)) { ev.preventDefault(); otevriCmd(ev.key); }
+  });
+  const cmd = $("cmd").querySelector("input");
+  cmd.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); provedCmd(cmd.value); } else if (ev.key === "Escape") { ev.preventDefault(); zavriCmd(); } ev.stopPropagation(); });
+  document.addEventListener("pointerdown", ev => { if (!ev.target.closest("#menu")) zavriMenu(); });
   new ResizeObserver(() => prekresli()).observe(el);
+}
+function protinaObdelnik(a, b, box) {
+  const P = ui.pohled, A = [P.ox + a.x * P.s, P.oy - a.z * P.s], B = [P.ox + b.x * P.s, P.oy - b.z * P.s];
+  const x0 = Math.min(box[0], box[2]), x1 = Math.max(box[0], box[2]), y0 = Math.min(box[1], box[3]), y1 = Math.max(box[1], box[3]);
+  for (let i = 0; i <= 40; i++) { const x = A[0] + (B[0] - A[0]) * i / 40, y = A[1] + (B[1] - A[1]) * i / 40; if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return true; }
+  return false;
+}
+/* sloučí styčník id do cil (pruty, podpory, zatížení) */
+function slucUzly(m, id, cil) {
+  for (const p of m.pruty) { if (String(p.a) === String(id)) p.a = cil; if (String(p.b) === String(id)) p.b = cil; }
+  m.pruty = m.pruty.filter(p => String(p.a) !== String(p.b));
+  for (const z of m.zatizeni) if (z.typ === "uzel" && String(z.uzel) === String(id)) z.uzel = cil;
+  if (!m.podpory.some(p => String(p.uzel) === String(cil))) for (const p of m.podpory) if (String(p.uzel) === String(id)) p.uzel = cil;
+  m.podpory = m.podpory.filter(p => String(p.uzel) !== String(id));
+  m.uzly = m.uzly.filter(u => String(u.id) !== String(id));
 }
 function smazVybrane() {
   if (!ui.sel.uzly.size && !ui.sel.pruty.size) return;
@@ -964,6 +1191,7 @@ function init() {
   let ulozeny = null; try { ulozeny = JSON.parse(localStorage.getItem("statika-pruty2d") || "null"); } catch (e) {}
   M = ulozeny && ulozeny.format === "statika-model" ? normalizuj(ulozeny) : prikladModel();
   ui.aktStav = (M.stavy[0] || {}).id;
+  try { Object.assign(ui.prich, JSON.parse(localStorage.getItem("statika-pruty2d-prich") || "{}")); } catch (e) {}
   prepocet();
   initPlocha();
   document.querySelectorAll("[data-nastroj]").forEach(b => b.onclick = () => nastavNastroj(b.dataset.nastroj));
@@ -994,12 +1222,23 @@ function init() {
     const vInputu = /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || "");
     if (e.ctrlKey || e.metaKey) { const k = e.key.toLowerCase();
       if (k === "s") { e.preventDefault(); skmUloz(e.shiftKey); } else if (k === "o") { e.preventDefault(); skmOtevri(); }
-      else if (k === "z" && !vInputu) { e.preventDefault(); zpet(); } else if (k === "y" && !vInputu) { e.preventDefault(); vpred(); } return; }
+      else if (k === "z" && !vInputu) { e.preventDefault(); if (e.shiftKey) vpred(); else zpet(); } else if (k === "y" && !vInputu) { e.preventDefault(); vpred(); }
+      else if (k === "a" && !vInputu) { e.preventDefault(); M.uzly.forEach(u => ui.sel.uzly.add(String(u.id))); M.pruty.forEach(p => ui.sel.pruty.add(String(p.id))); vse(); }
+      else if (k === "c" && !vInputu && (ui.sel.uzly.size || ui.sel.pruty.size)) { e.preventDefault(); kopirujVyber(); } return; }
     if (vInputu) return;
-    if (e.key === "Escape") { if (ui.prutStart) { ui.prutStart = null; prekresli(); } else nastavNastroj("vyber"); }
+    if (e.key === "Escape") { zavriMenu(); if (ui.prutStart) { ui.prutStart = null; prekresli(); kurzorInfo(); } else if (ui.nastroj !== "vyber") nastavNastroj("vyber"); else vyber(null); }
     else if (e.key === "Delete") smazVybrane();
     else if (e.key === "Home") { ui.pohled = null; prekresli(); }
+    else if (e.key === "F8") { e.preventDefault(); prepniPrich("ortho"); }
+    else if (e.key === "F9") { e.preventDefault(); prepniPrich("rastr"); }
+    else if (e.key === " " && !e.repeat) { e.preventDefault(); ui.mezernik = true; svg().style.cursor = "grab"; }
+    else if (!e.altKey && (e.key === "p" || e.key === "P")) nastavNastroj("prut");
+    else if (!e.altKey && (e.key === "v" || e.key === "V")) nastavNastroj("vyber");
+    else if (!e.altKey && (e.key === "u" || e.key === "U")) nastavNastroj("uzel");
   });
+  addEventListener("keyup", e => { if (e.key === " ") { ui.mezernik = false; svg().style.cursor = ""; } });
+  document.querySelectorAll("[data-prich]").forEach(b => b.onclick = () => prepniPrich(b.dataset.prich)); stavPrich();
+  if (!M.pruty.length) nastavNastroj("prut");
   vse();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../../sw.js").catch(() => {});
 }

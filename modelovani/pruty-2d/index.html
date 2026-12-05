@@ -38,9 +38,9 @@
       <div class="gb"><button data-sabl="nosnik" title="Spojitý nosník podle délek polí">Spojitý nosník</button><button data-sabl="ram" title="Rovinný rám (portál)">Rám</button><button data-sabl="vaznik" title="Sedlový příhradový vazník">Vazník</button></div></div>
     <div class="grp"><div class="gl">Konstrukce</div>
       <div class="gb">
-        <button data-nastroj="vyber" class="on" title="Výběr (Esc) – klik, tažení obdélníku">⬚ Výběr</button>
-        <button data-nastroj="uzel" title="Nový styčník (klikem)">• Styčník</button>
-        <button data-nastroj="prut" title="Nový prut – klik na začátek a konec, pokračuje lomenou čarou, ukončení Esc nebo pravým tlačítkem">╱ Prut</button>
+        <button data-nastroj="vyber" class="on" title="Výběr (V/Esc) – klik, obdélník zleva = celé uvnitř, zprava = i protnuté; tažením styčníku nebo prutu se posouvá; pravé tlačítko = menu">⬚ Výběr</button>
+        <button data-nastroj="uzel" title="Nový styčník (U) – klikem, nebo napsat x;z">• Styčník</button>
+        <button data-nastroj="prut" title="Nový prut (P) – klik na začátek a konec, pokračuje lomenou čarou; délku lze napsat z klávesnice (4, 4<30, 3;2); ukončení Esc, pravým tlačítkem nebo dvojklikem">╱ Prut</button>
         <button data-nastroj="podpora" title="Podpora – klikem na styčník přepíná: kloubová pevná → posuvná → vetknutí → žádná">⊥ Podpora</button>
         <button data-nastroj="kloub" title="Kloub na konci prutu – klik blízko konce prutu">○ Kloub</button>
       </div></div>
@@ -70,7 +70,11 @@
     <section id="kresba">
       <svg id="svg" tabindex="0"></svg>
       <div id="legenda"></div>
+      <div id="kurzor" hidden></div>
+      <div id="cmd" hidden><span></span><input type="text" autocomplete="off" spellcheck="false"></div>
+      <div id="menu" hidden></div>
       <div id="stavovy"><span id="souradnice"></span><span id="hlaska"></span>
+        <span class="prich"><button data-prich="rastr" title="Přichytávat k rastru (F9)">RASTR</button><button data-prich="ortho" title="Jen vodorovně a svisle (F8)">ORTHO</button><button data-prich="stredy" title="Přichytávat ke středům prutů">STŘED</button><button data-prich="naPrutu" title="Přichytávat k bodům na prutu (prut se rozdělí)">NA PRUTU</button></span>
         <label>rastr <select id="rastr"><option>0.05</option><option>0.1</option><option selected>0.25</option><option>0.5</option><option>1</option></select> m</label></div>
     </section>
     <!-- vlastnosti -->
