@@ -10,7 +10,7 @@ Samostatné moduly bez vazby na uživatelské prostředí. Fungují v prohlíže
 | `resic2d.js` | lineární statika rovinných prutových soustav, přímá metoda tuhostí, smyková deformace, klouby, pružné podpory, přesné průběhy N, V, M a průhybu |
 | `pruhyby.js` | konečné průhyby: dřevo s kdef (ČSN EN 1995-1-1:2026, 9.2), železobeton s trhlinami a dotvarováním (ČSN EN 1992-1-1 ed. 3, 9.3.4) iteračně |
 
-## Model (JSON, soubor `.skm`)
+## Model (JSON, soubor `.skr`, format "statika-model")
 
 ```js
 { materialy: [{ id: "M1", katalog: "C24" }],

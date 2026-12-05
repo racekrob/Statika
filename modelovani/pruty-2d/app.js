@@ -1,8 +1,9 @@
 /* Statika – Prutové konstrukce 2D (uživatelské prostředí)
    Výpočetní jádro je v ../../jadro (materiály, průřezy, kombinace, řešič, průhyby) a nezávisí na tomto souboru.
-   Model se ukládá jako JSON do souboru .skm (Statika – model). */
+   Model se ukládá jako JSON do souboru .skr (společná přípona všech programů Statika, format "statika-model");
+   posudek .skr otevřený zde se předá programu Spoje dřevěných konstrukcí (../../predani.js). */
 "use strict";
-const APP_VER = 1, SKM_FMT = 1, SKM_MIME = "application/x-statika-model";
+const APP_VER = 1, SKM_FMT = 1, SKM_MIME = "application/x-statika-posudek";  // stejný typ jako posudky – jedna přípona .skr
 const J = window.StatikaJadro, R = J.resic2d, ZAT = J.zatizeni, PRU = J.prurezy, MAT = J.materialy, PRH = J.pruhyby;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -877,16 +878,16 @@ function sablona(typ) {
       const horni = m.pruty.slice(n, 2 * n); m.zatizeni = q ? horni.map(p => ({ stav: ui.aktStav, typ: "spojite", prut: p.id, smer: "G", q1: q, prumet: true })) : []; ui.pohled = null; void H; }));
 }
 
-/* ====================== SOUBOR .skm ====================== */
+/* ====================== SOUBOR .skr ====================== */
 let skmHandle = null, skmNazev = "";
 function skmData() { return Object.assign({}, M, { format: "statika-model", fmt: SKM_FMT, program: "Prutové konstrukce 2D", verze: APP_VER, ulozeno: new Date().toISOString() }); }
-function skmJmeno() { return `${(M.hlavicka && (M.hlavicka.objekt || M.hlavicka.stavba) || "model").replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "").slice(0, 80) || "model"}.skm`; }
+function skmJmeno() { return `${(M.hlavicka && (M.hlavicka.objekt || M.hlavicka.stavba) || "model").replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "").slice(0, 80) || "model"}.skr`; }
 function skmStav() { $("soubor").textContent = skmNazev ? `soubor: ${skmNazev}` : ""; }
 function hlaska(t, bad) { const e = $("hlaska"); e.textContent = t || ""; e.className = bad ? "chyba" : ""; if (t && !bad) setTimeout(() => { if (e.textContent === t) e.textContent = ""; }, 5000); }
 async function skmUloz(jako) {
   const txt = JSON.stringify(skmData(), null, 1), nm = skmNazev || skmJmeno();
   if (window.showSaveFilePicker) {
-    try { if (jako || !skmHandle) skmHandle = await showSaveFilePicker({ suggestedName: nm, types: [{ description: "Model Statika (.skm)", accept: { [SKM_MIME]: [".skm"] } }] });
+    try { if (jako || !skmHandle) skmHandle = await showSaveFilePicker({ suggestedName: nm, types: [{ description: "Soubor Statika (.skr)", accept: { [SKM_MIME]: [".skr"] } }] });
       const w = await skmHandle.createWritable(); await w.write(new Blob([txt], { type: SKM_MIME })); await w.close(); skmNazev = skmHandle.name; skmStav(); hlaska(`Uloženo do souboru ${skmNazev}.`); return; }
     catch (e) { if (e && e.name === "AbortError") return; skmHandle = null; }
   }
@@ -895,14 +896,16 @@ async function skmUloz(jako) {
 }
 function skmNacti(text, jmeno, handle) {
   let d; try { d = JSON.parse(text); } catch (e) { return hlaska(`Soubor ${jmeno} nelze otevřít – není to model.`, true); }
-  if (d.format !== "statika-model") return hlaska(`Soubor ${jmeno} není model prutové konstrukce.`, true);
+  if (d.format !== "statika-model") {
+    if (window.StatikaPredani && StatikaPredani.program(text)) { hlaska(`Soubor ${jmeno} je posudek – otevírám ho v programu Spoje dřevěných konstrukcí.`); StatikaPredani.predej(text, jmeno, handle, "../../"); return; }
+    return hlaska(`Soubor ${jmeno} není soubor programu Statika.`, true); }
   undo.push(JSON.stringify(M)); M = normalizuj(d); verze++; ui.pohled = null; ui.sel.uzly.clear(); ui.sel.pruty.clear(); ui.aktStav = (M.stavy[0] || {}).id; ui.zdroj = "";
   skmHandle = handle || null; skmNazev = jmeno; skmStav(); ulozLokalne(); prepocet(); vse();
   if (d.verze > APP_VER) hlaska(`Soubor byl uložen v novější verzi programu (v${d.verze}), některé údaje se nemusí načíst.`, true); else hlaska(`Otevřen ${jmeno}.`);
 }
 function normalizuj(d) { const m = Object.assign(prazdnyModel(), d); m.nastaveni = Object.assign(prazdnyModel().nastaveni, d.nastaveni || {}); m.kombinace = Object.assign(prazdnyModel().kombinace, d.kombinace || {}); m.hlavicka = Object.assign(prazdnyModel().hlavicka, d.hlavicka || {}); return m; }
 async function skmOtevri() {
-  if (window.showOpenFilePicker) { try { const [h] = await showOpenFilePicker({ types: [{ description: "Model Statika (.skm)", accept: { [SKM_MIME]: [".skm"], "application/json": [".json"] } }] });
+  if (window.showOpenFilePicker) { try { const [h] = await showOpenFilePicker({ types: [{ description: "Soubor Statika (.skr)", accept: { [SKM_MIME]: [".skr"], "application/json": [".json"] } }] });
       const f = await h.getFile(); skmNacti(await f.text(), f.name, h); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   $("b_load").click();
 }
@@ -976,6 +979,7 @@ function init() {
   $("b_open").onclick = skmOtevri; $("b_ulozit").onclick = () => skmUloz(false); $("b_ulozitjako").onclick = () => skmUloz(true); $("b_tisk").onclick = protokol;
   $("b_load").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => skmNacti(t, f.name, null)); e.target.value = ""; };
   if ("launchQueue" in window) launchQueue.setConsumer(async p => { if (!p.files || !p.files.length) return; const h = p.files[0], f = await h.getFile(); skmNacti(await f.text(), f.name, h); });
+  if (/[?&]soubor=1/.test(location.search) && window.StatikaPredani) StatikaPredani.vezmi().then(v => { history.replaceState(null, "", location.pathname); if (v) skmNacti(v.text, v.jmeno, v.handle); });
   $("strom").onclick = e => { const u = e.target.closest(".uz"); if (u) stromKlik(u.dataset.k); };
   $("vlastnosti").addEventListener("change", e => vlastnostiZmena(e.target));
   $("vlastnosti").addEventListener("click", e => { const b = e.target.closest("[data-akce]"); if (b) vlastnostiAkce(b); });

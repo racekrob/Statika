@@ -24,19 +24,10 @@
   ],
   "file_handlers": [
     {
-      "action": "./spoje-drevenych-konstrukci/",
+      "action": "./otevrit/",
       "accept": {
         "application/x-statika-posudek": [
           ".skr"
-        ]
-      },
-      "launch_type": "single-client"
-    },
-    {
-      "action": "./modelovani/pruty-2d/",
-      "accept": {
-        "application/x-statika-model": [
-          ".skm"
         ]
       },
       "launch_type": "single-client"

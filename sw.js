@@ -1,7 +1,7 @@
 /* Statika – offline režim. Vždy se nejdřív zkusí síť (nejnovější verze z GitHubu),
    bez připojení se použije poslední uložená kopie. */
-const CACHE = "statika-v7";
-const ZAKLAD = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-statika.svg",
+const CACHE = "statika-v8";
+const ZAKLAD = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-statika.svg", "./predani.js", "./otevrit/", "./otevrit/index.html",
   "./spoje-drevenych-konstrukci/", "./spoje-drevenych-konstrukci/index.html",
   "./zatizeni/", "./zatizeni/index.html",
   "./modelovani/", "./modelovani/index.html",
