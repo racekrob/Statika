@@ -24,7 +24,7 @@
   ],
   "file_handlers": [
     {
-      "action": "./spoje-drevenych-konstrukci/",
+      "action": "./otevrit/",
       "accept": {
         "application/x-statika-posudek": [
           ".skr"

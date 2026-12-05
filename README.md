@@ -7,6 +7,7 @@ Sbírka offline programů pro statické posudky. Každý program je jeden samost
 | Program | Složka | Obsah |
 |---|---|---|
 | Spoje dřevěných konstrukcí | [`spoje-drevenych-konstrukci/`](spoje-drevenych-konstrukci/) | **Spoje se spojovacími prostředky:** posudky kolíkových spojů (vruty, hřebíky, svorníky, kolíky) ocel × dřevo a dřevo × dřevo podle ČSN EN 1995-1-1:2026 (EN 1995-1-1:2025, 2. generace), včetně automatického návrhu rozmístění, výkresu spoje, křehkého porušení (11.5, 11.6) a tisku na A4. **Tesařské spoje:** čep a dlab (11.11.2), šikmé zapuštění jednoduché, dvojité a oboustranné (vzpěry nebo pásky do sloupu, včetně posudku oslabeného krčku) včetně kulatiny a excentricity (11.11.1), zesílené zapuštění (příložky, hmoždíky, předsazené dřevo, sedlo, boční dřeva, opěrný špalek). Kóty a úhly ve výkresech lze upravovat kliknutím. |
+| Prutové konstrukce 2D | [`modelovani/pruty-2d/`](modelovani/pruty-2d/) | Rovinné rámy, nosníky a příhradové konstrukce ze dřeva, oceli a betonu: kreslení i zadání tabulkou, šablony (spojitý nosník, rám, vazník), zatěžovací stavy, kombinace podle ČSN EN 1990 (automaticky i ručně), vnitřní síly N, V, M, deformace, reakce, konečné průhyby s dotvarováním (dřevo kdef, železobeton s trhlinami), protokol k tisku, ukládání do souboru `.skr` (stejná přípona jako posudky, program se pozná podle obsahu). Výpočetní jádro je ve složce [`jadro/`](jadro/). |
 
 Další části budou přibývat.
 

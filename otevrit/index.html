@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Statika – otevírání souboru</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../logo-statika.svg" type="image/svg+xml">
+<style>body{font:16px system-ui,Arial,sans-serif;color:#1b232c;background:#f6f4ef;padding:40px}</style>
+</head>
+<body>
+<p id="t">Otevírám soubor…</p>
+<script src="../predani.js"></script>
+<script>
+/* Cíl dvojkliku na soubor .skr v nainstalované aplikaci Statika: podle obsahu souboru otevře správný program. */
+if ("launchQueue" in window) launchQueue.setConsumer(async p => {
+  if (!p.files || !p.files.length) return;
+  const h = p.files[0], f = await h.getFile(), text = await f.text();
+  if (!await StatikaPredani.predej(text, f.name, h, "../")) document.getElementById("t").textContent = `Soubor ${f.name} nepatří žádnému programu Statika.`;
+});
+else document.getElementById("t").innerHTML = 'Tato stránka slouží k otevírání souborů .skr v nainstalované aplikaci. <a href="../">Zpět na rozcestník</a>';
+</script>
+</body>
+</html>

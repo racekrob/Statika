@@ -8722,6 +8722,9 @@ async function skrUloz(jako){
 }
 function skrNacti(text, jmeno, handle){
   let d; try{ d=JSON.parse(text); }catch(e){ return skrHlaska(`<b>Soubor ${esc(jmeno)} nelze otevřít</b> – není to soubor posudku.`, "bad"); }
+  if (d && d.format==="statika-model"){ /* model prutové konstrukce → program Prutové konstrukce 2D (společná přípona .skr) */
+    skrHlaska(`Soubor <b>${esc(jmeno)}</b> je model konstrukce – otevírám ho v programu Prutové konstrukce 2D.`);
+    predejSoubor(text, jmeno, handle, "../modelovani/pruty-2d/"); return; }
   try{
     if (d.typ==="tes-cep-dlab" && d.vstupy && d.vstupy.usp==="šikmý pásek do sloupu") d.vstupy.usp=CEP_USP[2];
     if (d.typ==="tes-sikme-zapusteni" && d.vstupy && d.vstupy.varianta==="oboustranné") d.vstupy.varianta=ZAP_VAR[4];
@@ -8761,8 +8764,16 @@ function skrInit(){
   addEventListener("keydown", e=>{ if (!(e.ctrlKey||e.metaKey)) return; const k=e.key.toLowerCase();
     if (k==="s"){ e.preventDefault(); if(!$("b_ulozit").hidden) skrUloz(e.shiftKey); } else if (k==="o"){ e.preventDefault(); skrOtevri(); } });
   if ("launchQueue" in window) launchQueue.setConsumer(async p=>{ if (!p.files || !p.files.length) return; const h=p.files[0], f=await h.getFile(); skrNacti(await f.text(), f.name, h); });
+  if (/[?&]soubor=1/.test(location.search)) predaniVezmi().then(v=>{ history.replaceState(null,"",location.pathname); if (v) skrNacti(v.text, v.jmeno, v.handle||null); });
   skrStav();
 }
+/* předání souboru .skr mezi programy Statika (IndexedDB, viz ../predani.js) – soubor otevřený dvojklikem přes ../otevrit/ */
+function predaniDb(){ return new Promise((ok,ko)=>{ const r=indexedDB.open("statika-predani",1); r.onupgradeneeded=()=>r.result.createObjectStore("s"); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); }); }
+async function predaniVezmi(){ try{ const d=await predaniDb(); return await new Promise(ok=>{ const t=d.transaction("s","readwrite"), s=t.objectStore("s"), g=s.get("soubor"); g.onsuccess=()=>{ s.delete("soubor"); ok(g.result||null); }; g.onerror=()=>ok(null); }); }catch(e){ return null; } }
+async function predejSoubor(text, jmeno, handle, cil){
+  try{ const d=await predaniDb(), put=o=>new Promise((ok,ko)=>{ const t=d.transaction("s","readwrite"); t.objectStore("s").put(o,"soubor"); t.oncomplete=ok; t.onerror=()=>ko(t.error); });
+    try{ await put({text, jmeno, handle:handle||null}); }catch(e){ await put({text, jmeno}); }
+    location.href = cil+"?soubor=1"; }catch(e){ skrHlaska(`Soubor <b>${esc(jmeno)}</b> je model konstrukce – otevřete ho v programu Prutové konstrukce 2D.`, "bad"); } }
 /* převod starého typu tes-sloup-oboustranne → šikmé zapuštění, varianta oboustranné */
 function migrujSloup(v){ v=v||{}; const o={varianta:ZAP_VAR[5], excR:"neposuzovat"};
   [["FEk","FEk"],["FEk2","FEk2"],["NS","NS"],["bp","b"],["hp","hraf"],["bS","h"],["hS","hS"],["mat","mat"],["tp","tp"],["ztz","ztz"],["kc90","kc90"],["beta","beta"],["alfaZ","alfaZ"],["tv","tv1"]].forEach(([a,b])=>{ if (v[a]!==undefined) o[b]=v[a]; });
