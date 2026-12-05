@@ -11,6 +11,8 @@
      zleva doprava míří z nahoru).
    - vnitřní síly: N > 0 tah; M > 0 táhne vlákna na straně −z (u vodorovného prutu dolní vlákna – „kladný“
      moment prostého nosníku); V = dM/dx.
+   Směry zatížení na prutu: "G" gravitace (kladně dolů), "Z" globální nahoru, "X" globální doprava,
+     "x" lokální podél prutu, "z" lokální kolmo; u G, Z, X lze zadat působení na průmět (prumet: true).
    Jednotky: délky m, síly kN, momenty kNm, E a G v kPa (= MPa · 1000), A v m², I v m⁴.
 
    Postup: pro každý prut se zatížení převede na lokální složky, momenty upnutí se určí silovou metodou
@@ -182,6 +184,7 @@
       switch (smer) {
         case "X": return [q * c, -q * s];
         case "Z": return [q * s, q * c];
+        case "G": return [-q * s, -q * c];          // gravitace: kladná hodnota působí dolů (−Z)
         case "x": return [q, 0];
         case "z": return [0, q];
         default: throw new Error(`neznámý směr zatížení „${smer}“`);
@@ -191,7 +194,7 @@
     for (const z of zatStavu) {
       if (z.typ === "spojite") {
         const a = poloha(z, "a", 0), b = poloha(z, "b", L); if (!(b > a)) continue;
-        let f = 1; if (z.prumet) f = z.smer === "Z" ? Math.abs(c) : z.smer === "X" ? Math.abs(s) : 1;
+        let f = 1; if (z.prumet) f = (z.smer === "Z" || z.smer === "G") ? Math.abs(c) : z.smer === "X" ? Math.abs(s) : 1;
         const q1 = +z.q1 * f, q2 = (z.q2 === undefined || z.q2 === "" ? +z.q1 : +z.q2) * f;
         const [x1, z1] = slozky(z.smer, q1), [x2, z2] = slozky(z.smer, q2);
         o.push({ t: "q", a, b, qx1: x1, qx2: x2, qz1: z1, qz2: z2 });
@@ -342,7 +345,7 @@
   /** Hodnoty v jednom řezu x prutu j (zleva = hodnota těsně před bodem x). */
   function hodnota(vysl, r, j, x, zleva) { return prubehBod(prubehPrutu(vysl, r, j), x, !!zleva); }
 
-  const api = { vypocti, kombinuj, prubehPrutu, body, hodnota, globPosun, _int: { kLok, upnuti, kondenzuj, prubeh, sumy } };
+  const api = { vypocti, kombinuj, prubehPrutu, body, hodnota, bodPrubehu: prubehBod, globPosun, _int: { kLok, upnuti, kondenzuj, prubeh, sumy } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.StatikaJadro = root.StatikaJadro || {}; root.StatikaJadro.resic2d = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

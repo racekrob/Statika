@@ -31,6 +31,15 @@
         ]
       },
       "launch_type": "single-client"
+    },
+    {
+      "action": "./modelovani/pruty-2d/",
+      "accept": {
+        "application/x-statika-model": [
+          ".skm"
+        ]
+      },
+      "launch_type": "single-client"
     }
   ]
 }

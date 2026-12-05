@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prutové konstrukce 2D – Statika</title>
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../logo-statika.svg" type="image/svg+xml">
+<link rel="icon" href="../../icon-192.png" type="image/png">
+<meta name="theme-color" content="#1f5a85">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <!-- horní lišta -->
+  <header id="lista">
+    <a class="zpet" href="../" title="Zpět na Modelování konstrukcí">← Modelování</a>
+    <b class="nazevprog">Prutové konstrukce 2D</b>
+    <span class="soubor" id="soubor"></span>
+    <span class="mezera"></span>
+    <span class="skup">
+      <button id="b_novy" title="Nový model">Nový</button>
+      <button id="b_open" title="Otevřít model (.skm) – Ctrl+O">Otevřít</button>
+      <button id="b_ulozit" title="Uložit model (.skm) – Ctrl+S">Uložit</button>
+      <button id="b_ulozitjako" title="Uložit jako nový soubor – Ctrl+Shift+S">Uložit jako</button>
+      <button id="b_tisk" title="Protokol výpočtu – tisk / PDF">Protokol</button>
+      <input type="file" id="b_load" accept=".skm,.json" hidden>
+    </span>
+    <span class="skup">
+      <button id="b_zpet" title="Zpět – Ctrl+Z">↶</button>
+      <button id="b_vpred" title="Znovu – Ctrl+Y">↷</button>
+    </span>
+  </header>
+
+  <!-- pás nástrojů -->
+  <nav id="pas">
+    <div class="grp"><div class="gl">Šablony</div>
+      <div class="gb"><button data-sabl="nosnik" title="Spojitý nosník podle délek polí">Spojitý nosník</button><button data-sabl="ram" title="Rovinný rám (portál)">Rám</button><button data-sabl="vaznik" title="Sedlový příhradový vazník">Vazník</button></div></div>
+    <div class="grp"><div class="gl">Konstrukce</div>
+      <div class="gb">
+        <button data-nastroj="vyber" class="on" title="Výběr (Esc) – klik, tažení obdélníku">⬚ Výběr</button>
+        <button data-nastroj="uzel" title="Nový styčník (klikem)">• Styčník</button>
+        <button data-nastroj="prut" title="Nový prut – klik na začátek a konec, pokračuje lomenou čarou, ukončení Esc nebo pravým tlačítkem">╱ Prut</button>
+        <button data-nastroj="podpora" title="Podpora – klikem na styčník přepíná: kloubová pevná → posuvná → vetknutí → žádná">⊥ Podpora</button>
+        <button data-nastroj="kloub" title="Kloub na konci prutu – klik blízko konce prutu">○ Kloub</button>
+      </div></div>
+    <div class="grp"><div class="gl">Zatížení</div>
+      <div class="gb">
+        <select id="aktStav" title="Zatěžovací stav, do kterého se zadává"></select>
+        <button data-nastroj="zatUzel" title="Síla do styčníku – klik na styčník">↓ Síla</button>
+        <button data-nastroj="zatSpoj" title="Spojité zatížení na celý prut – klik na prut">⇊ Spojité</button>
+        <button data-nastroj="zatBod" title="Osamělá síla na prut v místě kliknutí">↧ Bodové</button>
+        <label class="hodn" title="Hodnota pro nové zatížení (kN, kN/m), kladně dolů">q <input id="zatHodn" type="number" value="5" step="any"> <span id="zatJedn">kN/m</span> ↓</label>
+      </div></div>
+    <div class="grp"><div class="gl">Zobrazit</div>
+      <div class="gb">
+        <select id="zdroj" title="Zatěžovací stav, kombinace nebo obálka"></select>
+        <span class="seg" id="velicina">
+          <button data-vel="model" class="on">Model</button><button data-vel="M">M</button><button data-vel="V">V</button><button data-vel="N">N</button><button data-vel="def">Deformace</button><button data-vel="R">Reakce</button><button data-vel="fin" title="Konečný průhyb v MSP s dotvarováním (dřevo kdef, ŽB s trhlinami)">w<sub>fin</sub></button>
+        </span>
+        <label class="hodn" title="Měřítko grafů">⇕ <input id="meritko" type="range" min="0.2" max="4" step="0.1" value="1"></label>
+        <button id="b_fit" title="Zobrazit vše (Home)">⤢</button>
+      </div></div>
+  </nav>
+
+  <main id="plocha">
+    <!-- navigátor -->
+    <aside id="strom"></aside>
+    <!-- kreslicí plocha -->
+    <section id="kresba">
+      <svg id="svg" tabindex="0"></svg>
+      <div id="legenda"></div>
+      <div id="stavovy"><span id="souradnice"></span><span id="hlaska"></span>
+        <label>rastr <select id="rastr"><option>0.05</option><option>0.1</option><option selected>0.25</option><option>0.5</option><option>1</option></select> m</label></div>
+    </section>
+    <!-- vlastnosti -->
+    <aside id="vlastnosti"></aside>
+  </main>
+
+  <!-- tabulky -->
+  <section id="dolni">
+    <div id="taby"></div>
+    <div id="tabulka"></div>
+  </section>
+</div>
+
+<!-- dialog šablon a protokolu -->
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div id="tisk"></div>
+
+<script src="../../jadro/materialy.js"></script>
+<script src="../../jadro/prurezy.js"></script>
+<script src="../../jadro/zatizeni.js"></script>
+<script src="../../jadro/resic2d.js"></script>
+<script src="../../jadro/pruhyby.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
