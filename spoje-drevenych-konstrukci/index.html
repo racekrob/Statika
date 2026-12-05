@@ -83,6 +83,8 @@ details.notes ul{margin:8px 0 2px;padding-left:18px;font-size:12.5px;display:fle
 /* náhled */
 .preview{min-width:0;display:flex;flex-direction:column;gap:10px}
 .pvbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.skrbtns{display:inline-flex;gap:4px}.skrbtns button{display:inline-flex;align-items:center;gap:5px}
+#skrnote{font-size:13px;line-height:1.45;margin:6px 0}#skrnote button{margin-left:8px}
 .pvbar .cnt{color:var(--muted);font-size:12.5px;margin-left:auto}
 .paperwrap{overflow-x:auto}
 .paper{background:var(--paper);color:var(--paper-fg);width:100%;max-width:210mm;margin:0 auto;padding:14mm 13mm;box-shadow:0 1px 3px rgba(0,0,0,.18);font-size:12.5px;line-height:1.5}
@@ -209,15 +211,15 @@ input.kotaed{position:fixed!important;z-index:50;width:90px!important;max-width:
     <div class="small"><span style="color:var(--timber)">*</span> doplňující položka</div>
     <div class="btns">
       <button id="b_reset">Výchozí hodnoty</button>
-      <button id="b_save">Uložit zadání (.json)</button>
-      <label for="b_load" style="display:contents"><button id="b_loadbtn" type="button">Načíst zadání</button></label>
-      <input type="file" id="b_load" accept=".json,application/json" hidden>
+      <input type="file" id="b_load" accept=".skr,.json,application/json" hidden>
     </div>
   </aside>
   <main class="preview">
     <div class="pvbar">
       <button class="primary" id="b_print">Tisk / PDF</button>
       <button id="b_dxf" title="Uloží náhledy spoje do DXF (AutoCAD, kóty jako skutečné kóty)">Export DXF</button>
+      <span class="skrbtns"><button id="b_open" title="Otevřít posudek (.skr) – Ctrl+O"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M3 6.5h6l2 2h10v10.5H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Otevřít</button><button id="b_ulozit" title="Uložit posudek (.skr) – Ctrl+S"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 4h13l3 3v13H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 4v5h7V4M7.5 20v-6h9v6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg> Uložit</button><button id="b_ulozitjako" title="Uložit posudek jako nový soubor (.skr) – Ctrl+Shift+S"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M13 20H4V4h13l3 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 4v5h7V4M7.5 20v-6h5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 21l.6-2.6 5-5 2 2-5 5z" fill="currentColor"/></svg> Uložit jako</button></span>
+      <span id="skrsoubor" class="cnt" style="margin-left:0"></span>
       <select id="b_dxfS" title="Měřítko geometrie v DXF" style="font:inherit;padding:2px 4px"><option value="5">detail 1:10 (geometrie ×5, tisk 1:50)</option><option value="1">1:1 (mm)</option></select>
       <label title="Přidá rámeček A4 (tisk 1:50) s popisovým polem podle výkresového standardu" style="white-space:nowrap"><input type="checkbox" id="b_dxfR" checked> rámeček A4</label>
       <button id="b_all">Vybrat vše</button>
@@ -227,6 +229,7 @@ input.kotaed{position:fixed!important;z-index:50;width:90px!important;max-width:
       <span class="cnt" id="cnt"></span>
     </div>
     <div class="printnote" id="framenote" hidden>V tomto náhledu na claude.ai je tisk zablokovaný. Otevřete stažený soubor <b>posudky-pripoju.html</b> v prohlížeči (Chrome, Edge, Firefox) a tlačítko Tisk / PDF bude fungovat.</div>
+    <div class="printnote" id="skrnote" hidden></div>
     <div class="paperwrap"><div class="paper" id="paper"></div><div class="pages" id="pages" hidden></div></div>
   </main>
 </div>
@@ -8592,6 +8595,7 @@ function render(){
   let r, err=null;
   try{ r=t.vypocet(i); if(!isFinite(r.eta)) err=(r.chyby&&r.chyby.length) ? r.chyby.join(" ").replace(/<[^>]+>/g,"") : "Výpočet nedává číselný výsledek, zkontrolujte zadání (nulové nebo záporné hodnoty)."; }
   catch(e){ err="Chyba výpočtu: "+e.message; }
+  window._posl = err ? null : r;
   const v=$("verdict");
   if(err){ if($("in_vrutkat")){ const k=vrutKat(i); vrutPrev(k); if(k) vrutZKatalogu(i); [["d",true],[state.vals.Lh!==undefined?"Lh":"t1",true]].forEach(([q])=>{ const e=$("in_"+q); if(e && e.disabled && i[q]!==undefined) e.value=state.vals[q]=i[q]; }); } v.className="verdict bad"; v.innerHTML=`<b>Neplatné zadání</b><span>${esc(err)}</span>`; $("paper").innerHTML=""; return; }
   if($("kmodout")) $("kmodout").textContent=F.n(i.kmod,2);
@@ -8673,7 +8677,7 @@ function initButtons(){
   $("b_short").onclick=()=>setVyber(s=>!!s.vysledek);
   $("b_reset").onclick=()=>{ state.vals=defaults(typ()); store.set("vals:"+state.typId,state.vals); buildForm(); render(); };
   const framed = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
-  if(framed){ $("b_print").hidden=true; $("b_save").hidden=true; $("b_dxf").hidden=true; $("b_dxfS").hidden=true; $("b_dxfR").parentNode.hidden=true; $("framenote").hidden=false; }
+  if(framed){ $("b_print").hidden=true; $("b_ulozit").hidden=true; $("b_ulozitjako").hidden=true; $("b_dxf").hidden=true; $("b_dxfS").hidden=true; $("b_dxfR").parentNode.hidden=true; $("framenote").hidden=false; }
   $("b_print").onclick=()=>{ buildPages(); window.print(); };
   try{ const v=localStorage.getItem("dxfS2"); if (v) $("b_dxfS").value=v; }catch(e){}
   $("b_dxfS").onchange=()=>{ try{ localStorage.setItem("dxfS2",$("b_dxfS").value); }catch(e){} };
@@ -8682,29 +8686,83 @@ function initButtons(){
     const blob=new Blob([txt.replace(/\n/g,"\r\n")],{type:"application/dxf"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
     a.download=`${(state.hlav.pripoj||typ().nazev||state.typId).replace(/[^\p{L}\p{N}]+/gu,"_")}.dxf`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
   $("b_nahled").onclick=()=>nahledNastav(!state.nahled);
-  $("b_save").onclick=()=>{
-    const data={typ:state.typId, vstupy:state.vals, vyber:state.vyber, hlavicka:state.hlav, obrazky:state.obr||[]};
-    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-    a.download=`${(state.hlav.pripoj||state.typId).replace(/[^\p{L}\p{N}]+/gu,"_")}.json`; a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  };
-  $("b_loadbtn").onclick=()=>$("b_load").click();
-  $("b_load").onchange=e=>{
-    const f=e.target.files[0]; if(!f) return;
-    const rd=new FileReader(); rd.onload=()=>{ try{
-      const d=JSON.parse(rd.result); if (d.typ==="tes-cep-dlab" && d.vstupy && d.vstupy.usp==="šikmý pásek do sloupu") d.vstupy.usp=CEP_USP[2];
-      if (d.typ==="tes-sikme-zapusteni" && d.vstupy && d.vstupy.varianta==="oboustranné") d.vstupy.varianta=ZAP_VAR[4];
-      if (d.typ==="tes-sloup-oboustranne"){ d.typ="tes-sikme-zapusteni"; d.vstupy=migrujSloup(d.vstupy); d.vyber=null; }
-      if(!POSUDKY.find(p=>p.id===d.typ)) throw new Error("neznámý typ posudku");
-      store.set("vals:"+d.typ, d.vstupy||{}); if (d.vyber) store.set("vyber:"+d.typ, d.vyber); store.set("obr:"+d.typ, Array.isArray(d.obrazky)?d.obrazky.slice(0,OBR_MAX):[]);
-      if(d.hlavicka){ state.hlav={...state.hlav,...d.hlavicka}; store.set("hlav",state.hlav); ["stavba","pripoj","autor","datum"].forEach(k=>$("h_"+k).value=state.hlav[k]||""); }
-      loadTyp(d.typ);
-    }catch(err){ $("verdict").className="verdict bad"; $("verdict").innerHTML=`<b>Soubor nelze načíst</b><span>${esc(err.message)}</span>`; } };
-    rd.readAsText(f); e.target.value="";
-  };
+  skrInit();
 }
 
+
+/* ===================== UKLÁDÁNÍ POSUDKU (.skr) – Robert 5. 12. =====================
+   Soubor .skr = JSON: formát, verze programu, verze výpočtu typu, typ, vstupy, výběr sekcí tisku, hlavička, obrázky
+   a pro kontrolu i výsledek v době uložení (po otevření se vždy počítá znovu). Uložit přepíše otevřený soubor
+   (File System Access API – Chrome, Edge), jinak se soubor stáhne. Verze výpočtu typu (t.verzeVypoctu, výchozí 1)
+   se zvyšuje při změně postupu výpočtu; soubor s jinou verzí se po otevření přepočítá a porovná s uloženým výsledkem. */
+const APP_VER = 186, SKR_FMT = 1, SKR_MIME = "application/x-statika-posudek";
+const VYP_VER = {"ds-atrium-konzola":2};
+function vypVer(id){ const t=POSUDKY.find(p=>p.id===id); return (t && t.verzeVypoctu) || VYP_VER[id] || 1; }
+let skrHandle = null, skrNazev = "";
+const skrTxt = h => String(h||"").replace(/<sub>(.*?)<\/sub>/g,"$1").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
+function skrData(){ const r=window._posl;
+  return {format:"statika-skr", fmt:SKR_FMT, program:"Spoje dřevěných konstrukcí", verze:APP_VER, typ:state.typId, verzeVypoctu:vypVer(state.typId),
+    ulozeno:new Date().toISOString(), vstupy:state.vals, vyber:state.vyber, hlavicka:state.hlav, obrazky:state.obr||[],
+    vysledek: r ? {eta:r.eta, ok:!!r.ok, souhrn:skrTxt(r.souhrn)} : null}; }
+function skrJmeno(){ return `${(state.hlav.pripoj||typ().nazev||state.typId).replace(/[^\p{L}\p{N}]+/gu,"_").replace(/^_+|_+$/g,"").slice(0,80)||"posudek"}.skr`; }
+function skrStav(){ $("skrsoubor").textContent = skrNazev ? `soubor: ${skrNazev}` : ""; }
+function skrHlaska(html, typ="info"){ const n=$("skrnote"); if(!html){ n.hidden=true; return; } n.hidden=false; n.style.color = typ==="bad" ? "var(--bad,#b3261e)" : "";
+  n.innerHTML = html+`<button type="button" onclick="this.parentNode.hidden=true">Zavřít</button>`; }
+async function skrUloz(jako){
+  const txt = JSON.stringify(skrData(), null, 1), nm = skrNazev || skrJmeno();
+  if (window.showSaveFilePicker){
+    try{ if (jako || !skrHandle) skrHandle = await showSaveFilePicker({suggestedName:nm, types:[{description:"Posudek Statika (.skr)", accept:{[SKR_MIME]:[".skr"]}}]});
+      const w = await skrHandle.createWritable(); await w.write(new Blob([txt],{type:SKR_MIME})); await w.close();
+      skrNazev = skrHandle.name; skrStav(); skrHlaska(`Uloženo do souboru <b>${esc(skrNazev)}</b> (program v${APP_VER}).`); setTimeout(()=>{ if(/^Uloženo/.test($("skrnote").textContent)) skrHlaska(""); }, 4000); return;
+    }catch(e){ if (e && e.name==="AbortError") return; skrHandle=null; }
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:SKR_MIME})); a.download = jako ? skrJmeno() : nm; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000); skrNazev = a.download; skrStav();
+  skrHlaska(`Soubor <b>${esc(a.download)}</b> byl stažen. Tento prohlížeč neumí přepsat otevřený soubor – Uložit vždy stáhne novou kopii (přímé ukládání umí Chrome a Edge).`);
+}
+function skrNacti(text, jmeno, handle){
+  let d; try{ d=JSON.parse(text); }catch(e){ return skrHlaska(`<b>Soubor ${esc(jmeno)} nelze otevřít</b> – není to soubor posudku.`, "bad"); }
+  try{
+    if (d.typ==="tes-cep-dlab" && d.vstupy && d.vstupy.usp==="šikmý pásek do sloupu") d.vstupy.usp=CEP_USP[2];
+    if (d.typ==="tes-sikme-zapusteni" && d.vstupy && d.vstupy.varianta==="oboustranné") d.vstupy.varianta=ZAP_VAR[4];
+    if (d.typ==="tes-sloup-oboustranne"){ d.typ="tes-sikme-zapusteni"; d.vstupy=migrujSloup(d.vstupy); d.vyber=null; }
+    if(!POSUDKY.find(p=>p.id===d.typ)) throw new Error(`neznámý typ posudku „${d.typ}“ – soubor je možná z novější verze programu`);
+    store.set("vals:"+d.typ, d.vstupy||{}); if (d.vyber) store.set("vyber:"+d.typ, d.vyber); store.set("obr:"+d.typ, Array.isArray(d.obrazky)?d.obrazky.slice(0,OBR_MAX):[]);
+    if(d.hlavicka){ state.hlav={...state.hlav,...d.hlavicka}; store.set("hlav",state.hlav); ["stavba","pripoj","autor","datum"].forEach(k=>$("h_"+k).value=state.hlav[k]||""); }
+    loadTyp(d.typ);
+  }catch(err){ return skrHlaska(`<b>Soubor ${esc(jmeno)} nelze otevřít</b> – ${esc(err.message)}.`, "bad"); }
+  skrHandle = /\.skr$/i.test(jmeno) ? (handle||null) : null; skrNazev = /\.skr$/i.test(jmeno) ? jmeno : ""; skrStav();
+  const vS = +d.verze || 0, vv = +d.verzeVypoctu || 0, vNyni = vypVer(d.typ), r = window._posl, msg = [];
+  if (!vS) msg.push(`Soubor <b>${esc(jmeno)}</b> je ze starší verze programu bez údaje o verzi.`);
+  else if (vS < APP_VER) msg.push(`Soubor <b>${esc(jmeno)}</b> byl uložen ve starší verzi programu v${vS}, nyní je v${APP_VER}.`);
+  else if (vS > APP_VER) msg.push(`Soubor <b>${esc(jmeno)}</b> byl uložen v novější verzi programu v${vS} (nyní v${APP_VER}) – některé vstupy se nemusí načíst, aktualizujte program.`);
+  if (vS && vS !== APP_VER || vv !== vNyni){
+    if (vv !== vNyni) msg.push(`Postup výpočtu tohoto posudku se od uložení změnil (verze výpočtu ${vv||"?"} → ${vNyni}) – posudek byl proveden znovu podle aktuálního postupu.`);
+    else msg.push(`Postup výpočtu tohoto posudku se nezměnil, výsledek je přepočítán.`);
+    if (d.vysledek && r && isFinite(d.vysledek.eta) && isFinite(r.eta)){
+      const zm = Math.abs(r.eta-d.vysledek.eta) > 0.005;
+      msg.push(`Využití při uložení <b>${F.n(d.vysledek.eta*100,0)} %</b>${d.vysledek.ok?" (vyhovuje)":" (nevyhovuje)"}, nyní <b>${F.n(r.eta*100,0)} %</b>${r.ok?" (vyhovuje)":" (nevyhovuje)"}${zm?" – <b>výsledek se změnil</b>.":" – beze změny."}`+
+        (zm && d.vysledek.souhrn ? `<br><span style="color:var(--muted)">Původně: ${esc(d.vysledek.souhrn)}</span>` : ""));
+    }
+  }
+  skrHlaska(msg.length ? msg.join("<br>") : "", (r && d.vysledek && Math.abs(r.eta-d.vysledek.eta)>0.005) ? "bad" : "info");
+}
+async function skrOtevri(){
+  if (window.showOpenFilePicker){
+    try{ const [h] = await showOpenFilePicker({types:[{description:"Posudek Statika (.skr)", accept:{[SKR_MIME]:[".skr"], "application/json":[".json"]}}]});
+      const f = await h.getFile(); skrNacti(await f.text(), f.name, h); return; }
+    catch(e){ if (e && e.name==="AbortError") return; }
+  }
+  $("b_load").click();
+}
+function skrInit(){
+  $("b_open").onclick=()=>skrOtevri(); $("b_ulozit").onclick=()=>skrUloz(false); $("b_ulozitjako").onclick=()=>skrUloz(true);
+  $("b_load").onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>skrNacti(t, f.name, null)); e.target.value=""; };
+  addEventListener("keydown", e=>{ if (!(e.ctrlKey||e.metaKey)) return; const k=e.key.toLowerCase();
+    if (k==="s"){ e.preventDefault(); if(!$("b_ulozit").hidden) skrUloz(e.shiftKey); } else if (k==="o"){ e.preventDefault(); skrOtevri(); } });
+  if ("launchQueue" in window) launchQueue.setConsumer(async p=>{ if (!p.files || !p.files.length) return; const h=p.files[0], f=await h.getFile(); skrNacti(await f.text(), f.name, h); });
+  skrStav();
+}
 /* převod starého typu tes-sloup-oboustranne → šikmé zapuštění, varianta oboustranné */
 function migrujSloup(v){ v=v||{}; const o={varianta:ZAP_VAR[5], excR:"neposuzovat"};
   [["FEk","FEk"],["FEk2","FEk2"],["NS","NS"],["bp","b"],["hp","hraf"],["bS","h"],["hS","hS"],["mat","mat"],["tp","tp"],["ztz","ztz"],["kc90","kc90"],["beta","beta"],["alfaZ","alfaZ"],["tv","tv1"]].forEach(([a,b])=>{ if (v[a]!==undefined) o[b]=v[a]; });
